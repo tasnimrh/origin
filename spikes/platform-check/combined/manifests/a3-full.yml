@@ -1,0 +1,102 @@
+# Full spike app: both products plus every platform feature under test.
+modules:
+  jira:issuePanel:
+    - key: origin-spike-panel
+      resource: panel
+      resolver:
+        function: resolver
+      render: native
+      title: Origin spike
+      icon: resource:assets;icon.svg
+  trigger:
+    - key: origin-spike-pr-fulfilled
+      function: on-pr-fulfilled
+      events:
+        - avi:bitbucket:fulfilled:pullrequest
+  webtrigger:
+    - key: lab-trigger
+      function: lab
+    - key: ingest-trigger
+      function: ingest
+  consumer:
+    - key: lab-queue
+      queue: origin-lab
+      function: lab-consumer
+    - key: chain-queue
+      queue: origin-chain
+      function: chain-consumer
+    - key: probe-queue
+      queue: origin-probe
+      function: probe-consumer
+  sql:
+    - key: origin-db
+      engine: mysql
+  llm:
+    - key: origin-llm
+      model:
+        - claude
+  action:
+    - key: origin-lookup
+      name: Look up Origin report
+      function: mcp-lookup
+      actionVerb: GET
+      description: Returns what Origin recorded for a Jira bug, namely the fixing pull request and the files it changed.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: Jira issue key, for example ORIGIN-1.
+  rovo:mcp:
+    - key: origin-mcp
+      name: Origin
+      tools:
+        - origin-lookup
+  function:
+    - key: resolver
+      handler: index.resolver
+    - key: on-pr-fulfilled
+      handler: index.onPrFulfilled
+    - key: lab
+      handler: index.lab
+    - key: ingest
+      handler: index.ingest
+    - key: mcp-lookup
+      handler: index.mcpLookup
+    - key: lab-consumer
+      handler: index.labConsumer
+      timeoutSeconds: 900
+    - key: chain-consumer
+      handler: index.chainConsumer
+      timeoutSeconds: 900
+    - key: probe-consumer
+      handler: index.probeConsumer
+      timeoutSeconds: 900
+resources:
+  - key: panel
+    path: src/frontend/index.tsx
+  - key: assets
+    path: static/assets
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - read:repository:bitbucket
+    - read:pullrequest:bitbucket
+    # The next three exist only so the spike can build its own fixture repository.
+    - write:repository:bitbucket
+    - write:pullrequest:bitbucket
+    - admin:repository:bitbucket
+    - storage:app
+app:
+  id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000
+  runtime:
+    name: nodejs22.x
+  compatibility:
+    jira:
+      required: true
+    bitbucket:
+      required: false
+  package:
+    extraFiles:
+      - fixtures/history-5mb.json

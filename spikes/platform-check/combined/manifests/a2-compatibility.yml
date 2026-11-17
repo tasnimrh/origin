@@ -1,0 +1,41 @@
+# 0a, attempt 2: same as attempt 1 plus app.compatibility, with Jira as the
+# required context and Bitbucket as an optional one.
+modules:
+  jira:issuePanel:
+    - key: origin-spike-panel
+      resource: panel
+      resolver:
+        function: resolver
+      render: native
+      title: Origin spike
+      icon: resource:assets;icon.svg
+  trigger:
+    - key: origin-spike-pr-fulfilled
+      function: on-pr-fulfilled
+      events:
+        - avi:bitbucket:fulfilled:pullrequest
+  function:
+    - key: resolver
+      handler: index.resolver
+    - key: on-pr-fulfilled
+      handler: index.onPrFulfilled
+resources:
+  - key: panel
+    path: src/frontend/index.tsx
+  - key: assets
+    path: static/assets
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - read:repository:bitbucket
+    - read:pullrequest:bitbucket
+app:
+  id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000
+  runtime:
+    name: nodejs22.x
+  compatibility:
+    jira:
+      required: true
+    bitbucket:
+      required: false
