@@ -142,7 +142,7 @@ export interface ProbeEvidence {
   changedPaths: string[];
   probedPath: string | null;
   fileHistory: { entries: number; distinctPaths: string[]; hasNextPage: boolean } | null;
-  containment: { commit: string | null; checks: ContainmentCheck[] };
+  containment: Array<{ role: string; commit: string; checks: ContainmentCheck[] }>;
   latency: Record<string, Summary & { endpoint: string }>;
   calls: CallRecord[];
   rateLimitHeaders: Record<string, string>;
@@ -225,6 +225,7 @@ export async function probePullRequest(input: {
   // 3. File history for a changed path, then contents and per-commit diff.
   let fileHistory: ProbeEvidence['fileHistory'] = null;
   let oldest: { hash: string; path: string } | null = null;
+  const targets: Array<{ role: string; commit: string }> = [];
   if (mergeCommit && probedPath) {
     const historyUrl = `${repo}/filehistory/${seg(mergeCommit)}/${filePath(probedPath)}`;
     await once('filehistory-default', `GET ${T}/filehistory/{commit}/{path}`, `${historyUrl}?pagelen=100`);
@@ -247,6 +248,11 @@ export async function probePullRequest(input: {
     };
     const last = entries[entries.length - 1];
     if (last) oldest = { hash: last.commit.hash, path: last.path };
+    // The newest entry is the fix; the one before it predates the fix. Some
+    // refs hold one, both or neither, which is what makes the check meaningful.
+    const [newest, previous] = entries;
+    if (newest) targets.push({ role: 'newest-in-file-history', commit: newest.commit.hash });
+    if (previous) targets.push({ role: 'previous-in-file-history', commit: previous.commit.hash });
 
     const at = fixParent ?? mergeCommit;
     await repeated(
@@ -286,16 +292,16 @@ export async function probePullRequest(input: {
     ...(branches?.values ?? []).map((r) => ({ kind: 'branch' as const, name: r.name, hash: r.target?.hash })),
   ].filter((r): r is { kind: 'tag' | 'branch'; name: string; hash: string } => Boolean(r.name && r.hash));
 
-  const target = oldest?.hash ?? null;
-  const checks: ContainmentCheck[] = [];
+  const containment: ProbeEvidence['containment'] = [];
   const excludeSamples: number[] = [];
   const mergeBaseSamples: number[] = [];
-  if (target) {
+  for (const target of targets) {
+    const checks: ContainmentCheck[] = [];
     for (const ref of refs.slice(0, 12)) {
       const viaExclude = await bb(
         `contains-commits-exclude:${ref.name}`,
         `GET ${T}/commits?include={commit}&exclude={ref}`,
-        `${repo}/commits?include=${seg(target)}&exclude=${seg(ref.hash)}&pagelen=1&fields=${seg('values.hash')}`,
+        `${repo}/commits?include=${seg(target.commit)}&exclude=${seg(ref.hash)}&pagelen=1&fields=${seg('values.hash')}`,
       );
       calls.push(viaExclude.record);
       const excludeBody = parse<CommitsJson>(viaExclude.text);
@@ -305,11 +311,11 @@ export async function probePullRequest(input: {
       const viaBase = await bb(
         `contains-merge-base:${ref.name}`,
         `GET ${T}/merge-base/{commit}..{ref}`,
-        `${repo}/merge-base/${seg(`${target}..${ref.hash}`)}`,
+        `${repo}/merge-base/${seg(`${target.commit}..${ref.hash}`)}`,
       );
       calls.push(viaBase.record);
       const baseBody = parse<CommitJson>(viaBase.text);
-      const baseContains = viaBase.record.ok && baseBody?.hash ? baseBody.hash === target : null;
+      const baseContains = viaBase.record.ok && baseBody?.hash ? baseBody.hash === target.commit : null;
       if (viaBase.record.ok) mergeBaseSamples.push(viaBase.record.ms);
 
       checks.push({
@@ -320,15 +326,16 @@ export async function probePullRequest(input: {
         agree: excludeContains === null || baseContains === null ? null : excludeContains === baseContains,
       });
     }
-    if (excludeSamples.length > 0) {
-      latency['contains-commits-exclude'] = {
-        endpoint: `GET ${T}/commits?include={commit}&exclude={ref}`,
-        ...summarize(excludeSamples),
-      };
-    }
-    if (mergeBaseSamples.length > 0) {
-      latency['contains-merge-base'] = { endpoint: `GET ${T}/merge-base/{commit}..{ref}`, ...summarize(mergeBaseSamples) };
-    }
+    containment.push({ ...target, checks });
+  }
+  if (excludeSamples.length > 0) {
+    latency['contains-commits-exclude'] = {
+      endpoint: `GET ${T}/commits?include={commit}&exclude={ref}`,
+      ...summarize(excludeSamples),
+    };
+  }
+  if (mergeBaseSamples.length > 0) {
+    latency['contains-merge-base'] = { endpoint: `GET ${T}/merge-base/{commit}..{ref}`, ...summarize(mergeBaseSamples) };
   }
 
   // 5. One page of the commit graph, the alternative to per-ref containment calls.
@@ -336,8 +343,8 @@ export async function probePullRequest(input: {
   if (destination) {
     await repeated(
       'commits-page',
-      `GET ${T}/commits/{ref}?pagelen=100&fields=…`,
-      `${repo}/commits/${seg(destination)}?pagelen=100&fields=${seg('values.hash,values.parents.hash,values.date,next')}`,
+      `GET ${T}/commits?include={ref}&pagelen=100&fields=…`,
+      `${repo}/commits?include=${seg(destination)}&pagelen=100&fields=${seg('values.hash,values.parents.hash,values.date,next')}`,
     );
   }
 
@@ -364,7 +371,7 @@ export async function probePullRequest(input: {
     changedPaths,
     probedPath,
     fileHistory,
-    containment: { commit: target, checks },
+    containment,
     latency,
     calls: calls.map((c) => ({ ...c, headerNames: [] })),
     rateLimitHeaders,
@@ -466,8 +473,8 @@ export async function seedRepository(input: {
   const head = async (branch: string): Promise<string | null> => {
     const result = await step(
       `head:${branch}`,
-      `GET ${T}/commits/{ref}`,
-      `${repo}/commits/${seg(branch)}?pagelen=1&fields=${seg('values.hash')}`,
+      `GET ${T}/commits?include={ref}`,
+      `${repo}/commits?include=${seg(branch)}&pagelen=1&fields=${seg('values.hash')}`,
     );
     return parse<CommitsJson>(result.text)?.values?.[0]?.hash ?? null;
   };
