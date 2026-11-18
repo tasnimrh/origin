@@ -141,10 +141,30 @@ export async function storeReport(report: FixReport, via: StoredReport['via']): 
   };
 }
 
-export async function ingest(request: WebTriggerRequest): Promise<WebTriggerResponse> {
-  if (request.method !== 'POST') return json(405, { error: 'POST only' });
+/** Outcome names double as the keys of the static web trigger outputs in the manifest. */
+export type IngestOutcome =
+  | 'accepted'
+  | 'duplicate'
+  | 'unauthorized'
+  | 'bad-request'
+  | 'unprocessable'
+  | 'not-configured'
+  | 'method-not-allowed';
+
+const STATUS: Record<IngestOutcome, number> = {
+  accepted: 200,
+  duplicate: 200,
+  unauthorized: 401,
+  'bad-request': 400,
+  unprocessable: 422,
+  'not-configured': 503,
+  'method-not-allowed': 405,
+};
+
+async function decide(request: WebTriggerRequest): Promise<{ outcome: IngestOutcome; detail: unknown }> {
+  if (request.method !== 'POST') return { outcome: 'method-not-allowed', detail: null };
   const secret = process.env.ORIGIN_HMAC_SECRET;
-  if (!secret) return json(503, { error: 'receiver is not configured' });
+  if (!secret) return { outcome: 'not-configured', detail: null };
 
   const body = request.body ?? '';
   const check = verify({
@@ -154,15 +174,40 @@ export async function ingest(request: WebTriggerRequest): Promise<WebTriggerResp
     body,
     nowMs: Date.now(),
   });
-  if (!check.ok) return json(401, { error: 'signature rejected', reason: check.reason });
+  if (!check.ok) return { outcome: 'unauthorized', detail: { reason: check.reason } };
 
   let parsed: unknown;
   try {
     parsed = JSON.parse(body);
   } catch {
-    return json(400, { error: 'body is not JSON' });
+    return { outcome: 'bad-request', detail: null };
   }
-  if (!isFixReport(parsed)) return json(422, { error: 'unexpected payload shape' });
+  if (!isFixReport(parsed)) return { outcome: 'unprocessable', detail: null };
 
-  return json(200, await storeReport(parsed, 'web-trigger'));
+  const ack = await storeReport(parsed, 'web-trigger');
+  return { outcome: ack.duplicate ? 'duplicate' : 'accepted', detail: ack };
+}
+
+/** Keeps the latest decision of each kind so the receiving side can be inspected. */
+async function remember(outcome: IngestOutcome, detail: unknown): Promise<void> {
+  await kvs
+    .set(`result:ingest:${outcome}`, { schema: 'origin.spike.ingest/1', ranAt: new Date().toISOString(), outcome, status: STATUS[outcome], detail })
+    .catch(() => undefined);
+}
+
+/** Dynamic web trigger: answers with the acknowledgement itself. */
+export async function ingest(request: WebTriggerRequest): Promise<WebTriggerResponse> {
+  const { outcome, detail } = await decide(request);
+  await remember(outcome, detail);
+  return json(STATUS[outcome], { status: outcome, detail });
+}
+
+/**
+ * Static web trigger: may only pick one of the responses declared in the
+ * manifest, which is what keeps the receiving app free of data egress.
+ */
+export async function ingestStatic(request: WebTriggerRequest): Promise<{ outputKey: IngestOutcome }> {
+  const { outcome, detail } = await decide(request);
+  await remember(outcome, detail);
+  return { outputKey: outcome };
 }

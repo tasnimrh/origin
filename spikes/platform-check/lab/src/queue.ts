@@ -6,6 +6,8 @@ import { describeError, round, sleep, timed } from './measure';
 export const CHAIN_QUEUE = 'origin-chain';
 export const LAB_QUEUE = 'origin-lab';
 export const PROBE_QUEUE = 'origin-probe';
+/** Same consumer code as CHAIN_QUEUE, but its function declares no timeoutSeconds. */
+export const SHORT_QUEUE = 'origin-short';
 
 export interface ChainBody extends Record<string, unknown> {
   kind: 'chain' | 'noop';
@@ -14,6 +16,8 @@ export interface ChainBody extends Record<string, unknown> {
   hops: number;
   pushedAt: number;
   pad: string;
+  /** Set on size-probe events so the consumer can confirm they were delivered. */
+  probe?: string;
 }
 
 export interface ChainHop {
@@ -76,6 +80,16 @@ export async function startChain(args: { runId: string; hops: number; padKb: num
 export async function chainConsumer(event: Record<string, unknown>): Promise<void> {
   const startedAt = Date.now();
   const body = (event.body ?? event) as Partial<ChainBody>;
+  if (body.kind === 'noop' && body.probe) {
+    // One key per probe: deliveries are concurrent, so a shared list would lose writes.
+    await kvs.set(receivedKey(body.probe), {
+      probe: body.probe,
+      bodyBytes: Buffer.byteLength(JSON.stringify(body)),
+      receivedAt: new Date(startedAt).toISOString(),
+      remainingMsAtStart: remainingMs(),
+    });
+    return;
+  }
   if (body.kind !== 'chain' || !body.runId || !body.hop || !body.hops) return;
 
   const retry = event.retryContext as { retryCount?: number } | undefined;
@@ -116,51 +130,81 @@ export async function chainConsumer(event: Record<string, unknown>): Promise<voi
   await kvs.set(key, evidence);
 }
 
-export interface PushLimitEvidence {
-  schema: 'origin.spike.push-limits/1';
-  ranAt: string;
-  payload: Array<{ targetKb: number; serializedBytes: number; ok: boolean; ms: number; error?: ReturnType<typeof describeError> }>;
-  eventsPerPush: Array<{ events: number; ok: boolean; ms: number; error?: ReturnType<typeof describeError> }>;
-  delay: Array<{ delayInSeconds: number; ok: boolean; error?: ReturnType<typeof describeError> }>;
+const receivedKey = (probe: string): string => `result:limits-recv:${probe}`;
+
+interface SizeAttempt {
+  queue: 'short' | 'long';
+  targetKb: number;
+  serializedBytes: number;
+  probe: string;
+  pushed: boolean;
+  ms: number;
+  error?: ReturnType<typeof describeError>;
+  /** Filled in by collectPushLimits once consumers have had time to run. */
+  delivered?: boolean;
+  consumerRemainingMs?: number | null;
 }
 
+export interface PushLimitEvidence {
+  schema: 'origin.spike.push-limits/2';
+  ranAt: string;
+  runId: string;
+  /** `short` consumers use the default timeout; `long` ones declare timeoutSeconds: 900. */
+  payload: SizeAttempt[];
+  eventsPerPush: Array<{ events: number; ok: boolean; ms: number; error?: ReturnType<typeof describeError> }>;
+  delay: Array<{ delayInSeconds: number; ok: boolean; error?: ReturnType<typeof describeError> }>;
+  collectedAt?: string;
+}
+
+const SIZES_KB = [50, 99, 100, 101, 150, 199, 200, 201, 256];
+
 /** Finds where push() starts refusing: payload size, events per push, delay. */
-export async function probePushLimits(): Promise<PushLimitEvidence> {
-  const queue = new Queue({ key: CHAIN_QUEUE });
+export async function probePushLimits(runId: string): Promise<PushLimitEvidence> {
   const evidence: PushLimitEvidence = {
-    schema: 'origin.spike.push-limits/1',
+    schema: 'origin.spike.push-limits/2',
     ranAt: new Date().toISOString(),
+    runId,
     payload: [],
     eventsPerPush: [],
     delay: [],
   };
-  const noop = (pad: string): { body: ChainBody } => ({
-    body: { kind: 'noop', runId: 'limits', hop: 0, hops: 0, pushedAt: 0, pad },
+  const noop = (pad: string, probe?: string): { body: ChainBody } => ({
+    body: { kind: 'noop', runId, hop: 0, hops: 0, pushedAt: 0, pad, ...(probe ? { probe } : {}) },
   });
-  const overhead = Buffer.byteLength(JSON.stringify([noop('')]));
 
-  for (const targetKb of [100, 190, 199, 200, 201, 210, 256, 512]) {
-    const event = noop('x'.repeat(Math.max(0, targetKb * 1024 - overhead)));
-    const serializedBytes = Buffer.byteLength(JSON.stringify([event]));
-    const start = performance.now();
-    try {
-      await queue.push(event);
-      evidence.payload.push({ targetKb, serializedBytes, ok: true, ms: round(performance.now() - start) });
-    } catch (error) {
-      evidence.payload.push({
-        targetKb,
-        serializedBytes,
-        ok: false,
-        ms: round(performance.now() - start),
-        error: describeError(error),
-      });
+  for (const [name, key] of [
+    ['short', SHORT_QUEUE],
+    ['long', CHAIN_QUEUE],
+  ] as const) {
+    const queue = new Queue({ key });
+    for (const targetKb of SIZES_KB) {
+      const probe = `${runId}-${name}-${targetKb}`;
+      const overhead = Buffer.byteLength(JSON.stringify([noop('', probe)]));
+      const event = noop('x'.repeat(Math.max(0, targetKb * 1024 - overhead)), probe);
+      const serializedBytes = Buffer.byteLength(JSON.stringify([event]));
+      const start = performance.now();
+      try {
+        await queue.push(event);
+        evidence.payload.push({ queue: name, targetKb, serializedBytes, probe, pushed: true, ms: round(performance.now() - start) });
+      } catch (error) {
+        evidence.payload.push({
+          queue: name,
+          targetKb,
+          serializedBytes,
+          probe,
+          pushed: false,
+          ms: round(performance.now() - start),
+          error: describeError(error),
+        });
+      }
     }
   }
 
+  const short = new Queue({ key: SHORT_QUEUE });
   for (const events of [50, 51]) {
     const start = performance.now();
     try {
-      await queue.push(Array.from({ length: events }, () => noop('')));
+      await short.push(Array.from({ length: events }, () => noop('')));
       evidence.eventsPerPush.push({ events, ok: true, ms: round(performance.now() - start) });
     } catch (error) {
       evidence.eventsPerPush.push({ events, ok: false, ms: round(performance.now() - start), error: describeError(error) });
@@ -169,13 +213,27 @@ export async function probePushLimits(): Promise<PushLimitEvidence> {
 
   for (const delayInSeconds of [900, 901]) {
     try {
-      await queue.push({ ...noop(''), delayInSeconds });
+      await short.push({ ...noop(''), delayInSeconds });
       evidence.delay.push({ delayInSeconds, ok: true });
     } catch (error) {
       evidence.delay.push({ delayInSeconds, ok: false, error: describeError(error) });
     }
   }
   return evidence;
+}
+
+/** Second half of the probe: which of the accepted events actually reached a consumer? */
+export async function collectPushLimits(evidence: PushLimitEvidence): Promise<PushLimitEvidence> {
+  const payload: SizeAttempt[] = [];
+  for (const attempt of evidence.payload) {
+    const received = await kvs.get<{ remainingMsAtStart: number | null }>(receivedKey(attempt.probe));
+    payload.push({
+      ...attempt,
+      delivered: Boolean(received),
+      consumerRemainingMs: received?.remainingMsAtStart ?? null,
+    });
+  }
+  return { ...evidence, payload, collectedAt: new Date().toISOString() };
 }
 
 export interface LongJobEvidence {

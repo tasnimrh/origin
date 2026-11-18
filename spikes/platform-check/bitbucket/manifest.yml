@@ -9,6 +9,7 @@ modules:
   webtrigger:
     - key: lab-trigger
       function: lab
+      urlFormat: v2
   consumer:
     - key: lab-queue
       queue: origin-lab
@@ -16,6 +17,9 @@ modules:
     - key: chain-queue
       queue: origin-chain
       function: chain-consumer
+    - key: short-queue
+      queue: origin-short
+      function: short-consumer
     - key: probe-queue
       queue: origin-probe
       function: probe-consumer
@@ -30,6 +34,9 @@ modules:
     - key: chain-consumer
       handler: index.chainConsumer
       timeoutSeconds: 900
+    # Same handler, default timeout: the per-event size cap differs for long-running consumers.
+    - key: short-consumer
+      handler: index.chainConsumer
     - key: probe-consumer
       handler: index.probeConsumer
       timeoutSeconds: 900

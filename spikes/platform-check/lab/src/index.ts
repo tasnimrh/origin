@@ -4,15 +4,26 @@ import { Queue } from '@forge/events';
 import kvs from '@forge/kvs';
 import Resolver from '@forge/resolver';
 import { findIssueKey, type FixReport } from '@origin-spike/shared';
-import { openFollowUpPullRequest, probePullRequest, seedRepository } from './bitbucket';
-import { deliverReport, ingest, reportKey, storeReport, type StoredReport } from './bridge';
+import { burst, openFollowUpPullRequest, probePullRequest, seedRepository } from './bitbucket';
+import { deliverReport, ingest, ingestStatic, reportKey, storeReport, type StoredReport } from './bridge';
 import { installationIds, maskAri, snapshotContext } from './context';
 import { probeCrossContext } from './crosscontext';
 import { runFixtureExperiment, type FixtureSources } from './fixture';
 import { json, labKeyOk, query } from './http';
 import { runLlmExperiment } from './llm';
 import { describeError, redact } from './measure';
-import { CHAIN_QUEUE, LAB_QUEUE, PROBE_QUEUE, chainConsumer, probePushLimits, runLongJob, startChain } from './queue';
+import {
+  CHAIN_QUEUE,
+  LAB_QUEUE,
+  PROBE_QUEUE,
+  SHORT_QUEUE,
+  chainConsumer,
+  collectPushLimits,
+  probePushLimits,
+  runLongJob,
+  startChain,
+  type PushLimitEvidence,
+} from './queue';
 import { runSqlExperiment } from './sql';
 
 export interface LabOptions {
@@ -64,14 +75,28 @@ export function createLab(options: LabOptions = {}) {
           value = await runSqlExperiment();
           break;
         case 'llm':
-          value = await runLlmExperiment(p.model);
+          value = await runLlmExperiment(p.model, p.listOnly === '1');
           break;
         case 'fixture':
           value = runFixtureExperiment(options.fixture ?? {});
           break;
         case 'limits':
-          value = await probePushLimits();
+          value = await probePushLimits(job.runId);
           break;
+        case 'limits-collect': {
+          key = 'result:limits';
+          const pushed = await kvs.get<PushLimitEvidence>(key);
+          if (!pushed) throw new Error('run exp=limits first');
+          value = await collectPushLimits(pushed);
+          break;
+        }
+        case 'burst': {
+          const workspace = workspaceFor(installContext, p.workspace);
+          if (!workspace) throw new Error('no Bitbucket workspace in this invocation context');
+          key = `result:burst:${p.inline === '1' ? 'webtrigger' : 'consumer'}`;
+          value = await burst({ workspace, repo: p.repo ?? 'origin-spike-fixture', n: Number(p.n ?? '120') });
+          break;
+        }
         case 'xctx':
           key = `result:xctx:${side(installContext)}`;
           value = await probeCrossContext(installContext);
@@ -153,7 +178,16 @@ export function createLab(options: LabOptions = {}) {
           return json(200, { runId: job.runId, key: done.key, value: done.value });
         }
         const pushed = await new Queue({ key: LAB_QUEUE }).push({ body: job });
-        const key = exp === 'long' ? `result:long:${job.runId}` : exp === 'xctx' ? `result:xctx:${side(installContext)}` : `result:${exp}`;
+        const key =
+          exp === 'long'
+            ? `result:long:${job.runId}`
+            : exp === 'xctx'
+              ? `result:xctx:${side(installContext)}`
+              : exp === 'burst'
+                ? 'result:burst:consumer'
+                : exp === 'limits-collect'
+                  ? 'result:limits'
+                  : `result:${exp}`;
         return json(202, { runId: job.runId, key, jobId: pushed.jobId });
       }
       return json(400, { error: `unknown op: ${op}` });
@@ -276,9 +310,10 @@ export function createLab(options: LabOptions = {}) {
     onPrFulfilled,
     probeConsumer,
     ingest,
+    ingestStatic,
     mcpLookup,
     resolver: resolver.getDefinitions(),
   };
 }
 
-export { CHAIN_QUEUE, LAB_QUEUE, PROBE_QUEUE };
+export { CHAIN_QUEUE, LAB_QUEUE, PROBE_QUEUE, SHORT_QUEUE };

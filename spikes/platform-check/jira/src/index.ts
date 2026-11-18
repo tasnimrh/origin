@@ -9,7 +9,7 @@ const app = createLab({
 });
 
 export const lab = app.lab;
-export const ingest = app.ingest;
+export const ingestStatic = app.ingestStatic;
 export const resolver = app.resolver;
 export const labConsumer = app.labConsumer;
 export const chainConsumer = app.chainConsumer;

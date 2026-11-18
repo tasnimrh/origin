@@ -383,6 +383,60 @@ export async function probePullRequest(input: {
 }
 
 // ---------------------------------------------------------------------------
+// Burst: how many Bitbucket calls does one invocation get?
+// ---------------------------------------------------------------------------
+
+export interface BurstEvidence {
+  schema: 'origin.spike.burst/1';
+  ranAt: string;
+  endpoint: string;
+  requested: number;
+  succeeded: number;
+  firstFailure: { index: number; status: number | null; body: string | null; error?: ReturnType<typeof describeError> } | null;
+  perCall: Summary;
+  totalMs: number;
+  rateLimitHeaders: Record<string, string>;
+}
+
+/** Sends the same cheap GET `n` times in a row and stops at the first refusal. */
+export async function burst(input: { workspace: string; repo: string; n: number }): Promise<BurstEvidence> {
+  const started = performance.now();
+  const endpoint = `GET ${BASE}/{workspace}/{repo}/refs/tags?pagelen=1`;
+  const url = `${BASE}/${seg(input.workspace)}/${seg(input.repo)}/refs/tags?pagelen=1&fields=${seg('values.name')}`;
+  const n = Math.max(1, Math.min(300, input.n));
+  const samples: number[] = [];
+  const rateLimitHeaders: Record<string, string> = {};
+  let firstFailure: BurstEvidence['firstFailure'] = null;
+  for (let i = 0; i < n; i += 1) {
+    const result = await bb(`burst#${i + 1}`, endpoint, url);
+    for (const [name, value] of Object.entries(result.record.headers)) {
+      if (/ratelimit|retry-after/i.test(name)) rateLimitHeaders[name] = value;
+    }
+    if (!result.record.ok) {
+      firstFailure = {
+        index: i + 1,
+        status: result.record.status,
+        body: result.text === null ? null : result.text.slice(0, 300),
+        ...(result.record.error ? { error: result.record.error } : {}),
+      };
+      break;
+    }
+    samples.push(result.record.ms);
+  }
+  return {
+    schema: 'origin.spike.burst/1',
+    ranAt: new Date().toISOString(),
+    endpoint,
+    requested: n,
+    succeeded: samples.length,
+    firstFailure,
+    perCall: summarize(samples),
+    totalMs: round(performance.now() - started),
+    rateLimitHeaders,
+  };
+}
+
+// ---------------------------------------------------------------------------
 // Seeder: builds a small repository with a known history through the REST API,
 // then opens (and optionally merges) a fix pull request.
 // ---------------------------------------------------------------------------

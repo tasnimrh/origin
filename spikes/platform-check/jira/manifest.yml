@@ -11,8 +11,43 @@ modules:
   webtrigger:
     - key: lab-trigger
       function: lab
+      urlFormat: v2
     - key: ingest-trigger
       function: ingest
+      urlFormat: v2
+      # Static responses only: the function picks one of these by key and can
+      # return nothing else, which is what keeps this app free of data egress.
+      response:
+        type: static
+        outputs:
+          - key: accepted
+            statusCode: 200
+            contentType: application/json
+            body: '{"status":"accepted"}'
+          - key: duplicate
+            statusCode: 200
+            contentType: application/json
+            body: '{"status":"duplicate"}'
+          - key: unauthorized
+            statusCode: 401
+            contentType: application/json
+            body: '{"status":"unauthorized"}'
+          - key: bad-request
+            statusCode: 400
+            contentType: application/json
+            body: '{"status":"bad-request"}'
+          - key: unprocessable
+            statusCode: 422
+            contentType: application/json
+            body: '{"status":"unprocessable"}'
+          - key: not-configured
+            statusCode: 503
+            contentType: application/json
+            body: '{"status":"not-configured"}'
+          - key: method-not-allowed
+            statusCode: 405
+            contentType: application/json
+            body: '{"status":"method-not-allowed"}'
   consumer:
     - key: lab-queue
       queue: origin-lab
@@ -20,6 +55,9 @@ modules:
     - key: chain-queue
       queue: origin-chain
       function: chain-consumer
+    - key: short-queue
+      queue: origin-short
+      function: short-consumer
   sql:
     - key: origin-db
       engine: mysql
@@ -50,7 +88,7 @@ modules:
     - key: lab
       handler: index.lab
     - key: ingest
-      handler: index.ingest
+      handler: index.ingestStatic
     - key: mcp-lookup
       handler: index.mcpLookup
     - key: lab-consumer
@@ -59,6 +97,9 @@ modules:
     - key: chain-consumer
       handler: index.chainConsumer
       timeoutSeconds: 900
+    # Same handler, default timeout: the per-event size cap differs for long-running consumers.
+    - key: short-consumer
+      handler: index.chainConsumer
 resources:
   - key: panel
     path: src/frontend/index.tsx
