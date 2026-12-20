@@ -42,6 +42,9 @@ const jiraState = {
   canEdit: true,
   storesReversed: false,
   nextLink: 1,
+  nextIssue: 1,
+  bulkCalls: 0,
+  failBulkAfter: null as number | null,
 };
 
 vi.mock('../src/jira', () => ({
@@ -71,8 +74,15 @@ vi.mock('../src/jira', () => ({
   projectVersions: async () => [],
   createVersion: async () => ({ id: '1', name: 'x' }),
   addAffectsVersions: async () => undefined,
-  getProject: async () => null,
-  createIssue: async () => 'X-1',
+  getProject: async (key: string) =>
+    key === 'DEMO'
+      ? { id: '10000', key: 'DEMO', name: 'Demo', issueTypes: [{ id: '1', name: 'Bug', subtask: false }, { id: '2', name: 'Task', subtask: false }] }
+      : null,
+  createIssuesBulk: async (issues: unknown[]) => {
+    jiraState.bulkCalls += 1;
+    if (jiraState.failBulkAfter !== null && jiraState.bulkCalls > jiraState.failBulkAfter) throw new Error('timeout');
+    return issues.map(() => `DEMO-${jiraState.nextIssue++}`);
+  },
 }));
 
 const { ingest, lookup } = await import('../src/index');
@@ -189,6 +199,44 @@ describe('panel actions', () => {
   it('admin actions refuse to run from the issue panel', async () => {
     await expect(definitions.rotateSecret!({ payload: {}, context: panelContext })).rejects.toThrow(/administrators/);
     expect(secrets.size).toBe(0);
+  });
+});
+
+describe('demo loader', () => {
+  const adminContext = { accountId: 'acc-1', moduleKey: 'origin-admin' };
+  beforeEach(() => {
+    jiraState.nextIssue = 1;
+    jiraState.bulkCalls = 0;
+    jiraState.failBulkAfter = null;
+  });
+
+  it('creates every demo bug and its report in two bulk requests', async () => {
+    const r = (await definitions.loadDemo!({ payload: { projectKey: 'demo' }, context: adminContext })) as {
+      total: number;
+      done: boolean;
+      bugs: string[];
+    };
+    expect(r.done).toBe(true);
+    expect(r.bugs).toHaveLength(r.total);
+    expect(jiraState.bulkCalls).toBe(2);
+    const report = store.get(`report:${r.bugs[0]}`) as { fix: { issueKey: string }; candidates: { issueKeys: string[] }[] };
+    expect(report.fix.issueKey).toBe(r.bugs[0]);
+    expect(report.candidates[0]!.issueKeys.every((k) => k.startsWith('DEMO-'))).toBe(true);
+  });
+
+  it('resumes after a failure without creating anything twice', async () => {
+    jiraState.failBulkAfter = 1;
+    await expect(definitions.loadDemo!({ payload: { projectKey: 'DEMO' }, context: adminContext })).rejects.toThrow();
+    const afterFirst = jiraState.nextIssue;
+    jiraState.failBulkAfter = null;
+    const r = (await definitions.loadDemo!({ payload: { projectKey: 'DEMO' }, context: adminContext })) as { done: boolean; total: number };
+    expect(r.done).toBe(true);
+    // The second run only created the bugs; the origin tickets from the first run were reused.
+    expect(jiraState.nextIssue - afterFirst).toBe(r.total);
+  });
+
+  it('refuses to run from the issue panel', async () => {
+    await expect(definitions.loadDemo!({ payload: { projectKey: 'DEMO' }, context: panelContext })).rejects.toThrow(/administrators/);
   });
 });
 

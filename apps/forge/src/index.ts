@@ -6,14 +6,13 @@ import {
   addAffectsVersions,
   addComment,
   canEditIssue,
-  createIssue,
+  createIssuesBulk,
   createLink,
   createVersion,
   deleteLink,
   getIssue,
   getProject,
   isJiraAdmin,
-  JiraError,
   linkTypes,
   projectVersions,
 } from './jira';
@@ -39,11 +38,6 @@ async function loadDecision(issueKey: string, fixCommit: string): Promise<Decisi
   const stored = await kvs.get<Decision>(decisionKey(issueKey));
   if (stored && stored.fixCommit === fixCommit) return stored;
   return { fixCommit, rejected: [] };
-}
-
-function errorMessage(error: unknown): string {
-  if (error instanceof JiraError) return error.message;
-  return error instanceof Error ? error.message : String(error);
 }
 
 // ---------------------------------------------------------------------------
@@ -282,6 +276,13 @@ resolver.define('rotateSecret', async ({ context }) => {
   return { secret };
 });
 
+interface DemoProgress {
+  /** Original issue key (e.g. LANG-1052) -> demo issue key created in this project. */
+  mapping: Record<string, string>;
+  /** Index in DEMO_REPORTS -> demo bug key. */
+  bugs: Record<number, string>;
+}
+
 resolver.define('loadDemo', async ({ payload, context }) => {
   await requireAdmin(context as ResolverContext);
   const projectKey = String((payload as { projectKey?: string }).projectKey ?? '').trim().toUpperCase();
@@ -292,50 +293,80 @@ resolver.define('loadDemo', async ({ payload, context }) => {
   const taskType = types.find((t) => /^(task|story)$/i.test(t.name)) ?? types[0];
   if (!bugType || !taskType) throw new Error('The project has no usable issue types.');
 
-  const mapping = new Map<string, string>();
-  const created: { bug: string; origin: string[] }[] = [];
-  try {
-    for (const demo of DEMO_REPORTS) {
-      const sourceBug = demo.fix.issueKey ?? 'unknown';
-      const bugKey = await createIssue(
-        project.id,
-        bugType.id,
-        `[Origin demo] ${sourceBug}: ${demo.fix.title}`.slice(0, 250),
-        adf([
-          `Demo bug from the public ${demo.repository.name} repository (originally ${sourceBug}).`,
-          [{ text: 'Fix commit: ' }, { text: demo.fix.commit, href: demo.fix.url, code: true }],
-          'Open the Origin panel on this issue to see which change introduced it.',
-        ]),
-      );
-      const originKeys: string[] = [];
-      for (const candidate of demo.candidates) {
-        for (const key of candidate.issueKeys) {
-          if (mapping.has(key)) continue;
-          const originKey = await createIssue(
-            project.id,
-            taskType.id,
-            `[Origin demo] ${key}: ${candidate.title}`.slice(0, 250),
-            adf([
-              `Demo stand-in for ${key} in the public ${demo.repository.name} repository.`,
-              [{ text: 'Commit: ' }, { text: candidate.commit, href: candidate.url, code: true }],
-            ]),
-          );
-          mapping.set(key, originKey);
-          originKeys.push(originKey);
+  // Progress is saved after every step, so a retry after a timeout resumes instead of duplicating issues.
+  const progressKey = `demo-progress:${project.id}`;
+  const progress: DemoProgress = (await kvs.get<DemoProgress>(progressKey)) ?? { mapping: {}, bugs: {} };
+  const started = Date.now();
+  const outOfTime = () => Date.now() - started > 15_000;
+
+  // 1. The tickets that introduced the bugs, created in bulk.
+  const originals: { key: string; title: string; commit: string; url?: string; repo: string }[] = [];
+  for (const demo of DEMO_REPORTS) {
+    for (const c of demo.candidates) {
+      for (const key of c.issueKeys) {
+        if (!progress.mapping[key] && !originals.some((o) => o.key === key)) {
+          originals.push({ key, title: c.title, commit: c.commit, url: c.url, repo: demo.repository.name });
         }
       }
-      const remapped: OriginReport = {
-        ...demo,
-        fix: { ...demo.fix, issueKey: bugKey },
-        candidates: demo.candidates.map((c) => ({ ...c, issueKeys: c.issueKeys.map((k) => mapping.get(k) ?? k) })),
-      };
-      await kvs.set(reportKey(bugKey), trimReport(remapped));
-      created.push({ bug: bugKey, origin: originKeys });
     }
-  } catch (error) {
-    throw new Error(`Demo loading stopped after ${created.length} bugs: ${errorMessage(error)}`);
   }
-  return { created };
+  for (let i = 0; i < originals.length && !outOfTime(); i += 50) {
+    const chunk = originals.slice(i, i + 50);
+    const keys = await createIssuesBulk(
+      chunk.map((o) => ({
+        projectId: project.id,
+        issueTypeId: taskType.id,
+        summary: `[Origin demo] ${o.key}: ${o.title}`.slice(0, 250),
+        description: adf([
+          `Demo stand-in for ${o.key} in the public ${o.repo} repository.`,
+          [{ text: 'Commit: ' }, { text: o.commit, href: o.url, code: true }],
+        ]),
+      })),
+    );
+    chunk.forEach((o, j) => (progress.mapping[o.key] = keys[j]!));
+    await kvs.set(progressKey, progress);
+  }
+
+  // 2. The bugs, created in bulk, each with its stored report.
+  const pending = DEMO_REPORTS.map((demo, index) => ({ demo, index })).filter(({ index }) => !progress.bugs[index]);
+  for (let i = 0; i < pending.length && !outOfTime(); i += 50) {
+    const chunk = pending.slice(i, i + 50);
+    const keys = await createIssuesBulk(
+      chunk.map(({ demo }) => {
+        const sourceBug = demo.fix.issueKey ?? 'unknown';
+        return {
+          projectId: project.id,
+          issueTypeId: bugType.id,
+          summary: `[Origin demo] ${sourceBug}: ${demo.fix.title}`.slice(0, 250),
+          description: adf([
+            `Demo bug from the public ${demo.repository.name} repository (originally ${sourceBug}).`,
+            [{ text: 'Fix commit: ' }, { text: demo.fix.commit, href: demo.fix.url, code: true }],
+            'Open the Origin panel on this issue to see which change introduced it.',
+          ]),
+        };
+      }),
+    );
+    chunk.forEach(({ index }, j) => (progress.bugs[index] = keys[j]!));
+    await kvs.set(progressKey, progress);
+  }
+
+  // 3. Reports, remapped to the demo issue keys.
+  for (const [indexText, bugKey] of Object.entries(progress.bugs)) {
+    const demo = DEMO_REPORTS[Number(indexText)];
+    if (!demo || (await kvs.get(reportKey(bugKey)))) continue;
+    if (outOfTime()) break;
+    const remapped: OriginReport = {
+      ...demo,
+      fix: { ...demo.fix, issueKey: bugKey },
+      candidates: demo.candidates.map((c) => ({ ...c, issueKeys: c.issueKeys.map((k) => progress.mapping[k] ?? k) })),
+    };
+    await kvs.set(reportKey(bugKey), trimReport(remapped));
+  }
+
+  const created = Object.keys(progress.bugs).length;
+  let stored = 0;
+  for (const bugKey of Object.values(progress.bugs)) if (await kvs.get(reportKey(bugKey))) stored += 1;
+  return { total: DEMO_REPORTS.length, created, stored, done: stored === DEMO_REPORTS.length, bugs: Object.values(progress.bugs) };
 });
 
 export const resolverHandler = resolver.getDefinitions();

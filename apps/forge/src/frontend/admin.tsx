@@ -73,10 +73,18 @@ const App = () => {
     setDemoResult(null);
     setError(null);
     try {
-      const r = (await invoke('loadDemo', { projectKey })) as { created: { bug: string; origin: string[] }[] };
-      setDemoResult(`Created ${r.created.length} demo bugs: ${r.created.map((c) => c.bug).join(', ')}. Open any of them and look at the Origin panel.`);
+      // The server works in steps under Forge's time limit and resumes where it stopped, so keep calling until done.
+      for (let attempt = 0; attempt < 6; attempt += 1) {
+        const r = (await invoke('loadDemo', { projectKey })) as { total: number; stored: number; done: boolean; bugs: string[] };
+        if (r.done) {
+          setDemoResult(`Created ${r.total} demo bugs: ${r.bugs.join(', ')}. Open any of them and look at the Origin panel.`);
+          return;
+        }
+        setDemoResult(`Working: ${r.stored} of ${r.total} demo bugs ready...`);
+      }
+      setError('Demo loading did not finish. Click Load demo data again to resume.');
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      setError(`${e instanceof Error ? e.message : String(e)} Click Load demo data again to resume; nothing is created twice.`);
     } finally {
       setBusy(null);
     }
@@ -86,7 +94,6 @@ const App = () => {
 
   return (
     <Stack space="space.300">
-      <Heading size="large">Origin</Heading>
       <Text>
         Origin tells you which change introduced a bug, which releases shipped it, and which maintained branches still lack the fix.
         A small runner traces the history in CI when a fix merges and sends a signed report here.

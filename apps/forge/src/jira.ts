@@ -139,3 +139,38 @@ export async function createIssue(projectId: string, issueTypeId: string, summar
   const body = await json<{ key: string }>(res, 'Creating an issue');
   return body.key;
 }
+
+export interface NewIssue {
+  projectId: string;
+  issueTypeId: string;
+  summary: string;
+  description: unknown;
+}
+
+/** Creates up to 50 issues in one request and returns their keys in input order. */
+export async function createIssuesBulk(issues: NewIssue[]): Promise<string[]> {
+  if (issues.length === 0) return [];
+  if (issues.length > 50) throw new Error('At most 50 issues per bulk request');
+  const res = await api.asUser().requestJira(route`/rest/api/3/issue/bulk`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: JSON.stringify({
+      issueUpdates: issues.map((i) => ({
+        fields: { project: { id: i.projectId }, issuetype: { id: i.issueTypeId }, summary: i.summary, description: i.description },
+      })),
+    }),
+  });
+  const body = await json<{ issues?: { key: string }[]; errors?: { failedElementNumber: number; elementErrors?: { errorMessages?: string[]; errors?: Record<string, string> } }[] }>(
+    res,
+    'Creating issues',
+  );
+  const errors = body.errors ?? [];
+  if (errors.length > 0) {
+    const first = errors[0]!;
+    const detail = [...(first.elementErrors?.errorMessages ?? []), ...Object.values(first.elementErrors?.errors ?? {})].join('; ');
+    throw new JiraError(`Creating issues failed for ${errors.length} of ${issues.length}: ${detail}`, 400);
+  }
+  const keys = (body.issues ?? []).map((i) => i.key);
+  if (keys.length !== issues.length) throw new JiraError(`Jira created ${keys.length} of ${issues.length} issues`, 500);
+  return keys;
+}

@@ -59,6 +59,6 @@ permissions:
     - manage:jira-project
     - storage:app
 app:
-  id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000
+  id: ari:cloud:ecosystem::app/27e718ad-8f4f-4aa1-8ffa-bd7a147764a9
   runtime:
     name: nodejs22.x
