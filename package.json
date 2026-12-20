@@ -14,9 +14,9 @@
   ],
   "scripts": {
     "build": "tsc -b packages/core packages/runner",
-    "typecheck": "tsc -b packages/core packages/runner",
+    "typecheck": "tsc -b packages/core packages/runner && npm run typecheck --prefix apps/forge",
     "test": "vitest run",
-    "lint": "eslint packages apps/forge/src eval/*.mjs",
+    "lint": "eslint packages apps/forge/src apps/forge/test eval/*.mjs scripts/*.mjs",
     "check": "npm run build && npm run lint && npm test"
   },
   "devDependencies": {

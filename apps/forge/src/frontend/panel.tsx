@@ -1,0 +1,285 @@
+import React, { useCallback, useEffect, useState } from 'react';
+import ForgeReconciler, {
+  Box,
+  Button,
+  ButtonGroup,
+  CodeBlock,
+  EmptyState,
+  Heading,
+  Inline,
+  Link,
+  LoadingButton,
+  Lozenge,
+  SectionMessage,
+  Spinner,
+  Stack,
+  Strong,
+  Tag,
+  TagGroup,
+  Text,
+} from '@forge/react';
+import { invoke } from '@forge/bridge';
+import type { OriginReport, ReportCandidate } from '../lib/report';
+import type { Decision } from '../index';
+
+interface PanelData {
+  issueKey: string;
+  report: OriginReport | null;
+  decision?: Decision;
+  visibleIssues?: Record<string, string>;
+  versions?: { matched: string[]; unmatched: string[] };
+  currentVersions?: string[];
+  canEdit?: boolean;
+}
+
+const confidenceLozenge = {
+  high: 'success',
+  medium: 'inprogress',
+  low: 'moved',
+} as const;
+
+function short(commit: string) {
+  return commit.slice(0, 8);
+}
+
+function evidenceText(c: ReportCandidate): string {
+  return c.evidence.map((e) => `${e.path}:${e.line}  ${e.text.trim()}`).join('\n');
+}
+
+function CommitRef({ c }: { c: { commit: string; url?: string } }) {
+  return c.url ? (
+    <Link href={c.url} openNewTab>
+      {short(c.commit)}
+    </Link>
+  ) : (
+    <Strong>{short(c.commit)}</Strong>
+  );
+}
+
+const App = () => {
+  const [data, setData] = useState<PanelData | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    try {
+      setData((await invoke('getPanel')) as PanelData);
+      setError(null);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    }
+  }, []);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const act = async (name: string, payload: Record<string, unknown> = {}, success?: (r: unknown) => string) => {
+    setBusy(name);
+    setNotice(null);
+    try {
+      const result = await invoke(name, payload);
+      if (success) setNotice(success(result));
+      await load();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  if (error && !data) {
+    return <SectionMessage appearance="error" title="Origin could not load">{<Text>{error}</Text>}</SectionMessage>;
+  }
+  if (!data) return <Spinner label="Loading Origin" />;
+
+  if (!data.report) {
+    return (
+      <EmptyState
+        header="No trace for this bug yet"
+        description="Origin traces a bug when its fix is merged: the runner in your CI pipeline reports which change introduced it. A Jira admin can set this up, or load demo data, from Apps > Origin."
+      />
+    );
+  }
+
+  const { report, decision } = data;
+  const rejected = decision?.rejected ?? [];
+  const remaining = report.candidates.filter((c) => !rejected.includes(c.commit));
+  const confirmed = decision?.confirmed ? report.candidates.find((c) => c.commit === decision.confirmed!.commit) : undefined;
+  const lead = confirmed ?? remaining[0];
+  const others = report.candidates.filter((c) => c !== lead && !rejected.includes(c.commit));
+  const visible = data.visibleIssues ?? {};
+  const canEdit = Boolean(data.canEdit);
+
+  return (
+    <Stack space="space.200">
+      {error && (
+        <SectionMessage appearance="error">
+          <Text>{error}</Text>
+        </SectionMessage>
+      )}
+      {notice && (
+        <SectionMessage appearance="success">
+          <Text>{notice}</Text>
+        </SectionMessage>
+      )}
+
+      {!lead && (
+        <SectionMessage appearance="warning" title="No candidate left">
+          <Text>
+            {report.candidates.length === 0
+              ? 'The fix changed no traceable code lines (for example only tests or docs), so there is nothing to trace.'
+              : 'You ruled out every candidate.'}
+          </Text>
+          {rejected.length > 0 && canEdit && (
+            <Button appearance="subtle" onClick={() => act('resetDecision')}>
+              Start over
+            </Button>
+          )}
+        </SectionMessage>
+      )}
+
+      {lead && (
+        <SectionMessage
+          appearance={confirmed ? 'success' : 'information'}
+          title={confirmed ? 'Cause confirmed' : 'Likely introduced by'}
+        >
+          <Stack space="space.100">
+            <Inline space="space.100" alignBlock="center" shouldWrap>
+              <CommitRef c={lead} />
+              <Text>{lead.title}</Text>
+            </Inline>
+            <Inline space="space.100" alignBlock="center" shouldWrap>
+              <Lozenge appearance={confidenceLozenge[lead.confidence]}>{lead.confidence} confidence</Lozenge>
+              <Text>
+                {lead.author}, {lead.date.slice(0, 10)}. Wrote {lead.lineCount} of the {report.stats.linesTraced} lines this fix
+                changed.
+              </Text>
+            </Inline>
+            {lead.issueKeys.length > 0 && (
+              <Inline space="space.100" shouldWrap>
+                <Text>Origin ticket:</Text>
+                {lead.issueKeys.map((k) =>
+                  visible[k] ? (
+                    <Link key={k} href={`/browse/${k}`}>
+                      {`${k} ${visible[k]}`}
+                    </Link>
+                  ) : (
+                    <Text key={k}>{`${k} (not on this site)`}</Text>
+                  ),
+                )}
+              </Inline>
+            )}
+            {report.mode === 'adjacent-lines' && (
+              <Text>This fix only added code, so Origin looked at the lines around the additions. Treat it as a lead, not a verdict.</Text>
+            )}
+            {confirmed && decision?.confirmed && (
+              <Text>
+                Confirmed {decision.confirmed.at.slice(0, 10)}
+                {decision.confirmed.linkedTo ? `, linked to ${decision.confirmed.linkedTo}` : ''}.
+              </Text>
+            )}
+          </Stack>
+        </SectionMessage>
+      )}
+
+      {lead && (
+        <Stack space="space.050">
+          <Heading size="xsmall">Evidence</Heading>
+          <CodeBlock text={evidenceText(lead)} language="text" showLineNumbers={false} />
+        </Stack>
+      )}
+
+      {lead && !confirmed && (
+        <ButtonGroup>
+          <LoadingButton
+            appearance="primary"
+            isDisabled={!canEdit || busy !== null}
+            isLoading={busy === 'confirmCause'}
+            onClick={() =>
+              act('confirmCause', { commit: lead.commit }, () =>
+                lead.issueKeys.some((k) => visible[k]) ? 'Linked and commented on this bug.' : 'Recorded in a comment on this bug.',
+              )
+            }
+          >
+            Confirm cause
+          </LoadingButton>
+          <Button isDisabled={busy !== null} onClick={() => act('rejectCandidate', { commit: lead.commit })}>
+            Not this one
+          </Button>
+        </ButtonGroup>
+      )}
+      {!canEdit && lead && !confirmed && <Text>You need permission to edit and link this issue to confirm.</Text>}
+
+      {others.length > 0 && !confirmed && (
+        <Stack space="space.050">
+          <Heading size="xsmall">Other candidates</Heading>
+          {others.map((c) => (
+            <Inline key={c.commit} space="space.100" alignBlock="center" shouldWrap>
+              <CommitRef c={c} />
+              <Text>{c.title}</Text>
+              <Lozenge>{`${Math.round(c.share * 100)}% of lines`}</Lozenge>
+            </Inline>
+          ))}
+        </Stack>
+      )}
+
+      <Stack space="space.050">
+        <Heading size="xsmall">Shipped in</Heading>
+        {report.affectsVersions.length === 0 ? (
+          <Text>No release tag contains this bug without also containing the fix.</Text>
+        ) : (
+          <>
+            <TagGroup>
+              {report.affectsVersions.slice(-12).map((v) => (
+                <Tag key={v} text={v} />
+              ))}
+            </TagGroup>
+            {report.affectsVersions.length > 12 && <Text>{`and ${report.affectsVersions.length - 12} earlier releases`}</Text>}
+            {decision?.versionsApplied ? (
+              <Text>{`Affects versions set: ${decision.versionsApplied.names.join(', ')}`}</Text>
+            ) : (
+              <Box>
+                <LoadingButton
+                  isDisabled={!canEdit || busy !== null}
+                  isLoading={busy === 'applyVersions'}
+                  onClick={() =>
+                    act('applyVersions', {}, (r) => {
+                      const created = (r as { created: string[] }).created;
+                      return created.length ? `Affects versions set. Created: ${created.join(', ')}.` : 'Affects versions set.';
+                    })
+                  }
+                >
+                  Set Affects versions
+                </LoadingButton>
+              </Box>
+            )}
+          </>
+        )}
+      </Stack>
+
+      <Stack space="space.050">
+        <Heading size="xsmall">Branches still missing the fix</Heading>
+        {report.missingFixBranches.length === 0 ? (
+          <Text>No maintained release branch carries this bug without the fix.</Text>
+        ) : (
+          <SectionMessage appearance="warning">
+            <Text>{`These branches contain the bug and not the fix (or a cherry-pick of it): ${report.missingFixBranches.join(', ')}`}</Text>
+          </SectionMessage>
+        )}
+      </Stack>
+
+      <Text>
+        Fix <CommitRef c={report.fix} /> in {report.repository.name}. Traced {report.stats.linesTraced} lines in{' '}
+        {report.stats.filesTraced} files; skipped {report.stats.linesSkipped} blank, comment, test or doc lines.
+      </Text>
+    </Stack>
+  );
+};
+
+ForgeReconciler.render(
+  <React.StrictMode>
+    <App />
+  </React.StrictMode>,
+);

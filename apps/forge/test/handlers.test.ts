@@ -1,0 +1,204 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { sign } from '../src/lib/signature';
+
+// In-memory stand-ins for Forge storage and the Jira REST helpers.
+const store = new Map<string, unknown>();
+const secrets = new Map<string, unknown>();
+
+vi.mock('@forge/kvs', () => ({
+  kvs: {
+    get: async (k: string) => store.get(k),
+    set: async (k: string, v: unknown) => void store.set(k, v),
+    delete: async (k: string) => void store.delete(k),
+    getSecret: async (k: string) => secrets.get(k),
+    setSecret: async (k: string, v: unknown) => void secrets.set(k, v),
+  },
+}));
+
+vi.mock('@forge/api', () => ({ webTrigger: { getUrl: async () => 'https://example.invalid/trigger' } }));
+
+const definitions: Record<string, (req: { payload: unknown; context: unknown }) => Promise<unknown>> = {};
+vi.mock('@forge/resolver', () => ({
+  default: class {
+    define(name: string, fn: (req: { payload: unknown; context: unknown }) => Promise<unknown>) {
+      definitions[name] = fn;
+    }
+    getDefinitions() {
+      return definitions;
+    }
+  },
+}));
+
+interface Link {
+  id: string;
+  type: { name: string };
+  inwardIssue?: { key: string };
+  outwardIssue?: { key: string };
+}
+const jiraState = {
+  issues: new Set(['BUG-1', 'ORIG-1']),
+  links: [] as Link[],
+  comments: [] as unknown[],
+  canEdit: true,
+  storesReversed: false,
+  nextLink: 1,
+};
+
+vi.mock('../src/jira', () => ({
+  JiraError: class extends Error {},
+  getIssue: async (_who: string, key: string) =>
+    jiraState.issues.has(key)
+      ? { key, fields: { summary: `summary ${key}`, project: { id: '100' }, issuelinks: jiraState.links, versions: [] } }
+      : null,
+  canEditIssue: async () => jiraState.canEdit,
+  isJiraAdmin: async () => true,
+  linkTypes: async () => [{ id: '4', name: 'Problem/Incident', inward: 'is caused by', outward: 'causes' }],
+  // Records the link from the bug's point of view; storesReversed simulates Jira storing it the other way round.
+  createLink: async (typeName: string, inwardKey: string, outwardKey: string) => {
+    const other = inwardKey === 'BUG-1' ? outwardKey : inwardKey;
+    const bugIsInward = inwardKey === 'BUG-1';
+    const shownAsInward = jiraState.storesReversed ? !bugIsInward : bugIsInward;
+    jiraState.links.push(
+      shownAsInward
+        ? { id: String(jiraState.nextLink++), type: { name: typeName }, inwardIssue: { key: other } }
+        : { id: String(jiraState.nextLink++), type: { name: typeName }, outwardIssue: { key: other } },
+    );
+  },
+  deleteLink: async (id: string) => {
+    jiraState.links = jiraState.links.filter((l) => l.id !== id);
+  },
+  addComment: async (_key: string, body: unknown) => void jiraState.comments.push(body),
+  projectVersions: async () => [],
+  createVersion: async () => ({ id: '1', name: 'x' }),
+  addAffectsVersions: async () => undefined,
+  getProject: async () => null,
+  createIssue: async () => 'X-1',
+}));
+
+const { ingest, lookup } = await import('../src/index');
+
+const report = {
+  schema: 'origin.report/1',
+  generatedAt: '2026-12-20T00:00:00Z',
+  repository: { name: 'demo' },
+  fix: { commit: 'a'.repeat(40), title: 'Fix rounding', author: 'x', date: '2026-01-01', issueKey: 'BUG-1' },
+  mode: 'removed-lines',
+  candidates: [
+    {
+      commit: 'b'.repeat(40),
+      title: 'Add bulk discount',
+      author: 'y',
+      date: '2025-01-01',
+      issueKeys: ['ORIG-1'],
+      confidence: 'high',
+      share: 1,
+      lineCount: 2,
+      evidence: [{ path: 'a.js', line: 1, text: 'if (qty > 10)' }],
+    },
+  ],
+  affectsVersions: ['v1.1'],
+  missingFixBranches: ['release/1.1'],
+  stats: { filesChanged: 1, filesTraced: 1, linesTraced: 2, linesSkipped: 0 },
+};
+
+function signed(body: string, secret = 'k') {
+  const ts = String(Date.now());
+  return { method: 'POST', body, headers: { 'X-Origin-Timestamp': [ts], 'X-Origin-Signature': [sign(secret, ts, body)] } };
+}
+
+const panelContext = { accountId: 'acc-1', moduleKey: 'origin-panel', extension: { issue: { key: 'BUG-1' } } };
+
+beforeEach(() => {
+  store.clear();
+  secrets.clear();
+  jiraState.links = [];
+  jiraState.comments = [];
+  jiraState.canEdit = true;
+  jiraState.storesReversed = false;
+});
+
+describe('ingest web trigger', () => {
+  it('refuses reports until a secret is set', async () => {
+    const r = await ingest(signed(JSON.stringify(report)));
+    expect(r.statusCode).toBe(503);
+  });
+
+  it('rejects unsigned, wrongly signed and malformed bodies', async () => {
+    secrets.set('ingest-secret', 'k');
+    expect((await ingest({ method: 'POST', body: '{}', headers: {} })).statusCode).toBe(401);
+    expect((await ingest(signed(JSON.stringify(report), 'wrong'))).statusCode).toBe(401);
+    expect((await ingest(signed('not json'))).statusCode).toBe(400);
+    expect((await ingest(signed(JSON.stringify({ ...report, schema: 'x' })))).statusCode).toBe(422);
+    expect((await ingest(signed(JSON.stringify({ ...report, fix: { ...report.fix, issueKey: null } })))).statusCode).toBe(422);
+    expect((await ingest(signed(JSON.stringify({ ...report, fix: { ...report.fix, issueKey: 'NOPE-9' } })))).statusCode).toBe(404);
+    expect((await ingest({ method: 'GET', headers: {} })).statusCode).toBe(405);
+    expect(store.size).toBe(0);
+  });
+
+  it('stores a valid signed report under the bug key', async () => {
+    secrets.set('ingest-secret', 'k');
+    const r = await ingest(signed(JSON.stringify(report)));
+    expect(r.statusCode).toBe(200);
+    expect(store.get('report:BUG-1')).toMatchObject({ fix: { issueKey: 'BUG-1' } });
+  });
+});
+
+describe('panel actions', () => {
+  beforeEach(() => {
+    store.set('report:BUG-1', report);
+  });
+
+  it('confirm links the bug as "is caused by" the origin issue and comments', async () => {
+    const decision = (await definitions.confirmCause!({ payload: { commit: 'b'.repeat(40) }, context: panelContext })) as {
+      confirmed: { linkedTo: string; causal: boolean };
+    };
+    expect(decision.confirmed).toMatchObject({ linkedTo: 'ORIG-1', causal: true });
+    expect(jiraState.links).toEqual([{ id: '1', type: { name: 'Problem/Incident' }, inwardIssue: { key: 'ORIG-1' } }]);
+    expect(jiraState.comments).toHaveLength(1);
+  });
+
+  it('repairs the link when Jira stores it the other way round', async () => {
+    jiraState.storesReversed = true;
+    await definitions.confirmCause!({ payload: { commit: 'b'.repeat(40) }, context: panelContext });
+    expect(jiraState.links).toHaveLength(1);
+    expect(jiraState.links[0]!.inwardIssue).toEqual({ key: 'ORIG-1' });
+  });
+
+  it('refuses to write without edit permission', async () => {
+    jiraState.canEdit = false;
+    await expect(definitions.confirmCause!({ payload: { commit: 'b'.repeat(40) }, context: panelContext })).rejects.toThrow(
+      /permission/,
+    );
+    expect(jiraState.links).toHaveLength(0);
+  });
+
+  it('ignores an issue key sent in the payload and uses the panel context', async () => {
+    await expect(
+      definitions.getPanel!({ payload: { issueKey: 'ORIG-1' }, context: { extension: {} } }),
+    ).rejects.toThrow(/Jira issue/);
+  });
+
+  it('records rejected candidates and rejects unknown ones', async () => {
+    const d = (await definitions.rejectCandidate!({ payload: { commit: 'b'.repeat(40) }, context: panelContext })) as {
+      rejected: string[];
+    };
+    expect(d.rejected).toEqual(['b'.repeat(40)]);
+    await expect(definitions.rejectCandidate!({ payload: { commit: 'c'.repeat(40) }, context: panelContext })).rejects.toThrow();
+  });
+
+  it('admin actions refuse to run from the issue panel', async () => {
+    await expect(definitions.rotateSecret!({ payload: {}, context: panelContext })).rejects.toThrow(/administrators/);
+    expect(secrets.size).toBe(0);
+  });
+});
+
+describe('Rovo / MCP lookup', () => {
+  it('answers only for visible issues and returns the trace', async () => {
+    expect(await lookup({ issueKey: 'SECRET-1' })).toMatch(/not found or you do not have access/);
+    expect(await lookup({ issueKey: 'bad key' })).toMatch(/not a Jira issue key/);
+    store.set('report:BUG-1', report);
+    const out = JSON.parse(await lookup({ issueKey: 'bug-1' }));
+    expect(out.candidates[0].issueKeys).toEqual(['ORIG-1']);
+    expect(out.branchesMissingTheFix).toEqual(['release/1.1']);
+  });
+});
