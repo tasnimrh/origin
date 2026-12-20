@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync, writeFileSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { analyze, matchesBranch } from '../src/index.js';
+import { analyze, matchesBranch, matchesTag } from '../src/index.js';
 
 let repo: string;
 let day = 0;
@@ -202,5 +202,23 @@ describe('matchesBranch', () => {
     expect(matchesBranch('origin/release/2.x', ['release/*'])).toBe(true);
     expect(matchesBranch('main', ['release/*'])).toBe(false);
     expect(matchesBranch('origin/3.x', ['*.x'])).toBe(true);
+  });
+});
+
+describe('matchesTag', () => {
+  it('accepts every tag without a pattern', () => {
+    expect(matchesTag('anything', undefined)).toBe(true);
+  });
+  it('supports several globs and exclusions', () => {
+    const spec = 'rel/commons-lang-*, commons-lang-*, LANG_*, !*RC*, !*_B?';
+    expect(matchesTag('rel/commons-lang-3.12.0', spec)).toBe(true);
+    expect(matchesTag('LANG_3_1', spec)).toBe(true);
+    expect(matchesTag('LANG_3_0_RC1', spec)).toBe(false);
+    expect(matchesTag('LANG_3_0_B2', spec)).toBe(false);
+    expect(matchesTag('STRUTS_1', spec)).toBe(false);
+  });
+  it('treats an exclusion-only list as "all but these"', () => {
+    expect(matchesTag('v1.0', '!*-rc*')).toBe(true);
+    expect(matchesTag('v1.0-rc1', '!*-rc*')).toBe(false);
   });
 });

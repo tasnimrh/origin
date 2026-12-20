@@ -34,7 +34,10 @@ export interface AnalyzeOptions {
   reportedAt?: Date;
   /** Branch name patterns (glob with *) that count as maintained release lines. */
   branchPatterns?: string[];
-  /** Tag pattern (glob with *) that counts as a release; default: every tag. */
+  /**
+   * Which tags count as releases: comma-separated globs, with "!" to exclude,
+   * e.g. "v*,release-*,!*-rc*". Default: every tag.
+   */
   tagPattern?: string;
   /** 'origin' (default) or the plain 'b-szz' baseline used in evaluation. */
   strategy?: Strategy;
@@ -66,6 +69,16 @@ export function globToRegExp(glob: string): RegExp {
 }
 
 /** Matches a branch whether written as local (`release/2.x`) or remote (`origin/release/2.x`). */
+/** True when a tag matches a comma-separated glob list ("!" excludes). */
+export function matchesTag(tag: string, spec: string | undefined): boolean {
+  if (!spec) return true;
+  const parts = spec.split(',').map((p) => p.trim()).filter(Boolean);
+  const include = parts.filter((p) => !p.startsWith('!'));
+  const exclude = parts.filter((p) => p.startsWith('!')).map((p) => p.slice(1));
+  if (exclude.some((p) => globToRegExp(p).test(tag))) return false;
+  return include.length === 0 || include.some((p) => globToRegExp(p).test(tag));
+}
+
 export function matchesBranch(branch: string, patterns: readonly string[]): boolean {
   const local = branch.includes('/') ? branch.slice(branch.indexOf('/') + 1) : branch;
   return patterns.some((p) => {
@@ -183,10 +196,9 @@ export async function analyze(options: AnalyzeOptions): Promise<OriginReport> {
   let missingFixBranches: string[] = [];
   const top = candidates[0];
   if (top && !options.skipReleaseInfo) {
-    const tagRe = options.tagPattern ? globToRegExp(options.tagPattern) : null;
     const withBug = await tagsContaining(repo, top.commit);
     const withFix = new Set(await tagsContaining(repo, fix));
-    affectsVersions = withBug.filter((t) => !withFix.has(t) && (!tagRe || tagRe.test(t)));
+    affectsVersions = withBug.filter((t) => !withFix.has(t) && matchesTag(t, options.tagPattern));
 
     const patterns = options.branchPatterns ?? DEFAULT_BRANCH_PATTERNS;
     const bugBranches = (await branchesContaining(repo, top.commit)).filter((b) => matchesBranch(b, patterns));

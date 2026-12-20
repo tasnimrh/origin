@@ -16,7 +16,7 @@ Options:
   --reported <date>      Ignore candidates authored after this date (ISO 8601)
   --branches <globs>     Comma-separated maintained-branch patterns
                          (default: ${DEFAULT_BRANCH_PATTERNS.join(',')})
-  --tags <glob>          Only tags matching this pattern count as versions
+  --tags <globs>         Tags that count as releases: comma-separated globs, "!" excludes
   --commit-url <tpl>     Commit URL template with {commit}
   --name <name>          Repository display name
   --post <url>           Send the signed report to this web trigger URL
