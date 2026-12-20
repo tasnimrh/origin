@@ -258,6 +258,19 @@ describe('demo loader', () => {
     expect(jiraState.nextIssue).toBeGreaterThan(before);
   });
 
+  it('refreshes reports in place when the bundled traces changed since the last load', async () => {
+    const first = await runUntilDone();
+    const issuesAfterFirst = jiraState.nextIssue;
+    // Simulate a load made by an older app version.
+    const key = [...store.keys()].find((k) => k.startsWith('demo-progress:'))!;
+    store.set(key, { ...(store.get(key) as object), dataVersion: 'old' });
+    store.delete(`report:${first.bugs[0]}`);
+    const r = await runUntilDone();
+    expect(r.done).toBe(true);
+    expect(jiraState.nextIssue).toBe(issuesAfterFirst);
+    expect(store.get(`report:${first.bugs[0]}`)).toBeTruthy();
+  });
+
   it('refuses to run from the issue panel', async () => {
     await expect(definitions.loadDemo!({ payload: { projectKey: 'DEMO' }, context: panelContext })).rejects.toThrow(/administrators/);
   });

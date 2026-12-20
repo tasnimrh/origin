@@ -1,4 +1,4 @@
-import { randomBytes } from 'crypto';
+import { createHash, randomBytes } from 'crypto';
 import { webTrigger } from '@forge/api';
 import { kvs } from '@forge/kvs';
 import Resolver from '@forge/resolver';
@@ -298,7 +298,12 @@ interface DemoProgress {
   /** Index in DEMO_REPORTS -> report stored. */
   stored?: Record<number, boolean>;
   done?: boolean;
+  /** Which bundled demo data the stored reports came from. */
+  dataVersion?: string;
 }
+
+/** A short fingerprint of the bundled demo traces, so a new app version can refresh old demo reports. */
+const DEMO_VERSION = createHash('sha256').update(JSON.stringify(DEMO_REPORTS)).digest('hex').slice(0, 16);
 
 resolver.define('loadDemo', async ({ payload, context }) => {
   await requireAdmin(context as ResolverContext);
@@ -315,8 +320,14 @@ resolver.define('loadDemo', async ({ payload, context }) => {
   // progress, so it stays well inside Forge's time limit. The page calls again until done.
   const progressKey = `demo-progress:${project.id}`;
   let progress: DemoProgress = (await kvs.get<DemoProgress>(progressKey)) ?? { mapping: {}, bugs: {} };
-  // Only a click that starts a new load, after an earlier load had fully finished, begins a new set.
-  if (fresh && progress.done) progress = { mapping: {}, bugs: {} };
+  // A finished load made from older bundled traces is refreshed in place: same issues, new reports.
+  if (progress.done && progress.dataVersion !== DEMO_VERSION) {
+    progress.stored = {};
+    progress.done = false;
+  } else if (fresh && progress.done) {
+    // Only a click that starts a new load, after an earlier load of the current data finished, begins a new set.
+    progress = { mapping: {}, bugs: {} };
+  }
   const status = async (step: string) => {
     const stored = Object.keys(progress.stored ?? {}).length;
     return { total: DEMO_REPORTS.length, stored, done: Boolean(progress.done), step, bugs: Object.values(progress.bugs) };
@@ -390,6 +401,7 @@ resolver.define('loadDemo', async ({ payload, context }) => {
     progress.stored[Number(indexText)] = true;
   }
   progress.done = true;
+  progress.dataVersion = DEMO_VERSION;
   await kvs.set(progressKey, progress);
   return status('done');
 });
