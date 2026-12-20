@@ -92,9 +92,9 @@ Details, caveats and raw output are in [docs/field-scan.md](docs/field-scan.md).
 
 1. Install Origin on a Jira Cloud site using the installation link on the project page. A free Jira site works.
 2. Go to **Apps → Origin** (the admin page). Enter the key of a test project and click **Load demo data**.
-3. Open any of the 15 bugs it creates and look at the **Origin** panel.
+3. Open any of the 18 bugs it creates and look at the **Origin** panel.
 
-The demo data are real traces from [apache/commons-lang](https://github.com/apache/commons-lang) (Apache-2.0), produced by `scripts/make-demo.mjs`.
+The demo data are real traces from [apache/commons-lang](https://github.com/apache/commons-lang) and [apache/zookeeper](https://github.com/apache/zookeeper) (both Apache-2.0), produced by `scripts/make-demo.mjs`. The three ZooKeeper bugs come from the field scan, and their panels show branch-3.8 still missing the fix.
 - The script picks, newest first, fixes whose top candidate has its own ticket. That makes a clear demo; it is not a sample of accuracy.
 - The original LANG keys are recreated as demo issues in your project.
 

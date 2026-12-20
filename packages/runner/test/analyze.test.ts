@@ -126,6 +126,7 @@ beforeAll(() => {
   // Cherry-pick the fix onto one release branch only.
   g('checkout', '-q', 'release/1.2-patched');
   execFileSync('git', ['-C', repo, 'cherry-pick', ids.fix!], { stdio: 'ignore' });
+  g('tag', 'v1.2.1');
   // A hand-adapted backport on another branch: different patch, same issue key.
   g('checkout', '-q', 'release/1.2-backport');
   commit('Backport PROJ-9: discount threshold for the 1.2 line', {
@@ -146,6 +147,7 @@ beforeAll(() => {
       '}',
     ].join('\n'),
   });
+  g('tag', 'v1.2.2');
   g('checkout', '-q', 'main');
 });
 
@@ -168,7 +170,7 @@ describe('analyze', () => {
     expect(report.candidates[0]!.commit).toBe(ids.reformat);
   });
 
-  it('lists versions that shipped the bug but not the fix', async () => {
+  it('lists versions that shipped the bug but not the fix, skipping releases with a backport', async () => {
     const report = await analyze({ repo, fix: ids.fix! });
     expect(report.affectsVersions).toEqual(['v1.1', 'v1.2']);
   });

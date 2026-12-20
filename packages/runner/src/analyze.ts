@@ -199,7 +199,14 @@ export async function analyze(options: AnalyzeOptions): Promise<OriginReport> {
   if (top && !options.skipReleaseInfo) {
     const withBug = await tagsContaining(repo, top.commit);
     const withFix = new Set(await tagsContaining(repo, fix));
-    affectsVersions = withBug.filter((t) => !withFix.has(t) && matchesTag(t, options.tagPattern));
+    affectsVersions = [];
+    for (const t of withBug) {
+      if (withFix.has(t) || !matchesTag(t, options.tagPattern)) continue;
+      // A release built from a branch that carries a backport of the fix is not affected.
+      if (fixIssue && (await hasKeyedBackport(repo, t, top.commit, fixIssue))) continue;
+      if (await hasEquivalentFix(repo, t, fix, fixParents)) continue;
+      affectsVersions.push(t);
+    }
 
     const patterns = options.branchPatterns ?? DEFAULT_BRANCH_PATTERNS;
     const bugBranches = (await branchesContaining(repo, top.commit)).filter((b) => matchesBranch(b, patterns));
