@@ -1,0 +1,219 @@
+import {
+  type BlameCommitInfo,
+  type Implication,
+  type OriginReport,
+  REPORT_SCHEMA,
+  confidenceLabel,
+  extractIssueKeys,
+  isMeaningfulLine,
+  isTraceablePath,
+  parseBlamePorcelain,
+  parseUnifiedDiff,
+  rankCandidates,
+} from '@origin/core';
+import {
+  branchesContaining,
+  commitMeta,
+  git,
+  hasEquivalentFix,
+  parents,
+  revParse,
+  tagsContaining,
+} from './git.js';
+
+export type Strategy = 'origin' | 'b-szz';
+
+export interface AnalyzeOptions {
+  repo: string;
+  fix: string;
+  /** Jira key of the bug; read from the fix commit message when omitted. */
+  issueKey?: string;
+  /** Limit issue-key detection to these Jira project keys. */
+  projects?: string[];
+  /** Ignore candidates authored after this time, e.g. when the bug was reported. */
+  reportedAt?: Date;
+  /** Branch name patterns (glob with *) that count as maintained release lines. */
+  branchPatterns?: string[];
+  /** Tag pattern (glob with *) that counts as a release; default: every tag. */
+  tagPattern?: string;
+  /** 'origin' (default) or the plain 'b-szz' baseline used in evaluation. */
+  strategy?: Strategy;
+  maxCandidates?: number;
+  repositoryName?: string;
+  repositoryUrl?: string;
+  /** URL template for commits, with {commit}; e.g. https://bitbucket.org/ws/repo/commits/{commit} */
+  commitUrl?: string;
+  /** Skip tag and branch lookups (used by the evaluation). */
+  skipReleaseInfo?: boolean;
+}
+
+export const DEFAULT_BRANCH_PATTERNS = [
+  'release/*',
+  'release-*',
+  'releases/*',
+  'rel/*',
+  'maint/*',
+  '*-maint',
+  'stable/*',
+  'support/*',
+  'hotfix/*',
+  '*.x',
+];
+
+export function globToRegExp(glob: string): RegExp {
+  const escaped = glob.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*').replace(/\?/g, '.');
+  return new RegExp(`^${escaped}$`);
+}
+
+/** Matches a branch whether written as local (`release/2.x`) or remote (`origin/release/2.x`). */
+export function matchesBranch(branch: string, patterns: readonly string[]): boolean {
+  const local = branch.includes('/') ? branch.slice(branch.indexOf('/') + 1) : branch;
+  return patterns.some((p) => {
+    const re = globToRegExp(p);
+    return re.test(branch) || re.test(local);
+  });
+}
+
+function blameArgs(strategy: Strategy): string[] {
+  // B-SZZ is plain annotate. Origin ignores whitespace and follows code that
+  // was moved or copied within and across files of the same commit.
+  return strategy === 'b-szz' ? ['blame', '--porcelain', '--root'] : ['blame', '--porcelain', '--root', '-w', '-M', '-C'];
+}
+
+export async function analyze(options: AnalyzeOptions): Promise<OriginReport> {
+  const strategy = options.strategy ?? 'origin';
+  const repo = options.repo;
+  const fix = await revParse(repo, options.fix);
+  const fixParents = await parents(repo, fix);
+  const parent = fixParents[0];
+  const meta = await commitMeta(repo, fix);
+  const fixIssue = options.issueKey ?? extractIssueKeys(`${meta.subject}\n${meta.body}`, options.projects)[0] ?? null;
+
+  const base: Omit<OriginReport, 'candidates' | 'affectsVersions' | 'missingFixBranches' | 'mode' | 'stats'> = {
+    schema: REPORT_SCHEMA,
+    generatedAt: new Date().toISOString(),
+    repository: { name: options.repositoryName ?? repo.split('/').filter(Boolean).pop() ?? 'repository', url: options.repositoryUrl },
+    fix: {
+      commit: fix,
+      title: meta.subject,
+      author: meta.author,
+      date: new Date(meta.authorTime * 1000).toISOString(),
+      issueKey: fixIssue,
+      url: options.commitUrl?.replace('{commit}', fix),
+    },
+  };
+
+  if (!parent) {
+    return { ...base, mode: 'none', candidates: [], affectsVersions: [], missingFixBranches: [], stats: { filesChanged: 0, filesTraced: 0, linesTraced: 0, linesSkipped: 0 } };
+  }
+
+  const diffArgs = ['diff', '--no-color', '--no-ext-diff', '-U0', '--find-renames'];
+  if (strategy === 'origin') diffArgs.push('-w');
+  const changes = parseUnifiedDiff(await git(repo, [...diffArgs, parent, fix]));
+
+  const traceable = changes.filter(
+    (c) => !c.binary && c.oldPath !== null && (strategy === 'b-szz' || isTraceablePath(c.oldPath)),
+  );
+
+  let linesSkipped = 0;
+  const targets = new Map<string, { line: number; weight: number }[]>();
+  for (const change of traceable) {
+    const lines: { line: number; weight: number }[] = [];
+    for (const removed of change.removed) {
+      if (strategy === 'origin' && !isMeaningfulLine(removed.text)) {
+        linesSkipped += 1;
+        continue;
+      }
+      lines.push({ line: removed.line, weight: 1 });
+    }
+    if (lines.length > 0) targets.set(change.oldPath!, lines);
+  }
+
+  // A fix that only adds code (a missing check, a missing call) removes nothing
+  // to blame. Origin then falls back to the lines right above each insertion.
+  let mode: OriginReport['mode'] = 'removed-lines';
+  if (targets.size === 0 && strategy === 'origin') {
+    mode = 'adjacent-lines';
+    for (const change of traceable) {
+      const anchors = change.insertionAnchors.filter((a) => a > 0);
+      if (anchors.length > 0) targets.set(change.oldPath!, anchors.map((line) => ({ line, weight: 0.5 })));
+    }
+  }
+  if (targets.size === 0) mode = 'none';
+
+  const implications: Implication[] = [];
+  const commits = new Map<string, BlameCommitInfo>();
+  for (const [path, lines] of targets) {
+    const ranges = lines.flatMap(({ line }) => ['-L', `${line},${line}`]);
+    const out = await git(repo, [...blameArgs(strategy), ...ranges, parent, '--', path], true);
+    if (!out) continue;
+    const blame = parseBlamePorcelain(out, path);
+    for (const [commit, info] of blame.commits) if (!commits.has(commit)) commits.set(commit, info);
+    const weightByLine = new Map(lines.map((l) => [l.line, l.weight]));
+    for (const bl of blame.lines) {
+      if (bl.boundary) continue;
+      // In adjacent mode, skip anchors that are themselves blank or comments.
+      if (mode === 'adjacent-lines' && !isMeaningfulLine(bl.text)) continue;
+      implications.push({ commit: bl.commit, path, line: bl.finalLine, text: bl.text, weight: weightByLine.get(bl.finalLine) ?? 1 });
+    }
+  }
+
+  const ranked = rankCandidates(implications, commits, {
+    notAfter: options.reportedAt ? Math.floor(options.reportedAt.getTime() / 1000) : undefined,
+  }).slice(0, options.maxCandidates ?? 5);
+
+  const candidates: OriginReport['candidates'] = [];
+  for (const c of ranked) {
+    const cm = await commitMeta(repo, c.commit);
+    candidates.push({
+      commit: c.commit,
+      title: cm.subject,
+      author: c.author || cm.author,
+      date: new Date((c.authorTime || cm.authorTime) * 1000).toISOString(),
+      issueKeys: extractIssueKeys(`${cm.subject}\n${cm.body}`, options.projects).filter((k) => k !== fixIssue),
+      confidence: confidenceLabel(c.share, mode === 'adjacent-lines'),
+      share: Number(c.share.toFixed(3)),
+      lineCount: c.lineCount,
+      evidence: c.evidence.map((e) => ({ ...e, text: e.text.length > 200 ? `${e.text.slice(0, 197)}...` : e.text })),
+      url: options.commitUrl?.replace('{commit}', c.commit),
+    });
+  }
+
+  let affectsVersions: string[] = [];
+  let missingFixBranches: string[] = [];
+  const top = candidates[0];
+  if (top && !options.skipReleaseInfo) {
+    const tagRe = options.tagPattern ? globToRegExp(options.tagPattern) : null;
+    const withBug = await tagsContaining(repo, top.commit);
+    const withFix = new Set(await tagsContaining(repo, fix));
+    affectsVersions = withBug.filter((t) => !withFix.has(t) && (!tagRe || tagRe.test(t)));
+
+    const patterns = options.branchPatterns ?? DEFAULT_BRANCH_PATTERNS;
+    const bugBranches = (await branchesContaining(repo, top.commit)).filter((b) => matchesBranch(b, patterns));
+    const fixBranches = new Set(await branchesContaining(repo, fix));
+    const seen = new Set<string>();
+    for (const branch of bugBranches) {
+      if (fixBranches.has(branch)) continue;
+      const name = branch.includes('/') && branch.startsWith('origin/') ? branch.slice('origin/'.length) : branch;
+      if (seen.has(name)) continue;
+      if (await hasEquivalentFix(repo, branch, fix, fixParents)) continue;
+      seen.add(name);
+      missingFixBranches.push(name);
+    }
+    missingFixBranches = missingFixBranches.sort();
+  }
+
+  return {
+    ...base,
+    mode,
+    candidates,
+    affectsVersions,
+    missingFixBranches,
+    stats: {
+      filesChanged: changes.length,
+      filesTraced: targets.size,
+      linesTraced: [...targets.values()].reduce((n, l) => n + l.length, 0),
+      linesSkipped,
+    },
+  };
+}

@@ -1,0 +1,15 @@
+{
+  "name": "@origin/runner",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "origin-runner": "dist/cli.js"
+  },
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "dependencies": {
+    "@origin/core": "0.1.0"
+  }
+}
