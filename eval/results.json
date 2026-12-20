@@ -1,0 +1,1647 @@
+{
+  "schema": "origin.eval-results/1",
+  "generatedAt": "2026-12-20T17:50:04.901Z",
+  "manifest": {
+    "eval/data/bugfix_commits_all.json": "f67c08a03df47dea784b2f1538d31670dc427e8c071fd8cb60b2d5101b9261de",
+    "eval/cases.json": "14d06181b9bc3ba52b349697e69d624271661d21dfdd48b9357174eb3b68fdcf"
+  },
+  "definitions": {
+    "top1Accuracy": "share of evaluated fixes whose first-ranked candidate is a developer-confirmed bug-inducing commit",
+    "top3Accuracy": "share of evaluated fixes with a developer-confirmed bug-inducing commit among the first three candidates",
+    "setPrecision": "confirmed bug-inducing commits among all candidates returned, micro-averaged",
+    "setRecall": "confirmed bug-inducing commits found, out of all confirmed ones, micro-averaged"
+  },
+  "totals": {
+    "selected": 60,
+    "evaluated": 52,
+    "unavailable": 8,
+    "errors": 0
+  },
+  "systems": {
+    "origin": {
+      "cases": 52,
+      "top1Accuracy": 0.596,
+      "top3Accuracy": 0.673,
+      "setPrecision": 0.451,
+      "setRecall": 0.712,
+      "setF1": 0.552,
+      "noAnswer": 1
+    },
+    "b-szz": {
+      "cases": 52,
+      "top1Accuracy": 0.577,
+      "top3Accuracy": 0.692,
+      "setPrecision": 0.4,
+      "setRecall": 0.731,
+      "setF1": 0.517,
+      "noAnswer": 2
+    },
+    "naive": {
+      "cases": 52,
+      "top1Accuracy": 0.442,
+      "top3Accuracy": 0.442,
+      "setPrecision": 0.451,
+      "setRecall": 0.442,
+      "setF1": 0.447,
+      "noAnswer": 1
+    }
+  },
+  "cases": [
+    {
+      "id": 311,
+      "repo": "PyBossa/pybossa",
+      "truth": [
+        "80b418e8f2f92b558a3ca60355b9b9f0a3980692"
+      ],
+      "status": "ok",
+      "systems": {
+        "origin": {
+          "ranked": [
+            "80b418e8f2f92b558a3ca60355b9b9f0a3980692",
+            "952cb2f02b9a95cea0598c440119d9637d06f7f4"
+          ],
+          "mode": "removed-lines"
+        },
+        "b-szz": {
+          "ranked": [
+            "80b418e8f2f92b558a3ca60355b9b9f0a3980692",
+            "952cb2f02b9a95cea0598c440119d9637d06f7f4"
+          ],
+          "mode": "removed-lines"
+        },
+        "naive": {
+          "ranked": [
+            "b214518736a69ee487f76313991dcf5eea96ed59"
+          ],
+          "mode": "last-touch"
+        }
+      }
+    },
+    {
+      "id": 3251,
+      "repo": "KiCad/kicad-source-mirror",
+      "truth": [
+        "e312e2b28679dc6d68de682f95f8bb83489801dd"
+      ],
+      "status": "unavailable",
+      "reason": "Command failed: git clone --bare --quiet https://github.com/KiCad/kicad-source-mirror.git <cache>/KiCad__kicad-source-mirror"
+    },
+    {
+      "id": 2020,
+      "repo": "obormot/python-awis",
+      "truth": [
+        "984cdf7df21890a42ea92d70fadce51778c00e26"
+      ],
+      "status": "ok",
+      "systems": {
+        "origin": {
+          "ranked": [
+            "d974e5181881bb31fd9b0fa3365cfd2a1d82d6db",
+            "984cdf7df21890a42ea92d70fadce51778c00e26"
+          ],
+          "mode": "removed-lines"
+        },
+        "b-szz": {
+          "ranked": [
+            "d974e5181881bb31fd9b0fa3365cfd2a1d82d6db",
+            "984cdf7df21890a42ea92d70fadce51778c00e26"
+          ],
+          "mode": "removed-lines"
+        },
+        "naive": {
+          "ranked": [
+            "984cdf7df21890a42ea92d70fadce51778c00e26"
+          ],
+          "mode": "last-touch"
+        }
+      }
+    },
+    {
+      "id": 1717,
+      "repo": "tos-kamiya/pager-with-less-like-key-binding",
+      "truth": [
+        "a89664ad3d4d56da296bdf3bf44d6c619acf1574"
+      ],
+      "status": "ok",
+      "systems": {
+        "origin": {
+          "ranked": [
+            "e36d6a79168d4596979a7c0689634ad3982de8fd"
+          ],
+          "mode": "removed-lines"
+        },
+        "b-szz": {
+          "ranked": [
+            "e36d6a79168d4596979a7c0689634ad3982de8fd"
+          ],
+          "mode": "removed-lines"
+        },
+        "naive": {
+          "ranked": [
+            "56416d5e05edae9755dce56d50f6501e88605bc6"
+          ],
+          "mode": "last-touch"
+        }
+      }
+    },
+    {
+      "id": 975,
+      "repo": "UniTime/unitime",
+      "truth": [
+        "f6e9e9d4db7a0992ab7e58f46298e65060440b00"
+      ],
+      "status": "ok",
+      "systems": {
+        "origin": {
+          "ranked": [
+            "f6e9e9d4db7a0992ab7e58f46298e65060440b00"
+          ],
+          "mode": "adjacent-lines"
+        },
+        "b-szz": {
+          "ranked": [],
+          "mode": "none"
+        },
+        "naive": {
+          "ranked": [
+            "f6e9e9d4db7a0992ab7e58f46298e65060440b00"
+          ],
+          "mode": "last-touch"
+        }
+      }
+    },
+    {
+      "id": 1236,
+      "repo": "LibreOffice/core",
+      "truth": [
+        "6536826f2f4c747582d60ed40b0418c6a67a9829"
+      ],
+      "status": "unavailable",
+      "reason": "Command failed: git clone --bare --quiet https://github.com/LibreOffice/core.git <cache>/LibreOffice__core"
+    },
+    {
+      "id": 2073,
+      "repo": "rohgarg/dmtcp-1",
+      "truth": [
+        "9a02dab48af77a0cde0a139eafc3fca98ebf42a9"
+      ],
+      "status": "ok",
+      "systems": {
+        "origin": {
+          "ranked": [
+            "9a02dab48af77a0cde0a139eafc3fca98ebf42a9"
+          ],
+          "mode": "removed-lines"
+        },
+        "b-szz": {
+          "ranked": [
+            "beff6f5bc84c2024fd556af6152f6647fd638900"
+          ],
+          "mode": "removed-lines"
+        },
+        "naive": {
+          "ranked": [
+            "94d0e9684d12b3d2b8508d59c9914b3dbd62e37e"
+          ],
+          "mode": "last-touch"
+        }
+      }
+    },
+    {
+      "id": 1647,
+      "repo": "saltstack/salt",
+      "truth": [
+        "15c6aa829c80332d15fd6b354f5365fd97dc4c08"
+      ],
+      "status": "ok",
+      "systems": {
+        "origin": {
+          "ranked": [
+            "15c6aa829c80332d15fd6b354f5365fd97dc4c08"
+          ],
+          "mode": "removed-lines"
+        },
+        "b-szz": {
+          "ranked": [
+            "15c6aa829c80332d15fd6b354f5365fd97dc4c08"
+          ],
+          "mode": "removed-lines"
+        },
+        "naive": {
+          "ranked": [
+            "1e77cea548e84dd9954d452fdfd7cf3977fe7841"
+          ],
+          "mode": "last-touch"
+        }
+      }
+    },
+    {
+      "id": 2072,
+      "repo": "ljharb/is-typed-array",
+      "truth": [
+        "d6ce63d36250fbaea48697ab14a10c356d3c098c"
+      ],
+      "status": "ok",
+      "systems": {
+        "origin": {
+          "ranked": [
+            "da366820a2bcfd1608870a13cdd5af285e7bd27d"
+          ],
+          "mode": "removed-lines"
+        },
+        "b-szz": {
+          "ranked": [
+            "da366820a2bcfd1608870a13cdd5af285e7bd27d"
+          ],
+          "mode": "removed-lines"
+        },
+        "naive": {
+          "ranked": [
+            "8058c0337ef98ac294954f2e21f4eb2c45ca6f85"
+          ],
+          "mode": "last-touch"
+        }
+      }
+    },
+    {
+      "id": 1645,
+      "repo": "shogun-toolbox/shogun",
+      "truth": [
+        "21d55d24675b99b72c1acd88a161ba522e2e2e49"
+      ],
+      "status": "ok",
+      "systems": {
+        "origin": {
+          "ranked": [
+            "21d55d24675b99b72c1acd88a161ba522e2e2e49"
+          ],
+          "mode": "removed-lines"
+        },
+        "b-szz": {
+          "ranked": [
+            "21d55d24675b99b72c1acd88a161ba522e2e2e49"
+          ],
+          "mode": "removed-lines"
+        },
+        "naive": {
+          "ranked": [
+            "f6852af3a0329d1a4ccdf7f2a75e0180f1442992"
+          ],
+          "mode": "last-touch"
+        }
+      }
+    },
+    {
+      "id": 1721,
+      "repo": "illwieckz/Daemon",
+      "truth": [
+        "5dd263b9bfa4a65e6bd55e3caacd11cf5f8bc58c"
+      ],
+      "status": "ok",
+      "systems": {
+        "origin": {
+          "ranked": [
+            "a80c83c3c3bdaf089f2d277a9586a973f2129571"
+          ],
+          "mode": "removed-lines"
+        },
+        "b-szz": {
+          "ranked": [
+            "a80c83c3c3bdaf089f2d277a9586a973f2129571"
+          ],
+          "mode": "removed-lines"
+        },
+        "naive": {
+          "ranked": [
+            "bc864d8537d95d8c912c6f286f6eec1caa5307f8"
+          ],
+          "mode": "last-touch"
+        }
+      }
+    },
+    {
+      "id": 2707,
+      "repo": "wphicks/Writing3D",
+      "truth": [
+        "7d9c8ca9530a5fb5648103915b1a5540d3731f41"
+      ],
+      "status": "ok",
+      "systems": {
+        "origin": {
+          "ranked": [
+            "7d9c8ca9530a5fb5648103915b1a5540d3731f41"
+          ],
+          "mode": "removed-lines"
+        },
+        "b-szz": {
+          "ranked": [
+            "7d9c8ca9530a5fb5648103915b1a5540d3731f41"
+          ],
+          "mode": "removed-lines"
+        },
+        "naive": {
+          "ranked": [
+            "19994ccb68c012183d462ceb1a66507752561c6c"
+          ],
+          "mode": "last-touch"
+        }
+      }
+    },
+    {
+      "id": 1767,
+      "repo": "sanjayankur31/nrn",
+      "truth": [
+        "b85e8ff9ce4d354802c3ad7c20b8448652894811"
+      ],
+      "status": "ok",
+      "systems": {
+        "origin": {
+          "ranked": [
+            "b85e8ff9ce4d354802c3ad7c20b8448652894811",
+            "48ba56d26916da6d2d2e4efde3939d00da43b0c0"
+          ],
+          "mode": "removed-lines"
+        },
+        "b-szz": {
+          "ranked": [
+            "b85e8ff9ce4d354802c3ad7c20b8448652894811",
+            "48ba56d26916da6d2d2e4efde3939d00da43b0c0"
+          ],
+          "mode": "removed-lines"
+        },
+        "naive": {
+          "ranked": [
+            "b85e8ff9ce4d354802c3ad7c20b8448652894811"
+          ],
+          "mode": "last-touch"
+        }
+      }
+    },
+    {
+      "id": 1855,
+      "repo": "jonasjberg/autonameow",
+      "truth": [
+        "ca4779cdb7e6235911c799cf3081fa80669b85c6"
+      ],
+      "status": "unavailable",
+      "reason": "Command failed: git clone --bare --quiet https://github.com/jonasjberg/autonameow.git <cache>/jonasjberg__autonameow"
+    },
+    {
+      "id": 1636,
+      "repo": "webpack/webpack-dev-server",
+      "truth": [
+        "cee700d59aff644a499ee310c4a32d5c5693e559"
+      ],
+      "status": "ok",
+      "systems": {
+        "origin": {
+          "ranked": [
+            "cee700d59aff644a499ee310c4a32d5c5693e559"
+          ],
+          "mode": "removed-lines"
+        },
+        "b-szz": {
+          "ranked": [
+            "cee700d59aff644a499ee310c4a32d5c5693e559"
+          ],
+          "mode": "removed-lines"
+        },
+        "naive": {
+          "ranked": [
+            "cee700d59aff644a499ee310c4a32d5c5693e559"
+          ],
+          "mode": "last-touch"
+        }
+      }
+    },
+    {
+      "id": 2068,
+      "repo": "pdinc-oss/CipherShed",
+      "truth": [
+        "3d689ef6c8e21f6c2d4a1afcb5891192fd19bfa2"
+      ],
+      "status": "ok",
+      "systems": {
+        "origin": {
+          "ranked": [
+            "3d689ef6c8e21f6c2d4a1afcb5891192fd19bfa2"
+          ],
+          "mode": "removed-lines"
+        },
+        "b-szz": {
+          "ranked": [
+            "3d689ef6c8e21f6c2d4a1afcb5891192fd19bfa2"
+          ],
+          "mode": "removed-lines"
+        },
+        "naive": {
+          "ranked": [
+            "3d689ef6c8e21f6c2d4a1afcb5891192fd19bfa2"
+          ],
+          "mode": "last-touch"
+        }
+      }
+    },
+    {
+      "id": 1819,
+      "repo": "woodsts/linux-stable",
+      "truth": [
+        "de77ecd4ef02ca783f7762e04e92b3d0964be66b"
+      ],
+      "status": "unavailable",
+      "reason": "Command failed: git clone --bare --quiet https://github.com/woodsts/linux-stable.git <cache>/woodsts__linux-stable"
+    },
+    {
+      "id": 2501,
+      "repo": "qtux/myo-raw",
+      "truth": [
+        "680775071d0dd4defb88b35f91d9122c0645eedb"
+      ],
+      "status": "ok",
+      "systems": {
+        "origin": {
+          "ranked": [
+            "0baebc1acae6fe84134d06d7da988884319b71c1",
+            "13664b0bcdba36f56c5b3b98a4faed7f5262d5fe",
+            "7514fc7606c352e21b94a75d76af671484b17919"
+          ],
+          "mode": "removed-lines"
+        },
+        "b-szz": {
+          "ranked": [
+            "680775071d0dd4defb88b35f91d9122c0645eedb",
+            "0baebc1acae6fe84134d06d7da988884319b71c1",
+            "13664b0bcdba36f56c5b3b98a4faed7f5262d5fe",
+            "7514fc7606c352e21b94a75d76af671484b17919"
+          ],
+          "mode": "removed-lines"
+        },
+        "naive": {
+          "ranked": [
+            "91e47c87494381c454c7cdfc4070ddc11cbe7f92"
+          ],
+          "mode": "last-touch"
+        }
+      }
+    },
+    {
+      "id": 2681,
+      "repo": "gdh1995/vimium-plus",
+      "truth": [
+        "e4012cd6d1c257c505f5dbe3e2b4c27bd09ddd65"
+      ],
+      "status": "ok",
+      "systems": {
+        "origin": {
+          "ranked": [
+            "e4012cd6d1c257c505f5dbe3e2b4c27bd09ddd65"
+          ],
+          "mode": "removed-lines"
+        },
+        "b-szz": {
+          "ranked": [
+            "e4012cd6d1c257c505f5dbe3e2b4c27bd09ddd65"
+          ],
+          "mode": "removed-lines"
+        },
+        "naive": {
+          "ranked": [
+            "5c612493e7d019acb0052cf08d0006a406decf3a"
+          ],
+          "mode": "last-touch"
+        }
+      }
+    },
+    {
+      "id": 825,
+      "repo": "ARM-software/workload-automation",
+      "truth": [
+        "42fb3eb148274806f18070eebeacf6dd332dda14"
+      ],
+      "status": "ok",
+      "systems": {
+        "origin": {
+          "ranked": [
+            "42fb3eb148274806f18070eebeacf6dd332dda14"
+          ],
+          "mode": "removed-lines"
+        },
+        "b-szz": {
+          "ranked": [
+            "42fb3eb148274806f18070eebeacf6dd332dda14"
+          ],
+          "mode": "removed-lines"
+        },
+        "naive": {
+          "ranked": [
+            "42fb3eb148274806f18070eebeacf6dd332dda14"
+          ],
+          "mode": "last-touch"
+        }
+      }
+    },
+    {
+      "id": 1115,
+      "repo": "bminor/mesa-mesa",
+      "truth": [
+        "73b78f9c9f86dd38fb165f4730aeac9519635b07"
+      ],
+      "status": "unavailable",
+      "reason": "Command failed: git clone --bare --quiet https://github.com/bminor/mesa-mesa.git <cache>/bminor__mesa-mesa"
+    },
+    {
+      "id": 2248,
+      "repo": "gpac/gpac",
+      "truth": [
+        "69f0eb7d6e370f1d3ca4cd9f8c51c307d010b508"
+      ],
+      "status": "ok",
+      "systems": {
+        "origin": {
+          "ranked": [
+            "69f0eb7d6e370f1d3ca4cd9f8c51c307d010b508"
+          ],
+          "mode": "removed-lines"
+        },
+        "b-szz": {
+          "ranked": [
+            "69f0eb7d6e370f1d3ca4cd9f8c51c307d010b508"
+          ],
+          "mode": "removed-lines"
+        },
+        "naive": {
+          "ranked": [
+            "69f0eb7d6e370f1d3ca4cd9f8c51c307d010b508"
+          ],
+          "mode": "last-touch"
+        }
+      }
+    },
+    {
+      "id": 265,
+      "repo": "mendix/m2ee-tools",
+      "truth": [
+        "a5fc294bf09e512f3d241ae5b7d0d08f20cc72ab"
+      ],
+      "status": "ok",
+      "systems": {
+        "origin": {
+          "ranked": [
+            "a5fc294bf09e512f3d241ae5b7d0d08f20cc72ab"
+          ],
+          "mode": "removed-lines"
+        },
+        "b-szz": {
+          "ranked": [
+            "a5fc294bf09e512f3d241ae5b7d0d08f20cc72ab"
+          ],
+          "mode": "removed-lines"
+        },
+        "naive": {
+          "ranked": [
+            "8ae4f10e339e53e5113a2fddd7812cc6cd3770e8"
+          ],
+          "mode": "last-touch"
+        }
+      }
+    },
+    {
+      "id": 1053,
+      "repo": "syntheticpp/lyx",
+      "truth": [
+        "bec3f7bc8c3add410014f3ac0315b3189b6b411a"
+      ],
+      "status": "ok",
+      "systems": {
+        "origin": {
+          "ranked": [
+            "bec3f7bc8c3add410014f3ac0315b3189b6b411a"
+          ],
+          "mode": "removed-lines"
+        },
+        "b-szz": {
+          "ranked": [
+            "bec3f7bc8c3add410014f3ac0315b3189b6b411a"
+          ],
+          "mode": "removed-lines"
+        },
+        "naive": {
+          "ranked": [
+            "51e3b026b2f60b8f61f6e633344389b49985ab55"
+          ],
+          "mode": "last-touch"
+        }
+      }
+    },
+    {
+      "id": 2623,
+      "repo": "SirCmpwn/sway",
+      "truth": [
+        "afc6ad64190bbe02bc02585dbcabd4d690e9e9fe"
+      ],
+      "status": "ok",
+      "systems": {
+        "origin": {
+          "ranked": [
+            "afc6ad64190bbe02bc02585dbcabd4d690e9e9fe"
+          ],
+          "mode": "removed-lines"
+        },
+        "b-szz": {
+          "ranked": [
+            "afc6ad64190bbe02bc02585dbcabd4d690e9e9fe"
+          ],
+          "mode": "removed-lines"
+        },
+        "naive": {
+          "ranked": [
+            "afc6ad64190bbe02bc02585dbcabd4d690e9e9fe"
+          ],
+          "mode": "last-touch"
+        }
+      }
+    },
+    {
+      "id": 2232,
+      "repo": "pimcore/pimcore",
+      "truth": [
+        "64961667dd93cb64f9735a4b8c0fef998b851f83"
+      ],
+      "status": "ok",
+      "systems": {
+        "origin": {
+          "ranked": [
+            "64961667dd93cb64f9735a4b8c0fef998b851f83"
+          ],
+          "mode": "removed-lines"
+        },
+        "b-szz": {
+          "ranked": [
+            "64961667dd93cb64f9735a4b8c0fef998b851f83"
+          ],
+          "mode": "removed-lines"
+        },
+        "naive": {
+          "ranked": [
+            "64961667dd93cb64f9735a4b8c0fef998b851f83"
+          ],
+          "mode": "last-touch"
+        }
+      }
+    },
+    {
+      "id": 36,
+      "repo": "tmatsuya/linux-2.6",
+      "truth": [
+        "807e8e40673d9628fa7dcdd14423424b4ee5f43b"
+      ],
+      "status": "unavailable",
+      "reason": "Command failed: git clone --bare --quiet https://github.com/tmatsuya/linux-2.6.git <cache>/tmatsuya__linux-2.6"
+    },
+    {
+      "id": 307,
+      "repo": "divdavem/attester",
+      "truth": [
+        "93411a13cafb165d123a7ec20eeb1333af453102"
+      ],
+      "status": "ok",
+      "systems": {
+        "origin": {
+          "ranked": [
+            "eb62e6ab96eeed880fd90bd56aaa11f85669c82b",
+            "93411a13cafb165d123a7ec20eeb1333af453102"
+          ],
+          "mode": "removed-lines"
+        },
+        "b-szz": {
+          "ranked": [
+            "93411a13cafb165d123a7ec20eeb1333af453102",
+            "eb62e6ab96eeed880fd90bd56aaa11f85669c82b"
+          ],
+          "mode": "removed-lines"
+        },
+        "naive": {
+          "ranked": [
+            "93411a13cafb165d123a7ec20eeb1333af453102"
+          ],
+          "mode": "last-touch"
+        }
+      }
+    },
+    {
+      "id": 1332,
+      "repo": "meteor/meteor",
+      "truth": [
+        "d049bf75063e952e02b7bd719f575072147071e8"
+      ],
+      "status": "ok",
+      "systems": {
+        "origin": {
+          "ranked": [
+            "df3230c1b3f29f7a8db045effe63d2e15ddaafd4",
+            "d477c8d03bb078f7e8e85dbe4b51db7ae5689573",
+            "f41d692cf59c3c9c0237b56ace770a2862e6dc1b"
+          ],
+          "mode": "removed-lines"
+        },
+        "b-szz": {
+          "ranked": [
+            "df3230c1b3f29f7a8db045effe63d2e15ddaafd4",
+            "d477c8d03bb078f7e8e85dbe4b51db7ae5689573",
+            "5a5204e3a468b7b498baefb259c88a63b23699cf",
+            "5bf45d1ec6c21f418a8416b05c5b8b0f6ee1659c"
+          ],
+          "mode": "removed-lines"
+        },
+        "naive": {
+          "ranked": [
+            "af4bf909fd8878a30a5bf4f1804f579acfbb0317"
+          ],
+          "mode": "last-touch"
+        }
+      }
+    },
+    {
+      "id": 139,
+      "repo": "CyanogenMod/android_frameworks_base",
+      "truth": [
+        "43e45eb94e1aa0d1c4dbd10e99df8e366f637261"
+      ],
+      "status": "unavailable",
+      "reason": "Command failed: git clone --bare --quiet https://github.com/CyanogenMod/android_frameworks_base.git <cache>/CyanogenMod__android_frameworks_base"
+    },
+    {
+      "id": 2890,
+      "repo": "garbagemule/MobArena",
+      "truth": [
+        "88ddbe5ac6ac5aa0f18ade50aa376b25546fb058"
+      ],
+      "status": "ok",
+      "systems": {
+        "origin": {
+          "ranked": [
+            "88ddbe5ac6ac5aa0f18ade50aa376b25546fb058"
+          ],
+          "mode": "removed-lines"
+        },
+        "b-szz": {
+          "ranked": [
+            "88ddbe5ac6ac5aa0f18ade50aa376b25546fb058"
+          ],
+          "mode": "removed-lines"
+        },
+        "naive": {
+          "ranked": [
+            "d5676b7b7444bcb8ec9935ae95d14daf266a3eae"
+          ],
+          "mode": "last-touch"
+        }
+      }
+    },
+    {
+      "id": 262,
+      "repo": "embree/embree",
+      "truth": [
+        "ad0a818e154d3086f89a5d1641fcb5e968c81097"
+      ],
+      "status": "ok",
+      "systems": {
+        "origin": {
+          "ranked": [
+            "ad0a818e154d3086f89a5d1641fcb5e968c81097"
+          ],
+          "mode": "removed-lines"
+        },
+        "b-szz": {
+          "ranked": [
+            "ad0a818e154d3086f89a5d1641fcb5e968c81097"
+          ],
+          "mode": "removed-lines"
+        },
+        "naive": {
+          "ranked": [
+            "ad0a818e154d3086f89a5d1641fcb5e968c81097"
+          ],
+          "mode": "last-touch"
+        }
+      }
+    },
+    {
+      "id": 2719,
+      "repo": "analogdevicesinc/libiio",
+      "truth": [
+        "9d77ca0914297b03358e206cf0aef7bf6f2829b3"
+      ],
+      "status": "ok",
+      "systems": {
+        "origin": {
+          "ranked": [
+            "9d77ca0914297b03358e206cf0aef7bf6f2829b3",
+            "f0ee0c5b708b1d2b55e9cf4e61d163825df47187",
+            "0bff4aec1db9aa90b0ba539249ad9000e19886f9"
+          ],
+          "mode": "removed-lines"
+        },
+        "b-szz": {
+          "ranked": [
+            "9d77ca0914297b03358e206cf0aef7bf6f2829b3",
+            "bcc86ee7c78b3a2c69e8d51e37c66fe3233b5204",
+            "0bff4aec1db9aa90b0ba539249ad9000e19886f9",
+            "2f214da634a2f32aa4be9e90fdbc3541c2116ef6",
+            "f0ee0c5b708b1d2b55e9cf4e61d163825df47187"
+          ],
+          "mode": "removed-lines"
+        },
+        "naive": {
+          "ranked": [
+            "740b548a50f21331bff12f2ecd6219a04a2a1039"
+          ],
+          "mode": "last-touch"
+        }
+      }
+    },
+    {
+      "id": 2700,
+      "repo": "dials/dials",
+      "truth": [
+        "89e0a64ab297d35f713ae479089b85ff1513ede5"
+      ],
+      "status": "ok",
+      "systems": {
+        "origin": {
+          "ranked": [
+            "89e0a64ab297d35f713ae479089b85ff1513ede5",
+            "4a2445969eafa18ee9af76b27a434975ad7ef1ef"
+          ],
+          "mode": "removed-lines"
+        },
+        "b-szz": {
+          "ranked": [
+            "89e0a64ab297d35f713ae479089b85ff1513ede5",
+            "4a2445969eafa18ee9af76b27a434975ad7ef1ef"
+          ],
+          "mode": "removed-lines"
+        },
+        "naive": {
+          "ranked": [
+            "3061306991d5ceb2d1c28e756641376993aa6af2"
+          ],
+          "mode": "last-touch"
+        }
+      }
+    },
+    {
+      "id": 1320,
+      "repo": "Josko/aura-bot",
+      "truth": [
+        "9a589dc7c9a354ec3cdfb999c2a45fd77365d872"
+      ],
+      "status": "ok",
+      "systems": {
+        "origin": {
+          "ranked": [
+            "9c9ff2788fd76eb1b86b6cfa09c2987c9dfd0e33"
+          ],
+          "mode": "removed-lines"
+        },
+        "b-szz": {
+          "ranked": [
+            "9c9ff2788fd76eb1b86b6cfa09c2987c9dfd0e33"
+          ],
+          "mode": "removed-lines"
+        },
+        "naive": {
+          "ranked": [
+            "9c9ff2788fd76eb1b86b6cfa09c2987c9dfd0e33"
+          ],
+          "mode": "last-touch"
+        }
+      }
+    },
+    {
+      "id": 2742,
+      "repo": "6WIND/os-vif-plugin-vhostuser-fp",
+      "truth": [
+        "cb8edc16a7da61e8c42e68a0ba49cc4b34da7a56"
+      ],
+      "status": "ok",
+      "systems": {
+        "origin": {
+          "ranked": [
+            "81fbdd2a6ae4c63d422218064a1feaac634f236f"
+          ],
+          "mode": "removed-lines"
+        },
+        "b-szz": {
+          "ranked": [
+            "81fbdd2a6ae4c63d422218064a1feaac634f236f"
+          ],
+          "mode": "removed-lines"
+        },
+        "naive": {
+          "ranked": [
+            "cb8edc16a7da61e8c42e68a0ba49cc4b34da7a56"
+          ],
+          "mode": "last-touch"
+        }
+      }
+    },
+    {
+      "id": 3000,
+      "repo": "garbear/xbmc",
+      "truth": [
+        "bbf80458a98c697e206ab2938f43d42e210dbb4d"
+      ],
+      "status": "ok",
+      "systems": {
+        "origin": {
+          "ranked": [
+            "bbf80458a98c697e206ab2938f43d42e210dbb4d"
+          ],
+          "mode": "removed-lines"
+        },
+        "b-szz": {
+          "ranked": [
+            "bbf80458a98c697e206ab2938f43d42e210dbb4d"
+          ],
+          "mode": "removed-lines"
+        },
+        "naive": {
+          "ranked": [
+            "f224ea67b231cdb5df110d51750cd46f48b7d8d1"
+          ],
+          "mode": "last-touch"
+        }
+      }
+    },
+    {
+      "id": 361,
+      "repo": "donSchoe/shoutcast-irc",
+      "truth": [
+        "e41ab74ec644d403cafe25b68a6cd080bbdbf75b"
+      ],
+      "status": "ok",
+      "systems": {
+        "origin": {
+          "ranked": [
+            "5e658c96961241ed7e985a5e936375243bebbeca"
+          ],
+          "mode": "removed-lines"
+        },
+        "b-szz": {
+          "ranked": [
+            "5e658c96961241ed7e985a5e936375243bebbeca",
+            "e41ab74ec644d403cafe25b68a6cd080bbdbf75b"
+          ],
+          "mode": "removed-lines"
+        },
+        "naive": {
+          "ranked": [
+            "661acbdf2e24fd3b50ed81256a343728e083c563"
+          ],
+          "mode": "last-touch"
+        }
+      }
+    },
+    {
+      "id": 2724,
+      "repo": "nrz/ylikuutio",
+      "truth": [
+        "5d9abc7412f1adcfefa3856ac2933596e6a63623"
+      ],
+      "status": "ok",
+      "systems": {
+        "origin": {
+          "ranked": [
+            "5d9abc7412f1adcfefa3856ac2933596e6a63623"
+          ],
+          "mode": "removed-lines"
+        },
+        "b-szz": {
+          "ranked": [
+            "5d9abc7412f1adcfefa3856ac2933596e6a63623"
+          ],
+          "mode": "removed-lines"
+        },
+        "naive": {
+          "ranked": [
+            "54187a233f3be7d76a00fb82e8082c75c23bc84b"
+          ],
+          "mode": "last-touch"
+        }
+      }
+    },
+    {
+      "id": 735,
+      "repo": "commsy/commsy",
+      "truth": [
+        "d4cc1cb5a1b2ccc6cdcc1cf629318f6a3ae2398b"
+      ],
+      "status": "ok",
+      "systems": {
+        "origin": {
+          "ranked": [
+            "d4cc1cb5a1b2ccc6cdcc1cf629318f6a3ae2398b"
+          ],
+          "mode": "removed-lines"
+        },
+        "b-szz": {
+          "ranked": [
+            "d4cc1cb5a1b2ccc6cdcc1cf629318f6a3ae2398b"
+          ],
+          "mode": "removed-lines"
+        },
+        "naive": {
+          "ranked": [
+            "d4cc1cb5a1b2ccc6cdcc1cf629318f6a3ae2398b"
+          ],
+          "mode": "last-touch"
+        }
+      }
+    },
+    {
+      "id": 1088,
+      "repo": "ariatemplates/ariatemplates",
+      "truth": [
+        "59e9ba72a65c810df7935c5a1a4195365e44d233"
+      ],
+      "status": "ok",
+      "systems": {
+        "origin": {
+          "ranked": [
+            "59e9ba72a65c810df7935c5a1a4195365e44d233"
+          ],
+          "mode": "removed-lines"
+        },
+        "b-szz": {
+          "ranked": [
+            "59e9ba72a65c810df7935c5a1a4195365e44d233"
+          ],
+          "mode": "removed-lines"
+        },
+        "naive": {
+          "ranked": [
+            "51737cd0fc7c79015556e90d69fffbc2f6ee31e5"
+          ],
+          "mode": "last-touch"
+        }
+      }
+    },
+    {
+      "id": 1571,
+      "repo": "NostalriusReborn/Core",
+      "truth": [
+        "b54bdbd390ff4168e685ba5f403fc593cfbde17a"
+      ],
+      "status": "ok",
+      "systems": {
+        "origin": {
+          "ranked": [
+            "b54bdbd390ff4168e685ba5f403fc593cfbde17a"
+          ],
+          "mode": "removed-lines"
+        },
+        "b-szz": {
+          "ranked": [
+            "b54bdbd390ff4168e685ba5f403fc593cfbde17a"
+          ],
+          "mode": "removed-lines"
+        },
+        "naive": {
+          "ranked": [
+            "b54bdbd390ff4168e685ba5f403fc593cfbde17a"
+          ],
+          "mode": "last-touch"
+        }
+      }
+    },
+    {
+      "id": 2706,
+      "repo": "ethan-halsall/Simple-Kernel",
+      "truth": [
+        "72f9f3fdc928dc3ecd223e801b32d930b662b6ed"
+      ],
+      "status": "unavailable",
+      "reason": "Command failed: git clone --bare --quiet https://github.com/ethan-halsall/Simple-Kernel.git <cache>/ethan-halsall__Simple-Kernel"
+    },
+    {
+      "id": 1308,
+      "repo": "soundradix/JUCE",
+      "truth": [
+        "d0c4a8a4cbed4794d34694255d557eab31de1eb8"
+      ],
+      "status": "ok",
+      "systems": {
+        "origin": {
+          "ranked": [
+            "4fef661ada7cd31e050468b7166f6085f3f48486"
+          ],
+          "mode": "removed-lines"
+        },
+        "b-szz": {
+          "ranked": [
+            "4fef661ada7cd31e050468b7166f6085f3f48486"
+          ],
+          "mode": "removed-lines"
+        },
+        "naive": {
+          "ranked": [
+            "66a4f56cd79102dd6aa58a8a1cae7d0a2c938889"
+          ],
+          "mode": "last-touch"
+        }
+      }
+    },
+    {
+      "id": 1030,
+      "repo": "openafs-contrib/openafs-robotest",
+      "truth": [
+        "344a1f8da41ae371e54ce06b18ffb764d669d330"
+      ],
+      "status": "ok",
+      "systems": {
+        "origin": {
+          "ranked": [
+            "89468e12ae792e78f8cf0e26b62775791c9ee78c"
+          ],
+          "mode": "removed-lines"
+        },
+        "b-szz": {
+          "ranked": [
+            "89468e12ae792e78f8cf0e26b62775791c9ee78c"
+          ],
+          "mode": "removed-lines"
+        },
+        "naive": {
+          "ranked": [
+            "344a1f8da41ae371e54ce06b18ffb764d669d330"
+          ],
+          "mode": "last-touch"
+        }
+      }
+    },
+    {
+      "id": 2358,
+      "repo": "zizhengwu/Lumines-clone-Unity2D",
+      "truth": [
+        "45c8301d463cd4a9638e07990b32a336794b3a93"
+      ],
+      "status": "ok",
+      "systems": {
+        "origin": {
+          "ranked": [
+            "d0be008c3e86b11c004b798773b785f74fe1869a",
+            "e885083e6d9b047fc810657d9ec19d896be671e0",
+            "52bdfcf384c50355de61076d4cecb566efaa33c8",
+            "45c8301d463cd4a9638e07990b32a336794b3a93",
+            "6c45b6b37361dfa47436ea38505eab0afb24af28"
+          ],
+          "mode": "removed-lines"
+        },
+        "b-szz": {
+          "ranked": [
+            "e885083e6d9b047fc810657d9ec19d896be671e0",
+            "d0be008c3e86b11c004b798773b785f74fe1869a",
+            "45c8301d463cd4a9638e07990b32a336794b3a93",
+            "52bdfcf384c50355de61076d4cecb566efaa33c8",
+            "6c45b6b37361dfa47436ea38505eab0afb24af28"
+          ],
+          "mode": "removed-lines"
+        },
+        "naive": {
+          "ranked": [
+            "20c1c65a774b779dd9035fca4ee52cc0a89cf33f"
+          ],
+          "mode": "last-touch"
+        }
+      }
+    },
+    {
+      "id": 2332,
+      "repo": "TheHolyWaffle/TeamSpeak-3-Java-API",
+      "truth": [
+        "c8156def8cdc0f33f763b3edd9cec79f86c9b390"
+      ],
+      "status": "ok",
+      "systems": {
+        "origin": {
+          "ranked": [
+            "fd5b5a4b3238b34ecdceb6e24e113dfc80fa93fa",
+            "58b34e99527747bb53bae2d480526eb349914559",
+            "c8156def8cdc0f33f763b3edd9cec79f86c9b390",
+            "a5190d342469e14504a9805cc978d59f2da55747",
+            "3f479e07bbb0b6934daae712e961a5bcbe9e90a5"
+          ],
+          "mode": "removed-lines"
+        },
+        "b-szz": {
+          "ranked": [
+            "fd5b5a4b3238b34ecdceb6e24e113dfc80fa93fa",
+            "c22ef3815260e716fec382a6a90ebf6a98233b93",
+            "58b34e99527747bb53bae2d480526eb349914559",
+            "3f479e07bbb0b6934daae712e961a5bcbe9e90a5",
+            "c8156def8cdc0f33f763b3edd9cec79f86c9b390",
+            "afd50d05a8ffafb5a5acc0fa24b927f9a0d7bb8d",
+            "a5190d342469e14504a9805cc978d59f2da55747"
+          ],
+          "mode": "removed-lines"
+        },
+        "naive": {
+          "ranked": [
+            "c22ef3815260e716fec382a6a90ebf6a98233b93"
+          ],
+          "mode": "last-touch"
+        }
+      }
+    },
+    {
+      "id": 573,
+      "repo": "php1ic/inch",
+      "truth": [
+        "e830948a65203f5712f9e8661b188b36244689bb"
+      ],
+      "status": "ok",
+      "systems": {
+        "origin": {
+          "ranked": [
+            "e830948a65203f5712f9e8661b188b36244689bb",
+            "de7383d095fbffe98468cdec60599650e41fad51"
+          ],
+          "mode": "removed-lines"
+        },
+        "b-szz": {
+          "ranked": [
+            "e830948a65203f5712f9e8661b188b36244689bb",
+            "de7383d095fbffe98468cdec60599650e41fad51"
+          ],
+          "mode": "removed-lines"
+        },
+        "naive": {
+          "ranked": [
+            "e830948a65203f5712f9e8661b188b36244689bb"
+          ],
+          "mode": "last-touch"
+        }
+      }
+    },
+    {
+      "id": 60,
+      "repo": "rth7680/qemu",
+      "truth": [
+        "ac1307abfe63ac93a9289e773116bb0de07c335b"
+      ],
+      "status": "ok",
+      "systems": {
+        "origin": {
+          "ranked": [
+            "153859be1a0928d07ec2dc2b18847e32e180ff43",
+            "8f9b157e063ee31b656d31d2367c5676ca16665f"
+          ],
+          "mode": "removed-lines"
+        },
+        "b-szz": {
+          "ranked": [
+            "153859be1a0928d07ec2dc2b18847e32e180ff43",
+            "8f9b157e063ee31b656d31d2367c5676ca16665f"
+          ],
+          "mode": "removed-lines"
+        },
+        "naive": {
+          "ranked": [
+            "4399c438a431effbb785c6c7314b748a4e13734a"
+          ],
+          "mode": "last-touch"
+        }
+      }
+    },
+    {
+      "id": 2384,
+      "repo": "pantsbuild/pants",
+      "truth": [
+        "cb78b0ef7bc464fde4dfde2fb5aaecc18900785c"
+      ],
+      "status": "ok",
+      "systems": {
+        "origin": {
+          "ranked": [
+            "cb78b0ef7bc464fde4dfde2fb5aaecc18900785c",
+            "60f50fc87ecbc3ff6e99d2df072837ec0f633dba"
+          ],
+          "mode": "removed-lines"
+        },
+        "b-szz": {
+          "ranked": [
+            "cb78b0ef7bc464fde4dfde2fb5aaecc18900785c",
+            "21346944b695e0b14c3154a5af5a15740c5b3e95",
+            "6889671ae337e7d9f811a93fe655a95fb0dd1011",
+            "dde130ca2a90c012ccab6e36071ed1218583612b"
+          ],
+          "mode": "removed-lines"
+        },
+        "naive": {
+          "ranked": [
+            "cb78b0ef7bc464fde4dfde2fb5aaecc18900785c"
+          ],
+          "mode": "last-touch"
+        }
+      }
+    },
+    {
+      "id": 2219,
+      "repo": "snipe/snipe-it",
+      "truth": [
+        "90cddb7aeeca6ca3c471ca75ab8d5fd08ba47858"
+      ],
+      "status": "ok",
+      "systems": {
+        "origin": {
+          "ranked": [],
+          "mode": "none"
+        },
+        "b-szz": {
+          "ranked": [],
+          "mode": "none"
+        },
+        "naive": {
+          "ranked": [],
+          "mode": "last-touch"
+        }
+      }
+    },
+    {
+      "id": 1490,
+      "repo": "efferifick/CMPUT404-project-socialdistribution",
+      "truth": [
+        "4cac7cf534e808efaadec5ff77bb961abfe0613c"
+      ],
+      "status": "ok",
+      "systems": {
+        "origin": {
+          "ranked": [
+            "24b5b00d4d2841a0848ad84c9c57ace0e05b54bb",
+            "a509b30b69e97955ff69dfc6cf863f6fa64020fd",
+            "4cac7cf534e808efaadec5ff77bb961abfe0613c"
+          ],
+          "mode": "removed-lines"
+        },
+        "b-szz": {
+          "ranked": [
+            "24b5b00d4d2841a0848ad84c9c57ace0e05b54bb",
+            "4cac7cf534e808efaadec5ff77bb961abfe0613c",
+            "6fcb98709d4b4868ae17c0376d4ea80308db92b3",
+            "a509b30b69e97955ff69dfc6cf863f6fa64020fd"
+          ],
+          "mode": "removed-lines"
+        },
+        "naive": {
+          "ranked": [
+            "4cac7cf534e808efaadec5ff77bb961abfe0613c"
+          ],
+          "mode": "last-touch"
+        }
+      }
+    },
+    {
+      "id": 740,
+      "repo": "cmassiot/upipe",
+      "truth": [
+        "9683efc45867e221290ea2308a31775d5b07fd7a"
+      ],
+      "status": "ok",
+      "systems": {
+        "origin": {
+          "ranked": [
+            "9683efc45867e221290ea2308a31775d5b07fd7a",
+            "1f1355a58ffbafa5ac896b1f5d0ba59c560204e9"
+          ],
+          "mode": "removed-lines"
+        },
+        "b-szz": {
+          "ranked": [
+            "9683efc45867e221290ea2308a31775d5b07fd7a",
+            "1f1355a58ffbafa5ac896b1f5d0ba59c560204e9"
+          ],
+          "mode": "removed-lines"
+        },
+        "naive": {
+          "ranked": [
+            "9683efc45867e221290ea2308a31775d5b07fd7a"
+          ],
+          "mode": "last-touch"
+        }
+      }
+    },
+    {
+      "id": 2441,
+      "repo": "Bioconductor/BBS",
+      "truth": [
+        "685479164011bb36ca4f62504346143d0a1d812f"
+      ],
+      "status": "ok",
+      "systems": {
+        "origin": {
+          "ranked": [
+            "685479164011bb36ca4f62504346143d0a1d812f"
+          ],
+          "mode": "removed-lines"
+        },
+        "b-szz": {
+          "ranked": [
+            "685479164011bb36ca4f62504346143d0a1d812f"
+          ],
+          "mode": "removed-lines"
+        },
+        "naive": {
+          "ranked": [
+            "685479164011bb36ca4f62504346143d0a1d812f"
+          ],
+          "mode": "last-touch"
+        }
+      }
+    },
+    {
+      "id": 606,
+      "repo": "kamenim/samba",
+      "truth": [
+        "634bcb09a08b927fd79ae0e16aeee2a123605f94"
+      ],
+      "status": "ok",
+      "systems": {
+        "origin": {
+          "ranked": [
+            "634bcb09a08b927fd79ae0e16aeee2a123605f94"
+          ],
+          "mode": "removed-lines"
+        },
+        "b-szz": {
+          "ranked": [
+            "4ba64fce494b064590a932d53cdbdb5f7bc4a837",
+            "634bcb09a08b927fd79ae0e16aeee2a123605f94"
+          ],
+          "mode": "removed-lines"
+        },
+        "naive": {
+          "ranked": [
+            "634bcb09a08b927fd79ae0e16aeee2a123605f94"
+          ],
+          "mode": "last-touch"
+        }
+      }
+    },
+    {
+      "id": 3047,
+      "repo": "Hoikas/LegacyWindow",
+      "truth": [
+        "588a7c0ca8a781ff687aaa2a84c58aa1025774cc"
+      ],
+      "status": "ok",
+      "systems": {
+        "origin": {
+          "ranked": [
+            "5cf8ffb9eafaea2d2f4d0f2a636c7b6926a7969f"
+          ],
+          "mode": "removed-lines"
+        },
+        "b-szz": {
+          "ranked": [
+            "5cf8ffb9eafaea2d2f4d0f2a636c7b6926a7969f",
+            "588a7c0ca8a781ff687aaa2a84c58aa1025774cc",
+            "e0500d66e782db45771363a51ffa50422a8af1f0",
+            "0d918b3cb5a8f0b2c75c8b20bc865f356bb47a2a"
+          ],
+          "mode": "removed-lines"
+        },
+        "naive": {
+          "ranked": [
+            "e0500d66e782db45771363a51ffa50422a8af1f0"
+          ],
+          "mode": "last-touch"
+        }
+      }
+    },
+    {
+      "id": 2426,
+      "repo": "mono/libgdiplus",
+      "truth": [
+        "5ed200d5d73edc54969b34c708d18728d38c070b"
+      ],
+      "status": "ok",
+      "systems": {
+        "origin": {
+          "ranked": [
+            "5ed200d5d73edc54969b34c708d18728d38c070b",
+            "6945c705d606fa6536a3d87924ec3a51b86c5374"
+          ],
+          "mode": "removed-lines"
+        },
+        "b-szz": {
+          "ranked": [
+            "5ed200d5d73edc54969b34c708d18728d38c070b",
+            "6945c705d606fa6536a3d87924ec3a51b86c5374"
+          ],
+          "mode": "removed-lines"
+        },
+        "naive": {
+          "ranked": [
+            "f836f178fce38e173180497b56ee75e10eb0d5ab"
+          ],
+          "mode": "last-touch"
+        }
+      }
+    },
+    {
+      "id": 1562,
+      "repo": "sbird/fake_spectra",
+      "truth": [
+        "4018b6d6fdb5e2ef224cc8e717b20e4910216139"
+      ],
+      "status": "ok",
+      "systems": {
+        "origin": {
+          "ranked": [
+            "85b9b2f16b369d5e055641b41a9af92ad3f79164",
+            "ddbe837ad627b1b5862e5ad15fa4f57cc971e20d",
+            "1d2099cbbd62ce0f8235374109aa3ffec96551d5",
+            "d2c5e0c210c86724452e2e06190da523ae9aead9",
+            "4018b6d6fdb5e2ef224cc8e717b20e4910216139"
+          ],
+          "mode": "removed-lines"
+        },
+        "b-szz": {
+          "ranked": [
+            "85b9b2f16b369d5e055641b41a9af92ad3f79164",
+            "ddbe837ad627b1b5862e5ad15fa4f57cc971e20d",
+            "1d2099cbbd62ce0f8235374109aa3ffec96551d5",
+            "d2c5e0c210c86724452e2e06190da523ae9aead9",
+            "4018b6d6fdb5e2ef224cc8e717b20e4910216139"
+          ],
+          "mode": "removed-lines"
+        },
+        "naive": {
+          "ranked": [
+            "4018b6d6fdb5e2ef224cc8e717b20e4910216139"
+          ],
+          "mode": "last-touch"
+        }
+      }
+    },
+    {
+      "id": 303,
+      "repo": "BrightcoveOS/Diamond",
+      "truth": [
+        "def20ad90edbcaba3e063445c8a7f01ab8ca5a46"
+      ],
+      "status": "ok",
+      "systems": {
+        "origin": {
+          "ranked": [
+            "658de4c08aee1350809ced0ea9f9043f3efda5c7",
+            "430ba90df3a4541274f63662b814a2d12bcd3c8e"
+          ],
+          "mode": "removed-lines"
+        },
+        "b-szz": {
+          "ranked": [
+            "658de4c08aee1350809ced0ea9f9043f3efda5c7",
+            "430ba90df3a4541274f63662b814a2d12bcd3c8e"
+          ],
+          "mode": "removed-lines"
+        },
+        "naive": {
+          "ranked": [
+            "def20ad90edbcaba3e063445c8a7f01ab8ca5a46"
+          ],
+          "mode": "last-touch"
+        }
+      }
+    },
+    {
+      "id": 1002,
+      "repo": "transientlunatic/HODLR",
+      "truth": [
+        "c69cf44b96a6594fe8d37b5994044277e8ef2304"
+      ],
+      "status": "ok",
+      "systems": {
+        "origin": {
+          "ranked": [
+            "a2916de89aa68828a816355a6a01fbd1da397842"
+          ],
+          "mode": "removed-lines"
+        },
+        "b-szz": {
+          "ranked": [
+            "a2916de89aa68828a816355a6a01fbd1da397842"
+          ],
+          "mode": "removed-lines"
+        },
+        "naive": {
+          "ranked": [
+            "b32d872adf5ffa45612d2cce37bcf92977769bdb"
+          ],
+          "mode": "last-touch"
+        }
+      }
+    }
+  ]
+}

@@ -65,6 +65,11 @@ async function naive(dir, fix) {
   return last ? [last] : [];
 }
 
+/** First line of an error, without local paths, so results files are the same on every machine. */
+function reasonOf(error) {
+  return String(error.message ?? error).split('\n')[0].split(values.cache).join('<cache>').slice(0, 200);
+}
+
 async function evaluateCase(c) {
   const out = { id: c.id, repo: c.repo, truth: c.bugs };
   let dir;
@@ -72,7 +77,7 @@ async function evaluateCase(c) {
     dir = await ensureRepo(c.repo);
     await git(dir, ['cat-file', '-e', `${c.fix}^{commit}`]);
   } catch (error) {
-    return { ...out, status: 'unavailable', reason: String(error.message ?? error).split('\n')[0].slice(0, 200) };
+    return { ...out, status: 'unavailable', reason: reasonOf(error) };
   }
   try {
     const origin = await analyze({ repo: dir, fix: c.fix, skipReleaseInfo: true, maxCandidates: 1000 });
@@ -87,7 +92,7 @@ async function evaluateCase(c) {
       },
     };
   } catch (error) {
-    return { ...out, status: 'error', reason: String(error.message ?? error).split('\n')[0].slice(0, 200) };
+    return { ...out, status: 'error', reason: reasonOf(error) };
   }
 }
 
