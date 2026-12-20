@@ -124,7 +124,7 @@ node packages/runner/dist/cli.js --repo /path/to/repo --fix <fix-commit> --prett
 
 ## Use the MCP tool
 
-Origin exposes one read-only tool, `origin-lookup`, through Atlassian's `rovo:mcp` module. It answers only about issues the calling user can see. Custom agents in Rovo Studio can use it. External MCP clients (Preview) need one admin step per site:
+Origin exposes one read-only tool, `origin-lookup`, through Atlassian's `rovo:mcp` module, with the `app.rovo` discovery metadata Atlassian requires from January 5, 2027. It answers only about issues the calling user can see. Custom agents in Rovo Studio can use it. External MCP clients (Preview) need one admin step per site:
 
 1. In **Atlassian Administration**, go to **Apps → Sites → your site → Connected apps → Origin → Details**.
 2. Under **Tools**, turn on **Expose tools to MCP-compatible apps**.
