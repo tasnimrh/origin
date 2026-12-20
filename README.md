@@ -139,4 +139,6 @@ forge install --site <your-site>.atlassian.net --product jira
 
 ## Licence
 
+Privacy: see [docs/privacy.md](docs/privacy.md).
+
 MIT, see [LICENSE](LICENSE). The evaluation data keep their MIT licence. The demo data derive from Apache Commons Lang (Apache-2.0).
