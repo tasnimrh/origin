@@ -19,6 +19,7 @@ import ForgeReconciler, {
   Text,
 } from '@forge/react';
 import { invoke } from '@forge/bridge';
+import { normaliseVersion } from '../lib/logic';
 import type { OriginReport, ReportCandidate } from '../lib/report';
 import type { Decision } from '../index';
 
@@ -43,7 +44,14 @@ function short(commit: string) {
 }
 
 function evidenceText(c: ReportCandidate): string {
-  return c.evidence.map((e) => `${e.path}:${e.line}  ${e.text.trim()}`).join('\n');
+  return c.evidence.map((e) => `${e.path.split('/').pop()}:${e.line}  ${e.text.trim()}`).join('\n');
+}
+
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
+
+/** Release tags in version order (3.8.1 before 3.8.10), not tag-creation order. */
+function byVersion(tags: string[]): string[] {
+  return [...tags].sort((a, b) => normaliseVersion(a).localeCompare(normaliseVersion(b), undefined, { numeric: true }));
 }
 
 function CommitRef({ c }: { c: { commit: string; url?: string } }) {
@@ -232,7 +240,7 @@ const App = () => {
         ) : (
           <>
             <TagGroup>
-              {report.affectsVersions.slice(-12).map((v) => (
+              {byVersion(report.affectsVersions).slice(-12).map((v) => (
                 <Tag key={v} text={v} />
               ))}
             </TagGroup>
@@ -271,8 +279,8 @@ const App = () => {
       </Stack>
 
       <Text>
-        Fix <CommitRef c={report.fix} /> in {report.repository.name}. Traced {report.stats.linesTraced} lines in{' '}
-        {report.stats.filesTraced} files; skipped {report.stats.linesSkipped} blank, comment, test or doc lines.
+        Fix <CommitRef c={report.fix} /> in {report.repository.name}. Traced {plural(report.stats.linesTraced, 'line')} in{' '}
+        {plural(report.stats.filesTraced, 'file')}; skipped {plural(report.stats.linesSkipped, 'blank, comment, test or doc line')}.
       </Text>
     </Stack>
   );

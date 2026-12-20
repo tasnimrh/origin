@@ -235,6 +235,14 @@ describe('demo loader', () => {
     expect(jiraState.nextIssue - afterFirst).toBe(r.total);
   });
 
+  it('starts a fresh set when the previous run had finished', async () => {
+    await definitions.loadDemo!({ payload: { projectKey: 'DEMO' }, context: adminContext });
+    const before = jiraState.nextIssue;
+    const r = (await definitions.loadDemo!({ payload: { projectKey: 'DEMO' }, context: adminContext })) as { done: boolean };
+    expect(r.done).toBe(true);
+    expect(jiraState.nextIssue).toBeGreaterThan(before);
+  });
+
   it('refuses to run from the issue panel', async () => {
     await expect(definitions.loadDemo!({ payload: { projectKey: 'DEMO' }, context: panelContext })).rejects.toThrow(/administrators/);
   });

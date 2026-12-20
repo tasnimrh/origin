@@ -276,6 +276,11 @@ resolver.define('rotateSecret', async ({ context }) => {
   return { secret };
 });
 
+/** "KEY-1: title", without repeating the key when the commit title already starts with it. */
+function withKey(key: string, title: string): string {
+  return title.toUpperCase().startsWith(key.toUpperCase()) ? title : `${key}: ${title}`;
+}
+
 interface DemoProgress {
   /** Original issue key (e.g. LANG-1052) -> demo issue key created in this project. */
   mapping: Record<string, string>;
@@ -295,7 +300,9 @@ resolver.define('loadDemo', async ({ payload, context }) => {
 
   // Progress is saved after every step, so a retry after a timeout resumes instead of duplicating issues.
   const progressKey = `demo-progress:${project.id}`;
-  const progress: DemoProgress = (await kvs.get<DemoProgress>(progressKey)) ?? { mapping: {}, bugs: {} };
+  let progress: DemoProgress = (await kvs.get<DemoProgress>(progressKey)) ?? { mapping: {}, bugs: {} };
+  // A finished earlier run means the admin wants a fresh set (for example after deleting the old one).
+  if (Object.keys(progress.bugs).length === DEMO_REPORTS.length) progress = { mapping: {}, bugs: {} };
   const started = Date.now();
   const outOfTime = () => Date.now() - started > 15_000;
 
@@ -316,7 +323,7 @@ resolver.define('loadDemo', async ({ payload, context }) => {
       chunk.map((o) => ({
         projectId: project.id,
         issueTypeId: taskType.id,
-        summary: `[Origin demo] ${o.key}: ${o.title}`.slice(0, 250),
+        summary: `[Origin demo] ${withKey(o.key, o.title)}`.slice(0, 250),
         description: adf([
           `Demo stand-in for ${o.key} in the public ${o.repo} repository.`,
           [{ text: 'Commit: ' }, { text: o.commit, href: o.url, code: true }],
@@ -337,7 +344,7 @@ resolver.define('loadDemo', async ({ payload, context }) => {
         return {
           projectId: project.id,
           issueTypeId: bugType.id,
-          summary: `[Origin demo] ${sourceBug}: ${demo.fix.title}`.slice(0, 250),
+          summary: `[Origin demo] ${withKey(sourceBug, demo.fix.title)}`.slice(0, 250),
           description: adf([
             `Demo bug from the public ${demo.repository.name} repository (originally ${sourceBug}).`,
             [{ text: 'Fix commit: ' }, { text: demo.fix.commit, href: demo.fix.url, code: true }],
