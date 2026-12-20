@@ -10,14 +10,23 @@ Teams fix a bug and close the ticket. Three questions usually stay open:
 
 The answers are in the repository history. Nobody has time to dig them out for every bug. Origin does it automatically when the fix merges.
 
+Existing integrations show engineering teams *what changed*. Origin suggests *which change may have introduced a bug*, *where that bug may still ship*, and *what to do next*, and a person confirms every suggestion.
+
 Built for Codegeist 2026 (Apps for Software Teams). Bonus category: Atlassian MCP.
+
+## For judges: try it in 3 minutes
+
+1. **Install** Origin on any Jira Cloud site with the installation link from the Devpost page. A free site works.
+2. **Load the demo.** Create a company-managed Scrum space, then open **Settings (gear) → Apps → Origin** and click **Load demo data** with that space's key. No CI setup is needed.
+3. **Open a demo bug.** Search for **ZOOKEEPER-5052** (the issue keys on your site will differ), then open the **Origin** panel from the app icon under the issue title.
+4. **Optional, MCP.** To call the `origin-lookup` tool from an external MCP client, a site admin must first allow it. See [Use the MCP tool](#use-the-mcp-tool).
 
 ## What it does
 
-- **Issue panel on the bug.** It lists the likely origin commit, its Jira ticket, author and date, a confidence label, and the exact lines from the fix that this commit last wrote. Other candidates are listed below it.
+- **Issue panel on the bug.** It lists the likely origin commit, its Jira ticket, author and date, an evidence-strength label (the share of the fix's changed lines that commit last wrote; a lead, not a probability), and the exact lines from the fix that this commit last wrote. Other candidates are listed below it.
 - **Confirm or reject.** *Confirm cause* links the bug to the origin ticket as "is caused by" (it falls back to "relates to" when the site has no causal link type) and adds an audit comment. *Not this one* moves to the next candidate.
-- **Shipped in.** These are the release tags that contain the origin commit and not the fix. *Set Affects versions* matches them to the project's versions, creating any that are missing (at most 10).
-- **Branches still missing the fix.** These are maintained branches (`release/*`, `support/*`, `*.x`, …) that contain the origin commit and neither the fix nor a cherry-pick of it.
+- **Shipped in.** These are the release tags that contain the selected candidate and not the fix. They are worked out separately for each of the top three candidates, so they follow whichever candidate is selected. *Set Affects versions* matches them to the project's versions and creates up to 10 missing ones. It reports how many were applied and how many are left for review.
+- **Branches still missing the fix.** These are maintained branches (`release/*`, `support/*`, `*.x`, …) that contain the selected candidate and neither the fix nor a backport of it.
 - **Rovo and MCP tool.** `origin-lookup` answers "what introduced BUG-123?" for any Rovo agent or MCP client, and only about issues the asking user can see.
 
 ## How it works
@@ -36,7 +45,7 @@ merge to main ──► CI step: origin-runner (git blame on a full clone)
   - commits authored after the bug was reported (when `--reported` is given)
 
   It then ranks commits by the share of lines they wrote. When a fix only adds code, it looks at the lines around the additions and marks the result low confidence. Release tags and branches come from `git for-each-ref --contains`. A branch counts as fixed if it has a cherry-pick of the fix (`git cherry`) or any later commit naming the fix's Jira key, because hand-adapted backports change the patch.
-- **`apps/forge`.** A Jira-only Forge app (UI Kit). A Forge app can't hold both Jira site scopes and Bitbucket workspace scopes, so the trace runs in your CI, where it gets real `git blame` and isn't limited by Forge's time limits. The app never sees your source code, only the report.
+- **`apps/forge`.** A Jira-only Forge app (UI Kit). A Forge app can't hold both Jira site scopes and Bitbucket workspace scopes, so the trace runs in your CI, where it gets real `git blame` and isn't limited by Forge's time limits. Origin analyses history inside your CI pipeline and never uploads the repository. Only a signed report is sent to Forge storage. It holds commit metadata, short evidence excerpts (at most 12 lines per candidate) and release information.
 
 Security:
 - Reports are accepted only when signed with the per-site secret, which is stored with Forge `setSecret`.
@@ -55,6 +64,8 @@ Security:
 
 52 of 60 frozen cases evaluated; 8 unavailable (repository too large or gone), 0 errors.
 <!-- results:end -->
+
+**In one line:** on 52 developer-identified bug origins, Origin's first suggestion was right 59.6% of the time, comparable to standard SZZ. Every suggested cause stays subject to human review.
 
 What the numbers say:
 
@@ -80,7 +91,7 @@ node eval/run.mjs --concurrency 3
 
 We ran Origin over recent fixes in three Apache projects. For each fix, it lists the maintained release branches that still contain the exact lines the fix replaced, with no cherry-pick or keyed backport of it.
 
-- **ZooKeeper:** 5 hits among 18 fixes. Three fixes reached branch-3.9 and branch-3.10 but not branch-3.8, which the project lists as its supported "latest stable" line.
+- **ZooKeeper:** 5 hits among 18 fixes. Three fixes reached the 3.10 (current) and 3.9 (stable) lines but not the 3.8 maintenance line. So the 3.8.8 release, the latest on that line, still contains the exact code those fixes replaced.
 - **Kafka:** 25 hits among 70 fixes. These match its policy of backporting only to recent lines, and they are the exposure lists *Affects versions* should record.
 - **HBase:** 1 hit among 36 fixes, committed hours before the scan. HBase backports carefully, so it gets a quiet report.
 
@@ -91,10 +102,10 @@ Details, caveats and raw output are in [docs/field-scan.md](docs/field-scan.md).
 ### 1. Install the app and load demo data
 
 1. Install Origin on a Jira Cloud site using the installation link on the project page. A free Jira site works.
-2. Go to **Apps → Origin** (the admin page). Enter the key of a test project and click **Load demo data**.
-3. Open any of the 18 bugs it creates and look at the **Origin** panel.
+2. Go to **Settings (gear) → Apps → Origin** (the admin page). Enter the key of a company-managed test space and click **Load demo data**.
+3. Open any of the 18 bugs it creates and look at the **Origin** panel. Demo bugs keep their original key in the title, so search for **ZOOKEEPER-5052** or **LANG-1840**.
 
-The demo data are real traces from [apache/commons-lang](https://github.com/apache/commons-lang) and [apache/zookeeper](https://github.com/apache/zookeeper) (both Apache-2.0), produced by `scripts/make-demo.mjs`. The three ZooKeeper bugs come from the field scan, and their panels show branch-3.8 still missing the fix.
+The demo data are real traces from [apache/commons-lang](https://github.com/apache/commons-lang) and [apache/zookeeper](https://github.com/apache/zookeeper) (both Apache-2.0), produced by `scripts/make-demo.mjs`. The three ZooKeeper bugs come from the field scan, and their panels show the 3.8 maintenance branch still missing the fix.
 - The script picks, newest first, fixes whose top candidate has its own ticket. That makes a clear demo; it is not a sample of accuracy.
 - The original LANG keys are recreated as demo issues in your project.
 
@@ -110,6 +121,14 @@ You can run it locally too:
 npm ci && npm run build
 node packages/runner/dist/cli.js --repo /path/to/repo --fix <fix-commit> --pretty
 ```
+
+## Use the MCP tool
+
+Origin exposes one read-only tool, `origin-lookup`, through Atlassian's `rovo:mcp` module. It answers only about issues the calling user can see. Custom agents in Rovo Studio can use it. External MCP clients (Preview) need one admin step per site:
+
+1. In **Atlassian Administration**, go to **Apps → Sites → your site → Connected apps → Origin → Details**.
+2. Under **Tools**, turn on **Expose tools to MCP-compatible apps**.
+3. Add `https://mcp.atlassian.com/forge/27e718ad-8f4f-4aa1-8ffa-bd7a147764a9` as a remote MCP server in your client, and sign in when asked.
 
 ## Develop
 

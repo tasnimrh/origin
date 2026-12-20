@@ -38,7 +38,34 @@ export const DEMO_REPORTS: OriginReport[] = [
             "text": "        if (!ClassUtils.isPrimitiveWrapper(value.getClass()) && !String.class.equals(value.getClass())"
           }
         ],
-        "url": "https://github.com/apache/commons-lang/commit/635e41ea181c5fee8860a7044c84ae3557b51189"
+        "url": "https://github.com/apache/commons-lang/commit/635e41ea181c5fee8860a7044c84ae3557b51189",
+        "exposure": {
+          "affectsVersions": [
+            "LANG_3_4",
+            "LANG_3_5",
+            "LANG_3_6",
+            "LANG_3_7",
+            "LANG_3_8",
+            "LANG_3_8_1",
+            "commons-lang-3.9",
+            "rel/commons-lang-3.10",
+            "rel/commons-lang-3.11",
+            "rel/commons-lang-3.12.0",
+            "rel/commons-lang-3.13.0",
+            "rel/commons-lang-3.14.0",
+            "rel/commons-lang-3.15.0",
+            "rel/commons-lang-3.16.0",
+            "rel/commons-lang-3.17.0",
+            "rel/commons-lang-3.18.0",
+            "rel/commons-lang-3.19.0",
+            "rel/commons-lang-3.20.0",
+            "rel/commons-lang-3.21.0",
+            "rel/commons-lang-3.22.0"
+          ],
+          "missingFixBranches": [
+            "release"
+          ]
+        }
       }
     ],
     "affectsVersions": [
@@ -113,7 +140,34 @@ export const DEMO_REPORTS: OriginReport[] = [
             "text": "        return toFullyQualifiedPath(context.getPackage(), resourceName);"
           }
         ],
-        "url": "https://github.com/apache/commons-lang/commit/43008052af8543899996c6bd2410429398f9582d"
+        "url": "https://github.com/apache/commons-lang/commit/43008052af8543899996c6bd2410429398f9582d",
+        "exposure": {
+          "affectsVersions": [
+            "LANG_3_3",
+            "LANG_3_3_1",
+            "LANG_3_3_2",
+            "LANG_3_4",
+            "LANG_3_5",
+            "LANG_3_6",
+            "LANG_3_7",
+            "LANG_3_8",
+            "LANG_3_8_1",
+            "commons-lang-3.9",
+            "rel/commons-lang-3.10",
+            "rel/commons-lang-3.11",
+            "rel/commons-lang-3.12.0",
+            "rel/commons-lang-3.13.0",
+            "rel/commons-lang-3.14.0",
+            "rel/commons-lang-3.15.0",
+            "rel/commons-lang-3.16.0",
+            "rel/commons-lang-3.17.0",
+            "rel/commons-lang-3.18.0",
+            "rel/commons-lang-3.19.0",
+            "rel/commons-lang-3.20.0",
+            "rel/commons-lang-3.21.0"
+          ],
+          "missingFixBranches": []
+        }
       },
       {
         "commit": "03f74ba5a127d40eb280b4866fc2c0c338915809",
@@ -131,7 +185,21 @@ export const DEMO_REPORTS: OriginReport[] = [
             "text": "        return packageToPath(context.getName()) + \"/\" + resourceName;"
           }
         ],
-        "url": "https://github.com/apache/commons-lang/commit/03f74ba5a127d40eb280b4866fc2c0c338915809"
+        "url": "https://github.com/apache/commons-lang/commit/03f74ba5a127d40eb280b4866fc2c0c338915809",
+        "exposure": {
+          "affectsVersions": [
+            "rel/commons-lang-3.13.0",
+            "rel/commons-lang-3.14.0",
+            "rel/commons-lang-3.15.0",
+            "rel/commons-lang-3.16.0",
+            "rel/commons-lang-3.17.0",
+            "rel/commons-lang-3.18.0",
+            "rel/commons-lang-3.19.0",
+            "rel/commons-lang-3.20.0",
+            "rel/commons-lang-3.21.0"
+          ],
+          "missingFixBranches": []
+        }
       },
       {
         "commit": "cc1aed9bdf196403c673a886bbf723101171a9bf",
@@ -151,7 +219,30 @@ export const DEMO_REPORTS: OriginReport[] = [
             "text": "        return context.getName() + \".\" + resourceName;"
           }
         ],
-        "url": "https://github.com/apache/commons-lang/commit/cc1aed9bdf196403c673a886bbf723101171a9bf"
+        "url": "https://github.com/apache/commons-lang/commit/cc1aed9bdf196403c673a886bbf723101171a9bf",
+        "exposure": {
+          "affectsVersions": [
+            "LANG_3_5",
+            "LANG_3_6",
+            "LANG_3_7",
+            "LANG_3_8",
+            "LANG_3_8_1",
+            "commons-lang-3.9",
+            "rel/commons-lang-3.10",
+            "rel/commons-lang-3.11",
+            "rel/commons-lang-3.12.0",
+            "rel/commons-lang-3.13.0",
+            "rel/commons-lang-3.14.0",
+            "rel/commons-lang-3.15.0",
+            "rel/commons-lang-3.16.0",
+            "rel/commons-lang-3.17.0",
+            "rel/commons-lang-3.18.0",
+            "rel/commons-lang-3.19.0",
+            "rel/commons-lang-3.20.0",
+            "rel/commons-lang-3.21.0"
+          ],
+          "missingFixBranches": []
+        }
       }
     ],
     "affectsVersions": [
@@ -246,7 +337,11 @@ export const DEMO_REPORTS: OriginReport[] = [
             "text": "            return field.isAccessible();"
           }
         ],
-        "url": "https://github.com/apache/commons-lang/commit/9b95001e9801399c62794aadacf198c787d960a9"
+        "url": "https://github.com/apache/commons-lang/commit/9b95001e9801399c62794aadacf198c787d960a9",
+        "exposure": {
+          "affectsVersions": [],
+          "missingFixBranches": []
+        }
       },
       {
         "commit": "b353b31066b0f0626fcc743039161b2f2be63a1f",
@@ -269,7 +364,11 @@ export const DEMO_REPORTS: OriginReport[] = [
             "text": "                field.setAccessible(true);"
           }
         ],
-        "url": "https://github.com/apache/commons-lang/commit/b353b31066b0f0626fcc743039161b2f2be63a1f"
+        "url": "https://github.com/apache/commons-lang/commit/b353b31066b0f0626fcc743039161b2f2be63a1f",
+        "exposure": {
+          "affectsVersions": [],
+          "missingFixBranches": []
+        }
       },
       {
         "commit": "83efbc505b35aac2449e141984ba58bcf9bdebda",
@@ -287,7 +386,40 @@ export const DEMO_REPORTS: OriginReport[] = [
             "text": "            return false;"
           }
         ],
-        "url": "https://github.com/apache/commons-lang/commit/83efbc505b35aac2449e141984ba58bcf9bdebda"
+        "url": "https://github.com/apache/commons-lang/commit/83efbc505b35aac2449e141984ba58bcf9bdebda",
+        "exposure": {
+          "affectsVersions": [
+            "LANG_3_0",
+            "LANG_3_0_1",
+            "LANG_3_1",
+            "LANG_3_2",
+            "LANG_3_2_1",
+            "LANG_3_3",
+            "LANG_3_3_1",
+            "LANG_3_3_2",
+            "LANG_3_4",
+            "LANG_3_5",
+            "LANG_3_6",
+            "LANG_3_7",
+            "LANG_3_8",
+            "LANG_3_8_1",
+            "commons-lang-3.9",
+            "rel/commons-lang-3.10",
+            "rel/commons-lang-3.11",
+            "rel/commons-lang-3.12.0",
+            "rel/commons-lang-3.13.0",
+            "rel/commons-lang-3.14.0",
+            "rel/commons-lang-3.15.0",
+            "rel/commons-lang-3.16.0",
+            "rel/commons-lang-3.17.0",
+            "rel/commons-lang-3.18.0",
+            "rel/commons-lang-3.19.0",
+            "rel/commons-lang-3.20.0"
+          ],
+          "missingFixBranches": [
+            "LANG_4_X"
+          ]
+        }
       }
     ],
     "affectsVersions": [],
@@ -339,7 +471,21 @@ export const DEMO_REPORTS: OriginReport[] = [
             "text": "            final double element = array[i];"
           }
         ],
-        "url": "https://github.com/apache/commons-lang/commit/0e2ebd347c4a4afd6c4cf539678d2a23d3df9570"
+        "url": "https://github.com/apache/commons-lang/commit/0e2ebd347c4a4afd6c4cf539678d2a23d3df9570",
+        "exposure": {
+          "affectsVersions": [
+            "rel/commons-lang-3.12.0",
+            "rel/commons-lang-3.13.0",
+            "rel/commons-lang-3.14.0",
+            "rel/commons-lang-3.15.0",
+            "rel/commons-lang-3.16.0",
+            "rel/commons-lang-3.17.0",
+            "rel/commons-lang-3.18.0",
+            "rel/commons-lang-3.19.0",
+            "rel/commons-lang-3.20.0"
+          ],
+          "missingFixBranches": []
+        }
       },
       {
         "commit": "7cb81aa26f1afcfa7b2babd7b3e7ff9a4e8b5733",
@@ -357,7 +503,20 @@ export const DEMO_REPORTS: OriginReport[] = [
             "text": "            if (valueToFind == element || searchNaN && Double.isNaN(element)) {"
           }
         ],
-        "url": "https://github.com/apache/commons-lang/commit/7cb81aa26f1afcfa7b2babd7b3e7ff9a4e8b5733"
+        "url": "https://github.com/apache/commons-lang/commit/7cb81aa26f1afcfa7b2babd7b3e7ff9a4e8b5733",
+        "exposure": {
+          "affectsVersions": [
+            "rel/commons-lang-3.13.0",
+            "rel/commons-lang-3.14.0",
+            "rel/commons-lang-3.15.0",
+            "rel/commons-lang-3.16.0",
+            "rel/commons-lang-3.17.0",
+            "rel/commons-lang-3.18.0",
+            "rel/commons-lang-3.19.0",
+            "rel/commons-lang-3.20.0"
+          ],
+          "missingFixBranches": []
+        }
       }
     ],
     "affectsVersions": [
@@ -414,7 +573,13 @@ export const DEMO_REPORTS: OriginReport[] = [
             "text": "        getAllSuperclassesAndInterfaces(cls).stream()"
           }
         ],
-        "url": "https://github.com/apache/commons-lang/commit/65970408668e105fc880cb8e79e645085df7cd3b"
+        "url": "https://github.com/apache/commons-lang/commit/65970408668e105fc880cb8e79e645085df7cd3b",
+        "exposure": {
+          "affectsVersions": [
+            "rel/commons-lang-3.18.0"
+          ],
+          "missingFixBranches": []
+        }
       }
     ],
     "affectsVersions": [
@@ -463,7 +628,13 @@ export const DEMO_REPORTS: OriginReport[] = [
             "text": "        if (bestCandidates.size() == 1) {"
           }
         ],
-        "url": "https://github.com/apache/commons-lang/commit/fb6a7e7788b976dc53f6b2ff1e0bdb9f467d4987"
+        "url": "https://github.com/apache/commons-lang/commit/fb6a7e7788b976dc53f6b2ff1e0bdb9f467d4987",
+        "exposure": {
+          "affectsVersions": [
+            "rel/commons-lang-3.12.0"
+          ],
+          "missingFixBranches": []
+        }
       }
     ],
     "affectsVersions": [
@@ -512,7 +683,21 @@ export const DEMO_REPORTS: OriginReport[] = [
             "text": "            appendDigits(buffer, value);"
           }
         ],
-        "url": "https://github.com/apache/commons-lang/commit/bbfa8eb7df16baf17239b412ff7efa11c7e0926b"
+        "url": "https://github.com/apache/commons-lang/commit/bbfa8eb7df16baf17239b412ff7efa11c7e0926b",
+        "exposure": {
+          "affectsVersions": [
+            "LANG_3_4",
+            "LANG_3_5",
+            "LANG_3_6",
+            "LANG_3_7",
+            "LANG_3_8",
+            "LANG_3_8_1",
+            "commons-lang-3.9",
+            "rel/commons-lang-3.10",
+            "rel/commons-lang-3.11"
+          ],
+          "missingFixBranches": []
+        }
       }
     ],
     "affectsVersions": [
@@ -569,7 +754,14 @@ export const DEMO_REPORTS: OriginReport[] = [
             "text": "        if (isEmpty(str) || isEmpty(wrapToken) || str.length() == 1) {"
           }
         ],
-        "url": "https://github.com/apache/commons-lang/commit/06aea7e74cfe4a1578cb76672f1562132090c205"
+        "url": "https://github.com/apache/commons-lang/commit/06aea7e74cfe4a1578cb76672f1562132090c205",
+        "exposure": {
+          "affectsVersions": [
+            "rel/commons-lang-3.10",
+            "rel/commons-lang-3.11"
+          ],
+          "missingFixBranches": []
+        }
       }
     ],
     "affectsVersions": [
@@ -624,7 +816,25 @@ export const DEMO_REPORTS: OriginReport[] = [
             "text": "                    && Character.toLowerCase(c1) != Character.toLowerCase(c2)) {"
           }
         ],
-        "url": "https://github.com/apache/commons-lang/commit/f9acb40b9996a848056f51dc8ea9e786ef80a135"
+        "url": "https://github.com/apache/commons-lang/commit/f9acb40b9996a848056f51dc8ea9e786ef80a135",
+        "exposure": {
+          "affectsVersions": [
+            "LANG_3_2",
+            "LANG_3_2_1",
+            "LANG_3_3",
+            "LANG_3_3_1",
+            "LANG_3_3_2",
+            "LANG_3_4",
+            "LANG_3_5",
+            "LANG_3_6",
+            "LANG_3_7",
+            "LANG_3_8",
+            "LANG_3_8_1",
+            "commons-lang-3.9",
+            "rel/commons-lang-3.10"
+          ],
+          "missingFixBranches": []
+        }
       }
     ],
     "affectsVersions": [
@@ -705,7 +915,17 @@ export const DEMO_REPORTS: OriginReport[] = [
             "text": "                    continue;"
           }
         ],
-        "url": "https://github.com/apache/commons-lang/commit/46007c151e4cd79891eed4d289ff372ba39d5b8c"
+        "url": "https://github.com/apache/commons-lang/commit/46007c151e4cd79891eed4d289ff372ba39d5b8c",
+        "exposure": {
+          "affectsVersions": [
+            "LANG_3_6",
+            "LANG_3_7",
+            "LANG_3_8",
+            "LANG_3_8_1",
+            "commons-lang-3.9"
+          ],
+          "missingFixBranches": []
+        }
       },
       {
         "commit": "5292526e476ffbb19c6613a98464054236c86ace",
@@ -723,7 +943,24 @@ export const DEMO_REPORTS: OriginReport[] = [
             "text": "                } catch (final NoSuchMethodException e) {"
           }
         ],
-        "url": "https://github.com/apache/commons-lang/commit/5292526e476ffbb19c6613a98464054236c86ace"
+        "url": "https://github.com/apache/commons-lang/commit/5292526e476ffbb19c6613a98464054236c86ace",
+        "exposure": {
+          "affectsVersions": [
+            "LANG_3_2",
+            "LANG_3_2_1",
+            "LANG_3_3",
+            "LANG_3_3_1",
+            "LANG_3_3_2",
+            "LANG_3_4",
+            "LANG_3_5",
+            "LANG_3_6",
+            "LANG_3_7",
+            "LANG_3_8",
+            "LANG_3_8_1",
+            "commons-lang-3.9"
+          ],
+          "missingFixBranches": []
+        }
       }
     ],
     "affectsVersions": [
@@ -786,7 +1023,17 @@ export const DEMO_REPORTS: OriginReport[] = [
             "text": "            if (!methodParameterComponentTypeName.equals(parameterTypeName)"
           }
         ],
-        "url": "https://github.com/apache/commons-lang/commit/1a20867d01ef8ee5b32b0620125b7c38a10b80c5"
+        "url": "https://github.com/apache/commons-lang/commit/1a20867d01ef8ee5b32b0620125b7c38a10b80c5",
+        "exposure": {
+          "affectsVersions": [
+            "LANG_3_6",
+            "LANG_3_7",
+            "LANG_3_8",
+            "LANG_3_8_1",
+            "commons-lang-3.9"
+          ],
+          "missingFixBranches": []
+        }
       },
       {
         "commit": "5e62bf80f345ff28d494c2b407a9e8691a9fb684",
@@ -811,7 +1058,18 @@ export const DEMO_REPORTS: OriginReport[] = [
             "text": "                && args[args.length - 1].getClass().equals(methodParameterTypes[methodParameterTypes.length - 1])) {"
           }
         ],
-        "url": "https://github.com/apache/commons-lang/commit/5e62bf80f345ff28d494c2b407a9e8691a9fb684"
+        "url": "https://github.com/apache/commons-lang/commit/5e62bf80f345ff28d494c2b407a9e8691a9fb684",
+        "exposure": {
+          "affectsVersions": [
+            "LANG_3_5",
+            "LANG_3_6",
+            "LANG_3_7",
+            "LANG_3_8",
+            "LANG_3_8_1",
+            "commons-lang-3.9"
+          ],
+          "missingFixBranches": []
+        }
       },
       {
         "commit": "9c5b6cdc7108eb071785b0c4edd205650cdf1ca4",
@@ -829,7 +1087,18 @@ export const DEMO_REPORTS: OriginReport[] = [
             "text": "            final boolean explicitArrayForVarags = srcArgs.length == destArgs.length && srcArgs[srcArgs.length-1].isArray();"
           }
         ],
-        "url": "https://github.com/apache/commons-lang/commit/9c5b6cdc7108eb071785b0c4edd205650cdf1ca4"
+        "url": "https://github.com/apache/commons-lang/commit/9c5b6cdc7108eb071785b0c4edd205650cdf1ca4",
+        "exposure": {
+          "affectsVersions": [
+            "LANG_3_5",
+            "LANG_3_6",
+            "LANG_3_7",
+            "LANG_3_8",
+            "LANG_3_8_1",
+            "commons-lang-3.9"
+          ],
+          "missingFixBranches": []
+        }
       },
       {
         "commit": "04e9eb14e7f5dbf55ba41819b9cb2d2f0c3c4b55",
@@ -902,7 +1171,15 @@ export const DEMO_REPORTS: OriginReport[] = [
             "text": "        return performStateCheck(1);"
           }
         ],
-        "url": "https://github.com/apache/commons-lang/commit/89eea1e72b6c9f9faa986fbe548a4fb1914cca9d"
+        "url": "https://github.com/apache/commons-lang/commit/89eea1e72b6c9f9faa986fbe548a4fb1914cca9d",
+        "exposure": {
+          "affectsVersions": [
+            "LANG_3_5",
+            "LANG_3_6",
+            "LANG_3_7"
+          ],
+          "missingFixBranches": []
+        }
       }
     ],
     "affectsVersions": [
@@ -1008,7 +1285,33 @@ export const DEMO_REPORTS: OriginReport[] = [
             "text": "                } else if(ch >= 56192 && ch <= 56319) {"
           }
         ],
-        "url": "https://github.com/apache/commons-lang/commit/b01434196523fc67daa5d9379c4465b68961fd53"
+        "url": "https://github.com/apache/commons-lang/commit/b01434196523fc67daa5d9379c4465b68961fd53",
+        "exposure": {
+          "affectsVersions": [
+            "LANG_2_2",
+            "LANG_2_3",
+            "LANG_2_4",
+            "LANG_2_5_COPY",
+            "LANG_2_5",
+            "LANG_2_6",
+            "LANG_2_6_REPACKAGED",
+            "LANG_3_0",
+            "LANG_3_0_1",
+            "LANG_3_1",
+            "LANG_3_2",
+            "LANG_3_2_1",
+            "LANG_3_3",
+            "LANG_3_3_1",
+            "LANG_3_3_2",
+            "LANG_3_4",
+            "LANG_3_5"
+          ],
+          "missingFixBranches": [
+            "LANG_2_2_X",
+            "LANG_2_X",
+            "LANG_4_X"
+          ]
+        }
       },
       {
         "commit": "371e866442f46131cc38a9a5018e1703f52f9b60",
@@ -1036,7 +1339,20 @@ export const DEMO_REPORTS: OriginReport[] = [
             "text": "                    || !letters && !numbers) {"
           }
         ],
-        "url": "https://github.com/apache/commons-lang/commit/371e866442f46131cc38a9a5018e1703f52f9b60"
+        "url": "https://github.com/apache/commons-lang/commit/371e866442f46131cc38a9a5018e1703f52f9b60",
+        "exposure": {
+          "affectsVersions": [
+            "LANG_3_1",
+            "LANG_3_2",
+            "LANG_3_2_1",
+            "LANG_3_3",
+            "LANG_3_3_1",
+            "LANG_3_3_2",
+            "LANG_3_4",
+            "LANG_3_5"
+          ],
+          "missingFixBranches": []
+        }
       },
       {
         "commit": "6627f7ad8fb08d6c23b83d6c9f0a6830e9e7085a",
@@ -1064,7 +1380,38 @@ export const DEMO_REPORTS: OriginReport[] = [
             "text": "            } else {"
           }
         ],
-        "url": "https://github.com/apache/commons-lang/commit/6627f7ad8fb08d6c23b83d6c9f0a6830e9e7085a"
+        "url": "https://github.com/apache/commons-lang/commit/6627f7ad8fb08d6c23b83d6c9f0a6830e9e7085a",
+        "exposure": {
+          "affectsVersions": [
+            "LANG_1_0",
+            "LANG_1_0_1",
+            "LANG_2_0",
+            "LANG_2_1",
+            "LANG_2_2",
+            "LANG_2_2_DEV_STYLE",
+            "LANG_2_3",
+            "LANG_2_4",
+            "LANG_2_5_COPY",
+            "LANG_2_5",
+            "LANG_2_6",
+            "LANG_2_6_REPACKAGED",
+            "LANG_3_0",
+            "LANG_3_0_1",
+            "LANG_3_1",
+            "LANG_3_2",
+            "LANG_3_2_1",
+            "LANG_3_3",
+            "LANG_3_3_1",
+            "LANG_3_3_2",
+            "LANG_3_4",
+            "LANG_3_5"
+          ],
+          "missingFixBranches": [
+            "LANG_2_2_X",
+            "LANG_2_X",
+            "LANG_4_X"
+          ]
+        }
       },
       {
         "commit": "c79adcc3f0b99cb838155909a989fbd7bd71e600",
@@ -1174,7 +1521,13 @@ export const DEMO_REPORTS: OriginReport[] = [
             "text": "                    spaceToWrapAt = matcher.start();"
           }
         ],
-        "url": "https://github.com/apache/commons-lang/commit/0fe9685c8a78ba2d780a3ec1e1a323990dc6d218"
+        "url": "https://github.com/apache/commons-lang/commit/0fe9685c8a78ba2d780a3ec1e1a323990dc6d218",
+        "exposure": {
+          "affectsVersions": [
+            "LANG_3_5"
+          ],
+          "missingFixBranches": []
+        }
       }
     ],
     "affectsVersions": [
@@ -1233,7 +1586,13 @@ export const DEMO_REPORTS: OriginReport[] = [
             "text": "            return NumberUtils.toFloat(value, defaultReturnValue);"
           }
         ],
-        "url": "https://github.com/apache/commons-lang/commit/b9f04d9be3e7ff300520da194fe29ed5c1861787"
+        "url": "https://github.com/apache/commons-lang/commit/b9f04d9be3e7ff300520da194fe29ed5c1861787",
+        "exposure": {
+          "affectsVersions": [
+            "LANG_3_5"
+          ],
+          "missingFixBranches": []
+        }
       }
     ],
     "affectsVersions": [
@@ -1292,7 +1651,36 @@ export const DEMO_REPORTS: OriginReport[] = [
             "text": "    private long totalGcExtraSleepTime = 0;"
           }
         ],
-        "url": "https://github.com/apache/zookeeper/commit/e9adf6ee09ef18258653d65c851fa84c3cd1a51d"
+        "url": "https://github.com/apache/zookeeper/commit/e9adf6ee09ef18258653d65c851fa84c3cd1a51d",
+        "exposure": {
+          "affectsVersions": [
+            "release-3.6.0",
+            "release-3.6.1",
+            "release-3.6.2",
+            "release-3.7.0",
+            "release-3.6.3",
+            "release-3.7.1",
+            "release-3.6.4",
+            "release-3.8.1",
+            "release-3.8.2",
+            "release-3.9.0",
+            "release-3.9.1",
+            "release-3.8.3",
+            "release-3.7.2",
+            "release-3.8.4",
+            "release-3.9.2",
+            "release-3.9.3",
+            "release-3.9.4",
+            "release-3.8.5",
+            "release-3.8.6",
+            "release-3.9.5",
+            "release-3.8.7",
+            "release-3.8.8"
+          ],
+          "missingFixBranches": [
+            "branch-3.8"
+          ]
+        }
       }
     ],
     "affectsVersions": [
@@ -1364,7 +1752,48 @@ export const DEMO_REPORTS: OriginReport[] = [
             "text": "                t.join();"
           }
         ],
-        "url": "https://github.com/apache/zookeeper/commit/a89d9b66ceba10bfb96787b59ef3e172bea0e1c6"
+        "url": "https://github.com/apache/zookeeper/commit/a89d9b66ceba10bfb96787b59ef3e172bea0e1c6",
+        "exposure": {
+          "affectsVersions": [
+            "release-3.5.0",
+            "release-3.5.1",
+            "release-3.5.2",
+            "release-3.5.3",
+            "release-3.5.4",
+            "release-3.5.5",
+            "release-3.5.6",
+            "release-3.5.7",
+            "release-3.6.0",
+            "release-3.6.1",
+            "release-3.5.8",
+            "release-3.6.2",
+            "release-3.5.9",
+            "release-3.7.0",
+            "release-3.6.3",
+            "release-3.7.1",
+            "release-3.5.10",
+            "release-3.6.4",
+            "release-3.8.1",
+            "release-3.8.2",
+            "release-3.9.0",
+            "release-3.9.1",
+            "release-3.8.3",
+            "release-3.7.2",
+            "release-3.8.4",
+            "release-3.9.2",
+            "release-3.9.3",
+            "release-3.9.4",
+            "release-3.8.5",
+            "release-3.8.6",
+            "release-3.9.5",
+            "release-3.8.7",
+            "release-3.9.6",
+            "release-3.8.8"
+          ],
+          "missingFixBranches": [
+            "branch-3.8"
+          ]
+        }
       },
       {
         "commit": "f650291795d66491b326856bb7b987b0afd33d02",
@@ -1384,7 +1813,63 @@ export const DEMO_REPORTS: OriginReport[] = [
             "text": "                while (true) {  // renewal thread's main loop. if it exits from here, thread will exit."
           }
         ],
-        "url": "https://github.com/apache/zookeeper/commit/f650291795d66491b326856bb7b987b0afd33d02"
+        "url": "https://github.com/apache/zookeeper/commit/f650291795d66491b326856bb7b987b0afd33d02",
+        "exposure": {
+          "affectsVersions": [
+            "release-3.4.0",
+            "release-3.4.1",
+            "release-3.4.2",
+            "release-3.4.3",
+            "release-3.4.4",
+            "release-3.4.5",
+            "release-3.4.6",
+            "release-3.5.0",
+            "release-3.5.1",
+            "release-3.4.7",
+            "release-3.4.8",
+            "release-3.5.2",
+            "release-3.4.9",
+            "release-3.4.10",
+            "release-3.5.3",
+            "release-3.4.11",
+            "release-3.4.12",
+            "release-3.5.4",
+            "release-3.4.13",
+            "release-3.4.14",
+            "release-3.5.5",
+            "release-3.5.6",
+            "release-3.5.7",
+            "release-3.6.0",
+            "release-3.6.1",
+            "release-3.5.8",
+            "release-3.6.2",
+            "release-3.5.9",
+            "release-3.7.0",
+            "release-3.6.3",
+            "release-3.7.1",
+            "release-3.5.10",
+            "release-3.6.4",
+            "release-3.8.1",
+            "release-3.8.2",
+            "release-3.9.0",
+            "release-3.9.1",
+            "release-3.8.3",
+            "release-3.7.2",
+            "release-3.8.4",
+            "release-3.9.2",
+            "release-3.9.3",
+            "release-3.9.4",
+            "release-3.8.5",
+            "release-3.8.6",
+            "release-3.9.5",
+            "release-3.8.7",
+            "release-3.9.6",
+            "release-3.8.8"
+          ],
+          "missingFixBranches": [
+            "branch-3.8"
+          ]
+        }
       }
     ],
     "affectsVersions": [
@@ -1468,7 +1953,63 @@ export const DEMO_REPORTS: OriginReport[] = [
             "text": "        if (!cnxn.getState().isAlive()) {"
           }
         ],
-        "url": "https://github.com/apache/zookeeper/commit/b67088488ed98f2d21dc374a5a67be622cd8e046"
+        "url": "https://github.com/apache/zookeeper/commit/b67088488ed98f2d21dc374a5a67be622cd8e046",
+        "exposure": {
+          "affectsVersions": [
+            "release-3.4.0",
+            "release-3.4.1",
+            "release-3.4.2",
+            "release-3.4.3",
+            "release-3.4.4",
+            "release-3.4.5",
+            "release-3.4.6",
+            "release-3.5.0",
+            "release-3.5.1",
+            "release-3.4.7",
+            "release-3.4.8",
+            "release-3.5.2",
+            "release-3.4.9",
+            "release-3.4.10",
+            "release-3.5.3",
+            "release-3.4.11",
+            "release-3.4.12",
+            "release-3.5.4",
+            "release-3.4.13",
+            "release-3.4.14",
+            "release-3.5.5",
+            "release-3.5.6",
+            "release-3.5.7",
+            "release-3.6.0",
+            "release-3.6.1",
+            "release-3.5.8",
+            "release-3.6.2",
+            "release-3.5.9",
+            "release-3.7.0",
+            "release-3.6.3",
+            "release-3.7.1",
+            "release-3.5.10",
+            "release-3.6.4",
+            "release-3.8.1",
+            "release-3.8.2",
+            "release-3.9.0",
+            "release-3.9.1",
+            "release-3.8.3",
+            "release-3.7.2",
+            "release-3.8.4",
+            "release-3.9.2",
+            "release-3.9.3",
+            "release-3.9.4",
+            "release-3.8.5",
+            "release-3.8.6",
+            "release-3.9.5",
+            "release-3.8.7",
+            "release-3.9.6",
+            "release-3.8.8"
+          ],
+          "missingFixBranches": [
+            "branch-3.8"
+          ]
+        }
       }
     ],
     "affectsVersions": [

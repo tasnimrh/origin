@@ -178,20 +178,49 @@ describe('signature', () => {
 });
 
 describe('validateReport', () => {
+  const candidate = {
+    commit: '1234567',
+    title: 'PROJ-0 add pricing',
+    author: 'Dev',
+    date: '2024-01-01T00:00:00Z',
+    issueKeys: ['PROJ-0'],
+    confidence: 'high',
+    share: 1,
+    lineCount: 2,
+    evidence: [{ path: 'a.js', line: 3, text: 'x > 1' }],
+    exposure: { affectsVersions: ['v1'], missingFixBranches: [] },
+  };
   const good = {
     schema: REPORT_SCHEMA,
-    fix: { commit: 'abcdef1', issueKey: 'PROJ-1' },
-    candidates: [{ commit: '1234567', evidence: [] }],
+    generatedAt: '2026-12-20T00:00:00Z',
+    repository: { name: 'repo' },
+    fix: { commit: 'abcdef1', title: 'fix', author: 'Dev', date: '2026-01-01T00:00:00Z', issueKey: 'PROJ-1' },
+    mode: 'removed-lines',
+    candidates: [candidate],
     affectsVersions: [],
     missingFixBranches: [],
+    stats: { filesChanged: 1, filesTraced: 1, linesTraced: 2, linesSkipped: 0 },
   };
   it('accepts a well-formed report', () => {
-    expect(validateReport(good).ok).toBe(true);
+    expect(validateReport(good)).toMatchObject({ ok: true });
   });
   it('rejects bad shapes', () => {
     expect(validateReport({ ...good, schema: 'x' }).ok).toBe(false);
-    expect(validateReport({ ...good, fix: { commit: 'not a sha', issueKey: null } }).ok).toBe(false);
-    expect(validateReport({ ...good, candidates: [{ commit: 'zz', evidence: [] }] }).ok).toBe(false);
+    expect(validateReport({ ...good, fix: { ...good.fix, commit: 'not a sha' } }).ok).toBe(false);
+    expect(validateReport({ ...good, candidates: [{ ...candidate, commit: 'zz' }] }).ok).toBe(false);
     expect(validateReport(null).ok).toBe(false);
+  });
+  it('rejects a correctly shaped report with incomplete candidates (regression)', () => {
+    const noTitle: Record<string, unknown> = { ...candidate };
+    delete noTitle.title;
+    expect(validateReport({ ...good, candidates: [noTitle] })).toEqual({ ok: false, error: 'bad candidates[0].title' });
+    expect(validateReport({ ...good, candidates: [{ commit: '1234567', evidence: [] }] }).ok).toBe(false);
+    expect(validateReport({ ...good, candidates: [{ ...candidate, evidence: [{ path: 'a', line: 1 }] }] }).ok).toBe(false);
+    expect(validateReport({ ...good, candidates: [{ ...candidate, confidence: 'certain' }] }).ok).toBe(false);
+    expect(validateReport({ ...good, candidates: [{ ...candidate, share: 2 }] }).ok).toBe(false);
+    expect(validateReport({ ...good, candidates: [{ ...candidate, exposure: { affectsVersions: 'v1' } }] }).ok).toBe(false);
+    expect(validateReport({ ...good, stats: undefined }).ok).toBe(false);
+    expect(validateReport({ ...good, mode: 'other' }).ok).toBe(false);
+    expect(validateReport({ ...good, repository: {} }).ok).toBe(false);
   });
 });

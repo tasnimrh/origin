@@ -48,6 +48,8 @@ export interface AnalyzeOptions {
   /** URL template for commits, with {commit}; e.g. https://bitbucket.org/ws/repo/commits/{commit} */
   commitUrl?: string;
   /** Skip tag and branch lookups (used by the evaluation). */
+  /** How many top candidates get their own releases and branches worked out (default 3). */
+  exposureCandidates?: number;
   skipReleaseInfo?: boolean;
 }
 
@@ -193,36 +195,43 @@ export async function analyze(options: AnalyzeOptions): Promise<OriginReport> {
     });
   }
 
-  let affectsVersions: string[] = [];
-  let missingFixBranches: string[] = [];
-  const top = candidates[0];
-  if (top && !options.skipReleaseInfo) {
-    const withBug = await tagsContaining(repo, top.commit);
-    const withFix = new Set(await tagsContaining(repo, fix));
-    affectsVersions = [];
+  // Releases and branches depend on which commit introduced the bug, so they are worked out per
+  // candidate (for the top few), and the panel shows the set for whichever candidate is selected.
+  const exposureFor = async (bugCommit: string) => {
+    const withBug = await tagsContaining(repo, bugCommit);
+    const versions: string[] = [];
     for (const t of withBug) {
       if (withFix.has(t) || !matchesTag(t, options.tagPattern)) continue;
       // A release built from a branch that carries a backport of the fix is not affected.
-      if (fixIssue && (await hasKeyedBackport(repo, t, top.commit, fixIssue))) continue;
+      if (fixIssue && (await hasKeyedBackport(repo, t, bugCommit, fixIssue))) continue;
       if (await hasEquivalentFix(repo, t, fix, fixParents)) continue;
-      affectsVersions.push(t);
+      versions.push(t);
     }
-
-    const patterns = options.branchPatterns ?? DEFAULT_BRANCH_PATTERNS;
-    const bugBranches = (await branchesContaining(repo, top.commit)).filter((b) => matchesBranch(b, patterns));
-    const fixBranches = new Set(await branchesContaining(repo, fix));
+    const bugBranches = (await branchesContaining(repo, bugCommit)).filter((b) => matchesBranch(b, patterns));
     const seen = new Set<string>();
+    const branches: string[] = [];
     for (const branch of bugBranches) {
       if (fixBranches.has(branch)) continue;
       const name = branch.includes('/') && branch.startsWith('origin/') ? branch.slice('origin/'.length) : branch;
       if (seen.has(name)) continue;
       if (await hasEquivalentFix(repo, branch, fix, fixParents)) continue;
-      if (fixIssue && (await hasKeyedBackport(repo, branch, top.commit, fixIssue))) continue;
+      if (fixIssue && (await hasKeyedBackport(repo, branch, bugCommit, fixIssue))) continue;
       seen.add(name);
-      missingFixBranches.push(name);
+      branches.push(name);
     }
-    missingFixBranches = missingFixBranches.sort();
+    return { affectsVersions: versions, missingFixBranches: branches.sort() };
+  };
+
+  const patterns = options.branchPatterns ?? DEFAULT_BRANCH_PATTERNS;
+  let withFix = new Set<string>();
+  let fixBranches = new Set<string>();
+  if (candidates.length > 0 && !options.skipReleaseInfo) {
+    withFix = new Set(await tagsContaining(repo, fix));
+    fixBranches = new Set(await branchesContaining(repo, fix));
+    for (const c of candidates.slice(0, options.exposureCandidates ?? 3)) c.exposure = await exposureFor(c.commit);
   }
+  const affectsVersions = candidates[0]?.exposure?.affectsVersions ?? [];
+  const missingFixBranches = candidates[0]?.exposure?.missingFixBranches ?? [];
 
   return {
     ...base,

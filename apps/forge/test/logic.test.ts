@@ -8,6 +8,7 @@ import {
   matchVersions,
   normaliseVersion,
   versionNameForTag,
+  exposureOf,
 } from '../src/lib/logic';
 import { isIssueKey, trimReport, type OriginReport } from '../src/lib/report';
 
@@ -108,5 +109,19 @@ describe('panel helpers', () => {
     expect(t.affectsVersions.at(-1)).toBe('v79');
     expect(t.missingFixBranches).toHaveLength(30);
     expect(JSON.stringify(t).length).toBeLessThan(240 * 1024);
+  });
+});
+
+describe('per-candidate releases', () => {
+  const r = {
+    affectsVersions: ['v1'],
+    missingFixBranches: ['b1'],
+    candidates: [{ commit: 'a' }, { commit: 'b', exposure: { affectsVersions: ['v2'], missingFixBranches: [] } }, { commit: 'c' }],
+  };
+  it('falls back to the top-level lists only for the first candidate', () => {
+    expect(exposureOf(r, 'a')).toEqual({ affectsVersions: ['v1'], missingFixBranches: ['b1'] });
+    expect(exposureOf(r, 'b')).toEqual({ affectsVersions: ['v2'], missingFixBranches: [] });
+    expect(exposureOf(r, 'c')).toBeNull();
+    expect(exposureOf(r, 'zzz')).toBeNull();
   });
 });

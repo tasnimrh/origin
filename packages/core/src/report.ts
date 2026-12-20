@@ -16,6 +16,8 @@ export interface ReportCandidate {
   lineCount: number;
   evidence: { path: string; line: number; text: string }[];
   url?: string;
+  /** Releases and branches computed for this candidate (the top few only). */
+  exposure?: { affectsVersions: string[]; missingFixBranches: string[] };
 }
 
 export interface OriginReport {
@@ -46,21 +48,62 @@ export interface OriginReport {
 
 const COMMIT = /^[0-9a-f]{7,64}$/;
 
-/** Structural validation used by the Jira app before it stores anything. */
-export function validateReport(value: unknown): { ok: true; report: OriginReport } | { ok: false; error: string } {
-  if (typeof value !== 'object' || value === null) return { ok: false, error: 'not an object' };
-  const r = value as Record<string, unknown>;
-  if (r.schema !== REPORT_SCHEMA) return { ok: false, error: 'unknown schema' };
-  const fix = r.fix as Record<string, unknown> | undefined;
-  if (!fix || typeof fix.commit !== 'string' || !COMMIT.test(fix.commit)) return { ok: false, error: 'bad fix.commit' };
-  if (fix.issueKey !== null && typeof fix.issueKey !== 'string') return { ok: false, error: 'bad fix.issueKey' };
-  if (!Array.isArray(r.candidates)) return { ok: false, error: 'candidates must be an array' };
-  for (const c of r.candidates as Record<string, unknown>[]) {
-    if (typeof c.commit !== 'string' || !COMMIT.test(c.commit)) return { ok: false, error: 'bad candidate commit' };
-    if (!Array.isArray(c.evidence)) return { ok: false, error: 'bad candidate evidence' };
+type Result = { ok: true; report: OriginReport } | { ok: false; error: string };
+
+const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
+const isString = (v: unknown): v is string => typeof v === 'string';
+const isOptionalString = (v: unknown) => v === undefined || typeof v === 'string';
+const isCount = (v: unknown) => typeof v === 'number' && Number.isFinite(v) && v >= 0;
+const isStringList = (v: unknown, max: number) => Array.isArray(v) && v.length <= max && v.every(isString);
+
+function checkCandidate(c: unknown, i: number): string | null {
+  const at = `candidates[${i}]`;
+  if (!isObject(c)) return `${at} is not an object`;
+  if (!isString(c.commit) || !COMMIT.test(c.commit)) return `bad ${at}.commit`;
+  for (const f of ['title', 'author', 'date'] as const) if (!isString(c[f])) return `bad ${at}.${f}`;
+  if (!isStringList(c.issueKeys, 50)) return `bad ${at}.issueKeys`;
+  if (c.confidence !== 'high' && c.confidence !== 'medium' && c.confidence !== 'low') return `bad ${at}.confidence`;
+  if (typeof c.share !== 'number' || !(c.share >= 0 && c.share <= 1)) return `bad ${at}.share`;
+  if (!isCount(c.lineCount)) return `bad ${at}.lineCount`;
+  if (!Array.isArray(c.evidence) || c.evidence.length > 500) return `bad ${at}.evidence`;
+  for (const e of c.evidence) {
+    if (!isObject(e) || !isString(e.path) || !isCount(e.line) || !isString(e.text)) return `bad ${at}.evidence entry`;
   }
-  if (!Array.isArray(r.affectsVersions) || !Array.isArray(r.missingFixBranches)) {
+  if (!isOptionalString(c.url)) return `bad ${at}.url`;
+  if (c.exposure !== undefined) {
+    if (!isObject(c.exposure) || !isStringList(c.exposure.affectsVersions, 2000) || !isStringList(c.exposure.missingFixBranches, 2000)) {
+      return `bad ${at}.exposure`;
+    }
+  }
+  return null;
+}
+
+/** Full structural validation used by the Jira app before it stores anything. */
+export function validateReport(value: unknown): Result {
+  if (!isObject(value)) return { ok: false, error: 'not an object' };
+  const r = value;
+  if (r.schema !== REPORT_SCHEMA) return { ok: false, error: 'unknown schema' };
+  if (!isString(r.generatedAt)) return { ok: false, error: 'bad generatedAt' };
+  if (!isObject(r.repository) || !isString(r.repository.name) || !isOptionalString(r.repository.url)) {
+    return { ok: false, error: 'bad repository' };
+  }
+  const fix = r.fix;
+  if (!isObject(fix) || !isString(fix.commit) || !COMMIT.test(fix.commit)) return { ok: false, error: 'bad fix.commit' };
+  for (const f of ['title', 'author', 'date'] as const) if (!isString(fix[f])) return { ok: false, error: `bad fix.${f}` };
+  if (fix.issueKey !== null && !isString(fix.issueKey)) return { ok: false, error: 'bad fix.issueKey' };
+  if (!isOptionalString(fix.url)) return { ok: false, error: 'bad fix.url' };
+  if (r.mode !== 'removed-lines' && r.mode !== 'adjacent-lines' && r.mode !== 'none') return { ok: false, error: 'bad mode' };
+  if (!Array.isArray(r.candidates) || r.candidates.length > 1000) return { ok: false, error: 'candidates must be an array' };
+  for (let i = 0; i < r.candidates.length; i += 1) {
+    const problem = checkCandidate(r.candidates[i], i);
+    if (problem) return { ok: false, error: problem };
+  }
+  if (!isStringList(r.affectsVersions, 2000) || !isStringList(r.missingFixBranches, 2000)) {
     return { ok: false, error: 'bad version or branch lists' };
   }
-  return { ok: true, report: value as OriginReport };
+  const st = r.stats;
+  if (!isObject(st) || !isCount(st.filesChanged) || !isCount(st.filesTraced) || !isCount(st.linesTraced) || !isCount(st.linesSkipped)) {
+    return { ok: false, error: 'bad stats' };
+  }
+  return { ok: true, report: value as unknown as OriginReport };
 }

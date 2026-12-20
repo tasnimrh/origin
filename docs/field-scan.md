@@ -16,7 +16,7 @@ A hit means the branch still carries the exact code the fix replaced. It does no
 
 ## What the hits look like
 
-**ZooKeeper.** The project supports two lines at a time. On its releases page, 3.9.x is "current" and 3.8.x is "latest stable", and branch-3.8 was still receiving dependency upgrades in December 2026. Three fixes went to both branch-3.9 and branch-3.10 but not to branch-3.8. The removed lines are still present on branch-3.8:
+**ZooKeeper.** The project supports two lines at a time. On its releases page on Dec 20, 2026, 3.10.0 is "current", 3.9.7 is "stable" and 3.8.8 is "maintenance", and branch-3.8 was still receiving dependency upgrades in December 2026. Three fixes went to both branch-3.9 and branch-3.10 but not to branch-3.8. The removed lines are still present on branch-3.8 and in the 3.8.8 release. That fits a line heading towards end of life, but users still on 3.8.x carry these bugs:
 
 - ZOOKEEPER-5052, "Fix stale thread write of primitive in JvmPauseMonitor". The fields came in with ZOOKEEPER-3037 (2019).
 - ZOOKEEPER-4946, "Fix Login renewal thread not exiting on shutdown". The code came in with ZOOKEEPER-1181 (2011).

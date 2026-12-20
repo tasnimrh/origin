@@ -71,6 +71,21 @@ export function versionNameForTag(tag: string): string {
   return /^\d/.test(n) ? n : tag;
 }
 
+/**
+ * Releases and branches for one candidate. The runner computes them for the top few candidates;
+ * older reports only carry them for the first candidate, at the top level.
+ */
+export function exposureOf(
+  report: { candidates: { commit: string; exposure?: { affectsVersions: string[]; missingFixBranches: string[] } }[]; affectsVersions: string[]; missingFixBranches: string[] },
+  commit: string,
+): { affectsVersions: string[]; missingFixBranches: string[] } | null {
+  const candidate = report.candidates.find((c) => c.commit === commit);
+  if (!candidate) return null;
+  if (candidate.exposure) return candidate.exposure;
+  if (report.candidates[0]?.commit === commit) return { affectsVersions: report.affectsVersions, missingFixBranches: report.missingFixBranches };
+  return null;
+}
+
 export function shortSha(commit: string): string {
   return commit.slice(0, 8);
 }

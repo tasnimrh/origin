@@ -43,6 +43,11 @@ const variants: unknown[] = [
   { ...report, candidates: [{ ...report.candidates[0], evidence: null }] },
   { ...report, affectsVersions: undefined },
   { ...report, missingFixBranches: 'x' },
+  { ...report, candidates: [{ commit: 'b'.repeat(40), evidence: [] }] },
+  { ...report, candidates: [{ ...report.candidates[0], exposure: { affectsVersions: ['v1'], missingFixBranches: [] } }] },
+  { ...report, candidates: [{ ...report.candidates[0], exposure: { affectsVersions: 1 } }] },
+  { ...report, stats: {} },
+  { ...report, mode: 'x' },
 ];
 
 describe('Forge copies match the core package', () => {

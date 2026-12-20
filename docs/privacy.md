@@ -17,7 +17,7 @@ All of it lives in Forge storage, which is hosted by Atlassian, on the site wher
 ## What Origin does not do
 
 - It does not send data outside Atlassian. The app declares no external network access.
-- It never receives your source code. The trace runs in your own CI. Only the report above is sent, and only to your site.
+- It does not upload your repository. The analysis runs in your own CI. Only the signed report above, with short evidence excerpts (at most 12 lines per candidate), is sent, and only to your site.
 - It does not copy personal data to any system outside Atlassian. Account IDs stay in Forge storage on your site.
 
 ## What Origin writes to Jira, and when

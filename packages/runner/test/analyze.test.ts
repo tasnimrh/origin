@@ -173,6 +173,8 @@ describe('analyze', () => {
   it('lists versions that shipped the bug but not the fix, skipping releases with a backport', async () => {
     const report = await analyze({ repo, fix: ids.fix! });
     expect(report.affectsVersions).toEqual(['v1.1', 'v1.2']);
+    // The same lists are kept per candidate, so the panel can follow the selected candidate.
+    expect(report.candidates[0]!.exposure).toEqual({ affectsVersions: report.affectsVersions, missingFixBranches: report.missingFixBranches });
   });
 
   it('lists release branches still missing the fix, recognising cherry-picks and keyed backports', async () => {

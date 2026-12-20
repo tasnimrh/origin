@@ -72,7 +72,7 @@ vi.mock('../src/jira', () => ({
   },
   addComment: async (_key: string, body: unknown) => void jiraState.comments.push(body),
   projectVersions: async () => [],
-  createVersion: async () => ({ id: '1', name: 'x' }),
+  createVersion: async (_p: string, name: string) => ({ id: `v-${name}`, name }),
   addAffectsVersions: async () => undefined,
   getProject: async (key: string) =>
     key === 'DEMO'
@@ -264,12 +264,73 @@ describe('demo loader', () => {
 });
 
 describe('Rovo / MCP lookup', () => {
-  it('answers only for visible issues and returns the trace', async () => {
+  it('answers only for visible issues and returns the trace per candidate', async () => {
     expect(await lookup({ issueKey: 'SECRET-1' })).toMatch(/not found or you do not have access/);
     expect(await lookup({ issueKey: 'bad key' })).toMatch(/not a Jira issue key/);
     store.set('report:BUG-1', report);
     const out = JSON.parse(await lookup({ issueKey: 'bug-1' }));
     expect(out.candidates[0].issueKeys).toEqual(['ORIG-1']);
-    expect(out.branchesMissingTheFix).toEqual(['release/1.1']);
+    expect(out.candidates[0].branchesMissingTheFix).toEqual(['release/1.1']);
+    expect(out.candidates[0].evidenceStrength).toBe('high');
+  });
+
+  it('does not name linked tickets the user cannot see', async () => {
+    store.set('report:BUG-1', { ...report, candidates: [{ ...report.candidates[0], issueKeys: ['HIDDEN-9', 'ORIG-1'] }] });
+    const out = JSON.parse(await lookup({ issueKey: 'BUG-1' }));
+    expect(out.candidates[0].issueKeys).toEqual(['ORIG-1']);
+  });
+});
+
+describe('hardening', () => {
+  beforeEach(() => {
+    store.set('report:BUG-1', report);
+  });
+
+  it('rejects a correctly signed but malformed report without crashing (regression)', async () => {
+    secrets.set('ingest-secret', 'k');
+    const broken = { ...report, candidates: [{ commit: 'b'.repeat(40), evidence: [] }] };
+    const r = await ingest(signed(JSON.stringify(broken)));
+    expect(r.statusCode).toBe(422);
+    expect(store.get('report:BUG-1')).toEqual(report);
+  });
+
+  it('requires edit permission to reject a candidate', async () => {
+    jiraState.canEdit = false;
+    await expect(definitions.rejectCandidate!({ payload: { commit: 'b'.repeat(40) }, context: panelContext })).rejects.toThrow(
+      /permission/,
+    );
+  });
+
+  it('shows nothing when the user cannot see the issue', async () => {
+    store.set('report:HIDDEN-1', { ...report, fix: { ...report.fix, issueKey: 'HIDDEN-1' } });
+    const r = (await definitions.getPanel!({ payload: {}, context: { extension: { issue: { key: 'HIDDEN-1' } } } })) as {
+      report: unknown;
+      denied?: boolean;
+    };
+    expect(r).toMatchObject({ report: null, denied: true });
+  });
+
+  it('reports how many affected versions were applied when some are left for review', async () => {
+    const many = Array.from({ length: 22 }, (_, i) => `v1.${i}`);
+    store.set('report:BUG-1', { ...report, affectsVersions: many });
+    const r = (await definitions.applyVersions!({ payload: {}, context: panelContext })) as {
+      applied: number;
+      total: number;
+      notAttempted: number;
+    };
+    expect(r).toMatchObject({ applied: 10, total: 22, notAttempted: 12 });
+  });
+
+  it('uses the releases of the selected candidate, and refuses when none were worked out', async () => {
+    const second = { ...report.candidates[0], commit: 'c'.repeat(40), exposure: { affectsVersions: ['v9.0'], missingFixBranches: [] } };
+    const third = { ...report.candidates[0], commit: 'd'.repeat(40) };
+    store.set('report:BUG-1', { ...report, candidates: [report.candidates[0], second, third] });
+    const r = (await definitions.applyVersions!({ payload: { commit: 'c'.repeat(40) }, context: panelContext })) as {
+      decision: { versionsApplied: { names: string[]; commit: string } };
+    };
+    expect(r.decision.versionsApplied).toMatchObject({ names: ['9.0'], commit: 'c'.repeat(40) });
+    await expect(definitions.applyVersions!({ payload: { commit: 'd'.repeat(40) }, context: panelContext })).rejects.toThrow(
+      /not available/,
+    );
   });
 });

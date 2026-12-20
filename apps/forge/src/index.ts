@@ -16,7 +16,7 @@ import {
   linkTypes,
   projectVersions,
 } from './jira';
-import { adf, chooseLinkType, findReversedLinkId, linkDirection, matchVersions, shortSha, versionNameForTag } from './lib/logic';
+import { adf, chooseLinkType, exposureOf, findReversedLinkId, linkDirection, matchVersions, shortSha, versionNameForTag } from './lib/logic';
 import { isIssueKey, type OriginReport, trimReport, validateReport } from './lib/report';
 import { header, SIGNATURE_HEADER, TIMESTAMP_HEADER, verify } from './lib/signature';
 import { DEMO_REPORTS } from './demo';
@@ -28,7 +28,7 @@ export interface Decision {
   fixCommit: string;
   rejected: string[];
   confirmed?: { commit: string; by: string; at: string; linkedTo: string | null; causal: boolean };
-  versionsApplied?: { names: string[]; by: string; at: string };
+  versionsApplied?: { names: string[]; commit?: string; total?: number; by: string; at: string };
 }
 
 const reportKey = (issueKey: string) => `report:${issueKey}`;
@@ -116,40 +116,31 @@ async function requireAdmin(context: ResolverContext): Promise<void> {
 
 resolver.define('getPanel', async ({ context }) => {
   const issueKey = panelIssueKey(context as ResolverContext);
+  // Show nothing unless the current user can read the issue itself.
+  const issue = await getIssue('user', issueKey);
+  if (!issue) return { issueKey, report: null, denied: true };
   const report = await kvs.get<OriginReport>(reportKey(issueKey));
   if (!report) return { issueKey, report: null };
 
   const decision = await loadDecision(issueKey, report.fix.commit);
-  const issue = await getIssue('user', issueKey);
   const keys = [...new Set(report.candidates.flatMap((c) => c.issueKeys))].slice(0, 15);
   const visible: Record<string, string> = {};
   for (const key of keys) {
     const linked = await getIssue('user', key);
     if (linked) visible[key] = linked.fields.summary;
   }
-  let versions: { matched: string[]; unmatched: string[] } = { matched: [], unmatched: report.affectsVersions };
-  if (issue && report.affectsVersions.length > 0) {
-    try {
-      const existing = await projectVersions(issue.fields.project.id);
-      const m = matchVersions(report.affectsVersions, existing);
-      versions = { matched: m.matched.map((x) => x.version.name), unmatched: m.unmatched };
-    } catch {
-      // Versions are optional; the panel still works without them.
-    }
-  }
   return {
     issueKey,
     report,
     decision,
     visibleIssues: visible,
-    versions,
-    currentVersions: issue?.fields.versions?.map((v) => v.name) ?? [],
     canEdit: await canEditIssue(issueKey),
   };
 });
 
 resolver.define('rejectCandidate', async ({ payload, context }) => {
   const issueKey = panelIssueKey(context as ResolverContext);
+  if (!(await canEditIssue(issueKey))) throw new Error('You need permission to edit this issue.');
   const report = await kvs.get<OriginReport>(reportKey(issueKey));
   if (!report) throw new Error('No Origin report for this issue.');
   const commit = String((payload as { commit?: string }).commit ?? '');
@@ -224,23 +215,30 @@ resolver.define('confirmCause', async ({ payload, context }) => {
   return decision;
 });
 
-resolver.define('applyVersions', async ({ context }) => {
+const MAX_NEW_VERSIONS = 10;
+
+resolver.define('applyVersions', async ({ payload, context }) => {
   const ctx = context as ResolverContext;
   const issueKey = panelIssueKey(ctx);
   if (!(await canEditIssue(issueKey))) throw new Error('You need permission to edit this issue.');
   const report = await kvs.get<OriginReport>(reportKey(issueKey));
-  if (!report || report.affectsVersions.length === 0) throw new Error('No versions to apply.');
+  if (!report) throw new Error('No Origin report for this issue.');
+  const commit = String((payload as { commit?: string }).commit ?? report.candidates[0]?.commit ?? '');
+  const exposure = exposureOf(report, commit);
+  if (!exposure) throw new Error('Release analysis is not available for this candidate.');
+  if (exposure.affectsVersions.length === 0) throw new Error('No versions to apply.');
   const issue = await getIssue('user', issueKey);
   if (!issue) throw new Error('Issue not found.');
 
   const existing = await projectVersions(issue.fields.project.id);
-  const { matched, unmatched } = matchVersions(report.affectsVersions, existing);
+  const { matched, unmatched } = matchVersions(exposure.affectsVersions, existing);
   const ids = matched.map((m) => m.version.id);
   const created: string[] = [];
   const failed: string[] = [];
-  // Create at most 10 missing versions, newest first, so one bug cannot flood a project.
+  // Create at most MAX_NEW_VERSIONS missing versions, newest first, so one bug cannot flood a project.
   const toCreate = [...new Map(unmatched.map((t) => [versionNameForTag(t), t])).values()];
-  for (const tag of toCreate.slice(-10)) {
+  const attempted = toCreate.slice(-MAX_NEW_VERSIONS);
+  for (const tag of attempted) {
     try {
       const v = await createVersion(issue.fields.project.id, versionNameForTag(tag));
       ids.push(v.id);
@@ -254,13 +252,23 @@ resolver.define('applyVersions', async ({ context }) => {
   }
   await addAffectsVersions(issueKey, ids);
   const decision = await loadDecision(issueKey, report.fix.commit);
+  const total = matched.length + toCreate.length;
   decision.versionsApplied = {
     names: [...matched.map((m) => m.version.name), ...created],
+    commit,
+    total,
     by: ctx.accountId ?? 'unknown',
     at: new Date().toISOString(),
   };
   await kvs.set(decisionKey(issueKey), decision);
-  return { decision, created, failed };
+  return {
+    decision,
+    applied: decision.versionsApplied.names.length,
+    total,
+    created,
+    failed,
+    notAttempted: toCreate.length - attempted.length,
+  };
 });
 
 resolver.define('getAdmin', async ({ context }) => {
@@ -402,21 +410,31 @@ export async function lookup(payload: { issueKey?: string }) {
   const report = await kvs.get<OriginReport>(reportKey(issueKey));
   if (!report) return `Origin has no trace for ${issueKey} yet. It is created when the fix is merged and the runner reports it.`;
   const decision = await loadDecision(issueKey, report.fix.commit);
-  const candidates = report.candidates.filter((c) => !decision.rejected.includes(c.commit));
+  const candidates = report.candidates.filter((c) => !decision.rejected.includes(c.commit)).slice(0, 3);
+  // Name only the linked tickets this user can also see.
+  const visible = new Set<string>();
+  for (const key of new Set(candidates.flatMap((c) => c.issueKeys))) {
+    if (await getIssue('user', key)) visible.add(key);
+  }
   return JSON.stringify({
     issueKey,
+    note: 'Suggestions from repository history, for a person to confirm. Releases and branches are worked out per candidate.',
     fix: { commit: report.fix.commit, title: report.fix.title },
     confirmedCause: decision.confirmed?.commit ?? null,
-    candidates: candidates.slice(0, 3).map((c) => ({
-      commit: c.commit,
-      title: c.title,
-      author: c.author,
-      date: c.date,
-      confidence: c.confidence,
-      issueKeys: c.issueKeys,
-      evidence: c.evidence.slice(0, 5),
-    })),
-    affectsVersions: report.affectsVersions,
-    branchesMissingTheFix: report.missingFixBranches,
+    candidates: candidates.map((c) => {
+      const exposure = exposureOf(report, c.commit);
+      return {
+        commit: c.commit,
+        title: c.title,
+        author: c.author,
+        date: c.date,
+        evidenceStrength: c.confidence,
+        shareOfTracedLines: c.share,
+        issueKeys: c.issueKeys.filter((k) => visible.has(k)),
+        evidence: c.evidence.slice(0, 5),
+        affectsVersions: exposure?.affectsVersions ?? null,
+        branchesMissingTheFix: exposure?.missingFixBranches ?? null,
+      };
+    }),
   });
 }

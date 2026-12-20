@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useState } from 'react';
 import ForgeReconciler, {
   Box,
   Button,
-  ButtonGroup,
   CodeBlock,
   EmptyState,
   Heading,
@@ -19,24 +18,30 @@ import ForgeReconciler, {
   Text,
 } from '@forge/react';
 import { invoke } from '@forge/bridge';
-import { normaliseVersion } from '../lib/logic';
+import { exposureOf, normaliseVersion } from '../lib/logic';
 import type { OriginReport, ReportCandidate } from '../lib/report';
 import type { Decision } from '../index';
 
 interface PanelData {
   issueKey: string;
   report: OriginReport | null;
+  denied?: boolean;
   decision?: Decision;
   visibleIssues?: Record<string, string>;
-  versions?: { matched: string[]; unmatched: string[] };
-  currentVersions?: string[];
   canEdit?: boolean;
 }
 
-const confidenceLozenge = {
+const strengthLozenge = {
   high: 'success',
   medium: 'inprogress',
   low: 'moved',
+} as const;
+
+// "Confidence" here is how concentrated the evidence is, not a probability, so the label says so.
+const strengthLabel = {
+  high: 'Strong evidence',
+  medium: 'Moderate evidence',
+  low: 'Weak evidence',
 } as const;
 
 function short(commit: string) {
@@ -52,6 +57,14 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 /** Release tags in version order (3.8.1 before 3.8.10), not tag-creation order. */
 function byVersion(tags: string[]): string[] {
   return [...tags].sort((a, b) => normaliseVersion(a).localeCompare(normaliseVersion(b), undefined, { numeric: true }));
+}
+
+function appliedText(v: { names: string[]; total?: number }): string {
+  const total = v.total ?? v.names.length;
+  const left = total - v.names.length;
+  return left > 0
+    ? `${v.names.length} of ${total} affected versions applied: ${v.names.join(', ')}. ${left} need review.`
+    : `Affects versions set: ${v.names.join(', ')}`;
 }
 
 function CommitRef({ c }: { c: { commit: string; url?: string } }) {
@@ -102,6 +115,10 @@ const App = () => {
   }
   if (!data) return <Spinner label="Loading Origin" />;
 
+  if (data.denied) {
+    return <SectionMessage appearance="warning" title="Origin">{<Text>You do not have access to this issue.</Text>}</SectionMessage>;
+  }
+
   if (!data.report) {
     return (
       <EmptyState
@@ -116,6 +133,7 @@ const App = () => {
   const remaining = report.candidates.filter((c) => !rejected.includes(c.commit));
   const confirmed = decision?.confirmed ? report.candidates.find((c) => c.commit === decision.confirmed!.commit) : undefined;
   const lead = confirmed ?? remaining[0];
+  const exposure = lead ? exposureOf(report, lead.commit) : null;
   const others = report.candidates.filter((c) => c !== lead && !rejected.includes(c.commit));
   const visible = data.visibleIssues ?? {};
   const canEdit = Boolean(data.canEdit);
@@ -159,7 +177,7 @@ const App = () => {
               <Text>{lead.title}</Text>
             </Inline>
             <Inline space="space.100" alignBlock="center" shouldWrap>
-              <Lozenge appearance={confidenceLozenge[lead.confidence]}>{lead.confidence} confidence</Lozenge>
+              <Lozenge appearance={strengthLozenge[lead.confidence]}>{strengthLabel[lead.confidence]}</Lozenge>
               <Text>
                 {lead.author}, {lead.date.slice(0, 10)}. Wrote {lead.lineCount} of the {report.stats.linesTraced} lines this fix
                 changed.
@@ -179,6 +197,7 @@ const App = () => {
                 )}
               </Inline>
             )}
+            <Text>Evidence strength is the share of the fix's changed lines that this commit last wrote. It is a lead for review, not a probability.</Text>
             {report.mode === 'adjacent-lines' && (
               <Text>This fix only added code, so Origin looked at the lines around the additions. Treat it as a lead, not a verdict.</Text>
             )}
@@ -200,7 +219,7 @@ const App = () => {
       )}
 
       {lead && !confirmed && (
-        <ButtonGroup>
+        <Inline space="space.100">
           <LoadingButton
             appearance="primary"
             isDisabled={!canEdit || busy !== null}
@@ -216,7 +235,7 @@ const App = () => {
           <Button isDisabled={busy !== null} onClick={() => act('rejectCandidate', { commit: lead.commit })}>
             Not this one
           </Button>
-        </ButtonGroup>
+        </Inline>
       )}
       {!canEdit && lead && !confirmed && <Text>You need permission to edit and link this issue to confirm.</Text>}
 
@@ -233,50 +252,63 @@ const App = () => {
         </Stack>
       )}
 
-      <Stack space="space.050">
-        <Heading size="xsmall">Shipped in</Heading>
-        {report.affectsVersions.length === 0 ? (
-          <Text>No release tag contains this bug without also containing the fix.</Text>
-        ) : (
-          <>
-            <TagGroup>
-              {byVersion(report.affectsVersions).slice(-12).map((v) => (
-                <Tag key={v} text={v} />
-              ))}
-            </TagGroup>
-            {report.affectsVersions.length > 12 && <Text>{`and ${report.affectsVersions.length - 12} earlier releases`}</Text>}
-            {decision?.versionsApplied ? (
-              <Text>{`Affects versions set: ${decision.versionsApplied.names.join(', ')}`}</Text>
-            ) : (
-              <Box>
-                <LoadingButton
-                  isDisabled={!canEdit || busy !== null}
-                  isLoading={busy === 'applyVersions'}
-                  onClick={() =>
-                    act('applyVersions', {}, (r) => {
-                      const created = (r as { created: string[] }).created;
-                      return created.length ? `Affects versions set. Created: ${created.join(', ')}.` : 'Affects versions set.';
-                    })
-                  }
-                >
-                  Set Affects versions
-                </LoadingButton>
-              </Box>
-            )}
-          </>
-        )}
-      </Stack>
+      {lead && exposure === null && (
+        <SectionMessage appearance="information" title="Releases and branches">
+          <Text>Release analysis is worked out for the top three candidates only. Confirm one of those to see which releases and branches it affects.</Text>
+        </SectionMessage>
+      )}
 
-      <Stack space="space.050">
-        <Heading size="xsmall">Branches still missing the fix</Heading>
-        {report.missingFixBranches.length === 0 ? (
-          <Text>No maintained release branch carries this bug without the fix.</Text>
-        ) : (
-          <SectionMessage appearance="warning">
-            <Text>{`These branches contain the bug and not the fix (or a cherry-pick of it): ${report.missingFixBranches.join(', ')}`}</Text>
-          </SectionMessage>
-        )}
-      </Stack>
+      {lead && exposure && (
+        <Stack space="space.050">
+          <Heading size="xsmall">{lead === report.candidates[0] ? 'Shipped in' : 'Shipped in (for this candidate)'}</Heading>
+          {exposure.affectsVersions.length === 0 ? (
+            <Text>No release tag contains this candidate without also containing the fix.</Text>
+          ) : (
+            <>
+              <TagGroup>
+                {byVersion(exposure.affectsVersions).slice(-12).map((v) => (
+                  <Tag key={v} text={v} />
+                ))}
+              </TagGroup>
+              {exposure.affectsVersions.length > 12 && <Text>{`and ${exposure.affectsVersions.length - 12} earlier releases`}</Text>}
+              {decision?.versionsApplied && decision.versionsApplied.commit === lead.commit ? (
+                <Text>{appliedText(decision.versionsApplied)}</Text>
+              ) : (
+                <Box>
+                  <LoadingButton
+                    isDisabled={!canEdit || busy !== null}
+                    isLoading={busy === 'applyVersions'}
+                    onClick={() =>
+                      act('applyVersions', { commit: lead.commit }, (r) => {
+                        const res = r as { applied: number; total: number; failed: string[]; notAttempted: number };
+                        const left = res.total - res.applied;
+                        return left > 0
+                          ? `${res.applied} of ${res.total} affected versions applied. ${left} need review (not created automatically).`
+                          : `All ${res.total} affected versions applied.`;
+                      })
+                    }
+                  >
+                    Set Affects versions
+                  </LoadingButton>
+                </Box>
+              )}
+            </>
+          )}
+        </Stack>
+      )}
+
+      {lead && exposure && (
+        <Stack space="space.050">
+          <Heading size="xsmall">Branches still missing the fix</Heading>
+          {exposure.missingFixBranches.length === 0 ? (
+            <Text>No maintained release branch carries this candidate without the fix.</Text>
+          ) : (
+            <SectionMessage appearance="warning">
+              <Text>{`These branches contain the suspected cause and not the fix (or a backport of it): ${exposure.missingFixBranches.join(', ')}`}</Text>
+            </SectionMessage>
+          )}
+        </Stack>
+      )}
 
       <Text>
         Fix <CommitRef c={report.fix} /> in {report.repository.name}. Traced {plural(report.stats.linesTraced, 'line')} in{' '}

@@ -4,6 +4,7 @@ import ForgeReconciler, {
   CodeBlock,
   Heading,
   Label,
+  Link,
   LoadingButton,
   SectionMessage,
   Spinner,
@@ -145,7 +146,10 @@ const App = () => {
           </Button>
           <Text>Web trigger URL for the runner:</Text>
           <CodeBlock text={state.url} language="text" />
-          <Text>Bitbucket Pipelines example (GitHub Actions and plain CLI usage are in the project README):</Text>
+          <Text>Bitbucket Pipelines example. GitHub Actions, branch patterns and release-tag filters are covered in the CI guide:</Text>
+          <Link href="https://github.com/tasnimrh/origin/blob/main/docs/ci.md" openNewTab>
+            CI setup guide
+          </Link>
           <CodeBlock text={pipelinesStep(state.url)} language="yaml" />
         </Stack>
       )}
