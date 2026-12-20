@@ -132,6 +132,8 @@ Origin exposes one read-only tool, `origin-lookup`, through Atlassian's `rovo:mc
 
 Clients on Atlassian's supported list (for example ChatGPT and Claude) work by default. For any other client, an org admin adds its domain under **Atlassian Administration → Connectors → Atlassian MCP server → Domains**.
 
+**Try it from a terminal (no AI client needed).** `scripts/ask-origin.mjs` is a minimal MCP client. Run `npm install @modelcontextprotocol/sdk`, then `node scripts/ask-origin.mjs PLAT-38` (use your own issue key). It opens Atlassian's sign-in in your browser once, then calls `origin-lookup` and prints the likely cause, the releases that shipped it and the branches still missing the fix. Add `--json` for the raw tool output. It uses a `localhost` redirect, so an org admin may need to allow `localhost` under **Atlassian MCP server → Domains** if the sign-in page refuses it.
+
 ## Develop
 
 ```bash

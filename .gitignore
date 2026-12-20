@@ -35,3 +35,4 @@ npm-debug.log*
 
 # Evaluation clone cache
 eval/.cache/
+.origin-mcp-auth.json
