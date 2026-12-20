@@ -53,7 +53,7 @@ function waitForCode() {
       const code = url.searchParams.get('code');
       res.end(code ? 'Signed in. You can close this tab.' : 'Sign-in failed.');
       server.close();
-      code ? resolve(code) : reject(new Error(url.searchParams.get('error') || 'no code'));
+      if (code) resolve(code); else reject(new Error(url.searchParams.get('error') || 'no code'));
     });
     server.listen(PORT);
   });
