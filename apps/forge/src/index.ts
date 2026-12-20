@@ -278,7 +278,8 @@ resolver.define('rotateSecret', async ({ context }) => {
 
 /** "KEY-1: title", without repeating the key when the commit title already starts with it. */
 function withKey(key: string, title: string): string {
-  return title.toUpperCase().startsWith(key.toUpperCase()) ? title : `${key}: ${title}`;
+  // Commit titles often already name the key near the start ("LANG-1: ...", "[LANG-1] ...", "fix LANG-1 ...").
+  return title.slice(0, 20).toUpperCase().includes(key.toUpperCase()) ? title : `${key}: ${title}`;
 }
 
 interface DemoProgress {
