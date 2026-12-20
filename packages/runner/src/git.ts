@@ -91,3 +91,19 @@ export async function hasEquivalentFix(repo: string, branch: string, fix: string
   if (lines.length === 0) return false;
   return lines.every((l) => l.startsWith('-'));
 }
+
+/**
+ * True when the branch has, since the bug commit, a commit whose message names
+ * the fix's issue key. Backports are often adapted by hand, so their patch
+ * differs and `git cherry` misses them; projects that put the issue key in
+ * every commit message still name it.
+ */
+export async function hasKeyedBackport(repo: string, branch: string, since: string, issueKey: string): Promise<boolean> {
+  const escaped = issueKey.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const out = await git(
+    repo,
+    ['log', '--format=%H', '-E', `--grep=(^|[^A-Za-z0-9_-])${escaped}([^0-9]|$)`, `${since}..${branch}`],
+    true,
+  );
+  return out.trim().length > 0;
+}

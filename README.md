@@ -35,7 +35,7 @@ merge to main ──► CI step: origin-runner (git blame on a full clone)
   - blank, comment-only and punctuation-only lines
   - commits authored after the bug was reported (when `--reported` is given)
 
-  It then ranks commits by the share of lines they wrote. When a fix only adds code, it looks at the lines around the additions and marks the result low confidence. Release tags and branches come from `git for-each-ref --contains`. `git cherry` recognises fixes that were cherry-picked.
+  It then ranks commits by the share of lines they wrote. When a fix only adds code, it looks at the lines around the additions and marks the result low confidence. Release tags and branches come from `git for-each-ref --contains`. A branch counts as fixed if it has a cherry-pick of the fix (`git cherry`) or any later commit naming the fix's Jira key, because hand-adapted backports change the patch.
 - **`apps/forge`.** A Jira-only Forge app (UI Kit). A Forge app can't hold both Jira site scopes and Bitbucket workspace scopes, so the trace runs in your CI, where it gets real `git blame` and isn't limited by Forge's time limits. The app never sees your source code, only the report.
 
 Security:
@@ -75,6 +75,16 @@ To reproduce (it clones about 50 public repositories):
 npm ci && npm run build
 node eval/run.mjs --concurrency 3
 ```
+
+## Field scan: Apache ZooKeeper, Kafka and HBase
+
+We ran Origin over recent fixes in three Apache projects. For each fix, it lists the maintained release branches that still contain the exact lines the fix replaced, with no cherry-pick or keyed backport of it.
+
+- **ZooKeeper:** 5 hits among 18 fixes. Three fixes reached branch-3.9 and branch-3.10 but not branch-3.8, which the project lists as its supported "latest stable" line.
+- **Kafka:** 25 hits among 70 fixes. These match its policy of backporting only to recent lines, and they are the exposure lists *Affects versions* should record.
+- **HBase:** 1 hit among 36 fixes, committed hours before the scan. HBase backports carefully, so it gets a quiet report.
+
+Details, caveats and raw output are in [docs/field-scan.md](docs/field-scan.md). Backporting is each project's decision; these are not claims of mistakes.
 
 ## Try it
 

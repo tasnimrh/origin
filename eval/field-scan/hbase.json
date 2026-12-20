@@ -1,0 +1,41 @@
+[
+  {
+    "fix": {
+      "commit": "70a526b08c311e2b8a91c0058c3d197e746b0791",
+      "subject": "HBASE-30663 compact and majorCompact Admin RPCs with CompactType.MOB always fail (#9030)",
+      "issueKey": "HBASE-30663",
+      "date": "2026-12-20T03:29:56.000Z"
+    },
+    "origin": {
+      "commit": "f6582400bec7a9b2450437efbfb7139f212e5631",
+      "title": "HBASE-19242 Add MOB compact support for AsyncAdmin",
+      "date": "2017-11-23T13:42:39.000Z",
+      "issueKeys": [
+        "HBASE-19242"
+      ],
+      "confidence": "low",
+      "share": 0.25
+    },
+    "branches": [
+      "branch-3",
+      "branch-3.0"
+    ],
+    "evidence": [
+      {
+        "path": "hbase-client/src/main/java/org/apache/hadoop/hbase/client/RawAsyncHBaseAdmin.java",
+        "line": 1345,
+        "text": "          RegionInfo regionInfo = RegionInfo.createMobRegionInfo(tableName);"
+      },
+      {
+        "path": "hbase-client/src/main/java/org/apache/hadoop/hbase/client/RawAsyncHBaseAdmin.java",
+        "line": 1354,
+        "text": "        break;"
+      },
+      {
+        "path": "hbase-client/src/main/java/org/apache/hadoop/hbase/client/RawAsyncHBaseAdmin.java",
+        "line": 1355,
+        "text": "      case NORMAL:"
+      }
+    ]
+  }
+]

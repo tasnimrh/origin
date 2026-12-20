@@ -1,0 +1,1045 @@
+[
+  {
+    "fix": {
+      "commit": "46997fd592ccf8554faeb5e34a09fb680bab452e",
+      "subject": "KAFKA-21507: Fix incorrect TaskMetadata.endOffset (#24228)",
+      "issueKey": "KAFKA-21507",
+      "date": "2026-12-18T00:29:44.000Z"
+    },
+    "origin": {
+      "commit": "f2785f3c4f83bbc3caef48993018896bf73224df",
+      "title": "KAFKA-12754: Improve endOffsets for TaskMetadata (#10634)",
+      "date": "2021-05-14T19:17:31.000Z",
+      "issueKeys": [
+        "KAFKA-12754"
+      ],
+      "confidence": "high",
+      "share": 0.875
+    },
+    "branches": [
+      "3.9",
+      "4.0",
+      "4.1",
+      "4.2",
+      "4.3",
+      "4.4"
+    ],
+    "evidence": [
+      {
+        "path": "streams/src/main/java/org/apache/kafka/streams/processor/internals/StreamThread.java",
+        "line": 88,
+        "text": "import java.util.Comparator;"
+      },
+      {
+        "path": "streams/src/main/java/org/apache/kafka/streams/processor/internals/StreamThread.java",
+        "line": 1579,
+        "text": "        for (final TopicPartition topicPartition: records.partitions()) {"
+      },
+      {
+        "path": "streams/src/main/java/org/apache/kafka/streams/processor/internals/StreamThread.java",
+        "line": 1580,
+        "text": "            records"
+      },
+      {
+        "path": "streams/src/main/java/org/apache/kafka/streams/processor/internals/StreamThread.java",
+        "line": 1581,
+        "text": "                .records(topicPartition)"
+      },
+      {
+        "path": "streams/src/main/java/org/apache/kafka/streams/processor/internals/StreamThread.java",
+        "line": 1582,
+        "text": "                .stream()"
+      },
+      {
+        "path": "streams/src/main/java/org/apache/kafka/streams/processor/internals/StreamThread.java",
+        "line": 1583,
+        "text": "                .max(Comparator.comparing(ConsumerRecord::offset))"
+      }
+    ]
+  },
+  {
+    "fix": {
+      "commit": "636102cf76a804fbabe07558eb6a384e50e547b4",
+      "subject": "KAFKA-21791: Avoid shutdown deadlock on TopicBasedRemoteLogMetadataManager init failure (#24612)",
+      "issueKey": "KAFKA-21791",
+      "date": "2026-12-15T12:01:00.000Z"
+    },
+    "origin": {
+      "commit": "e8ce93bd5310229ffd49cc42af49ee3a4368d014",
+      "title": "KAFKA-9555 Added default RLMM implementation based on internal topic storage. (#10579)",
+      "date": "2021-07-19T16:05:46.000Z",
+      "issueKeys": [
+        "KAFKA-9555"
+      ],
+      "confidence": "high",
+      "share": 0.667
+    },
+    "branches": [
+      "3.9",
+      "4.0",
+      "4.1",
+      "4.2",
+      "4.3",
+      "4.4"
+    ],
+    "evidence": [
+      {
+        "path": "storage/src/main/java/org/apache/kafka/server/log/remote/metadata/storage/TopicBasedRemoteLogMetadataManager.java",
+        "line": 79,
+        "text": "    private Thread initializationThread;"
+      },
+      {
+        "path": "storage/src/main/java/org/apache/kafka/server/log/remote/metadata/storage/TopicBasedRemoteLogMetadataManager.java",
+        "line": 370,
+        "text": "            if (initializationFailed) {"
+      },
+      {
+        "path": "storage/src/main/java/org/apache/kafka/server/log/remote/metadata/storage/TopicBasedRemoteLogMetadataManager.java",
+        "line": 495,
+        "text": "        if (closing.compareAndSet(false, true)) {"
+      },
+      {
+        "path": "storage/src/main/java/org/apache/kafka/server/log/remote/metadata/storage/TopicBasedRemoteLogMetadataManager.java",
+        "line": 496,
+        "text": "            if (initializationThread != null) {"
+      },
+      {
+        "path": "storage/src/main/java/org/apache/kafka/server/log/remote/metadata/storage/TopicBasedRemoteLogMetadataManager.java",
+        "line": 498,
+        "text": "                    initializationThread.join();"
+      },
+      {
+        "path": "storage/src/main/java/org/apache/kafka/server/log/remote/metadata/storage/TopicBasedRemoteLogMetadataManager.java",
+        "line": 500,
+        "text": "                    log.error(\"Initialization thread was interrupted while waiting to join on close.\", e);"
+      }
+    ]
+  },
+  {
+    "fix": {
+      "commit": "f57f6ee3e3698f3973f4217a5c6f02e4285168d6",
+      "subject": "KAFKA-18963: Do not fail describing a classic group with an undecodable member assignment (#24528)",
+      "issueKey": "KAFKA-18963",
+      "date": "2026-12-14T23:14:33.000Z"
+    },
+    "origin": {
+      "commit": "8cbd2edfe782997380683cbfa7451a4f2de893f0",
+      "title": "KAFKA-17896: Admin.describeClassicGroups (#17680)",
+      "date": "2024-11-06T11:44:10.000Z",
+      "issueKeys": [
+        "KAFKA-17896"
+      ],
+      "confidence": "high",
+      "share": 1
+    },
+    "branches": [
+      "4.0",
+      "4.1",
+      "4.2",
+      "4.3",
+      "4.4"
+    ],
+    "evidence": [
+      {
+        "path": "clients/src/main/java/org/apache/kafka/clients/admin/internals/DescribeClassicGroupsHandler.java",
+        "line": 65,
+        "text": "        this.log = logContext.logger(DescribeConsumerGroupsHandler.class);"
+      }
+    ]
+  },
+  {
+    "fix": {
+      "commit": "27e409834565733ee9e0d7821d1f21b0a7975d0b",
+      "subject": "KAFKA-21220, KAFKA-20516:  Fix REMAIN_IN_GROUP close behavior for dynamic consumer members (#23714)",
+      "issueKey": "KAFKA-21220",
+      "date": "2026-12-11T14:29:34.000Z"
+    },
+    "origin": {
+      "commit": "74acbd200dfc5c97cd1d74f1f56535a7c609b339",
+      "title": "KAFKA-16758: Extend Consumer#close with an option to leave the group or not (#17614)",
+      "date": "2025-04-06T05:02:45.000Z",
+      "issueKeys": [
+        "KAFKA-16758"
+      ],
+      "confidence": "high",
+      "share": 0.833
+    },
+    "branches": [
+      "4.1"
+    ],
+    "evidence": [
+      {
+        "path": "clients/src/main/java/org/apache/kafka/clients/consumer/internals/AbstractHeartbeatRequestManager.java",
+        "line": 193,
+        "text": "        boolean heartbeatNow = shouldSendLeaveHeartbeatNow() ||"
+      },
+      {
+        "path": "clients/src/main/java/org/apache/kafka/clients/consumer/internals/AbstractHeartbeatRequestManager.java",
+        "line": 215,
+        "text": "    protected abstract boolean shouldSendLeaveHeartbeatNow();"
+      },
+      {
+        "path": "clients/src/main/java/org/apache/kafka/clients/consumer/internals/ConsumerHeartbeatRequestManager.java",
+        "line": 43,
+        "text": "import static org.apache.kafka.clients.consumer.CloseOptions.GroupMembershipOperation.REMAIN_IN_GROUP;"
+      },
+      {
+        "path": "clients/src/main/java/org/apache/kafka/clients/consumer/internals/ConsumerHeartbeatRequestManager.java",
+        "line": 218,
+        "text": "    protected boolean shouldSendLeaveHeartbeatNow() {"
+      },
+      {
+        "path": "clients/src/main/java/org/apache/kafka/clients/consumer/internals/ConsumerHeartbeatRequestManager.java",
+        "line": 225,
+        "text": "            return false;"
+      },
+      {
+        "path": "clients/src/main/java/org/apache/kafka/clients/consumer/internals/ConsumerHeartbeatRequestManager.java",
+        "line": 227,
+        "text": "        return membershipManager().state() == MemberState.LEAVING;"
+      }
+    ]
+  },
+  {
+    "fix": {
+      "commit": "d3c5ce411c7667ef92e928d315e34b3fd936af3b",
+      "subject": "KAFKA-21747 Fix automatic PR labeling after ASF disabled pull_request_target (#24530)",
+      "issueKey": "KAFKA-21747",
+      "date": "2026-12-08T07:46:04.000Z"
+    },
+    "origin": {
+      "commit": "b8dadb741c1a6f6c44d8e058ff5863f3e29528d5",
+      "title": "MINOR Add PR triage workflow (#17881)",
+      "date": "2024-12-10T17:34:09.000Z",
+      "issueKeys": [],
+      "confidence": "high",
+      "share": 0.813
+    },
+    "branches": [
+      "4.0",
+      "4.1",
+      "4.2",
+      "4.3",
+      "4.4"
+    ],
+    "evidence": [
+      {
+        "path": ".github/workflows/pr-update.yml",
+        "line": 28,
+        "text": "    branches:"
+      },
+      {
+        "path": ".github/workflows/pr-update.yml",
+        "line": 29,
+        "text": "      - trunk"
+      },
+      {
+        "path": ".github/workflows/pr-update.yml",
+        "line": 52,
+        "text": "    if: github.event.action == 'opened' || github.event.action == 'reopened'"
+      },
+      {
+        "path": ".github/workflows/pr-update.yml",
+        "line": 58,
+        "text": "      - name: Env"
+      },
+      {
+        "path": ".github/workflows/pr-update.yml",
+        "line": 59,
+        "text": "        run: printenv"
+      },
+      {
+        "path": ".github/workflows/pr-update.yml",
+        "line": 60,
+        "text": "        env:"
+      }
+    ]
+  },
+  {
+    "fix": {
+      "commit": "412363e818985490f1e14a432fdf37ef007b414e",
+      "subject": "KAFKA-20967: RemoteLogManager.read() leaks the remote segment InputStream when reading a batch fails (#23211)",
+      "issueKey": "KAFKA-20967",
+      "date": "2026-12-06T08:25:46.000Z"
+    },
+    "origin": {
+      "commit": "324a74d4fd179614df648009fc294dfbf225c775",
+      "title": "KAFKA-17801: RemoteLogManager may compute inaccurate upperBoundOffset for aborted txns (#17676)",
+      "date": "2024-11-09T03:22:17.000Z",
+      "issueKeys": [
+        "KAFKA-17801"
+      ],
+      "confidence": "high",
+      "share": 1
+    },
+    "branches": [
+      "4.1",
+      "4.2",
+      "4.3",
+      "4.4"
+    ],
+    "evidence": [
+      {
+        "path": "storage/src/main/java/org/apache/kafka/server/log/remote/storage/RemoteLogManager.java",
+        "line": 1970,
+        "text": "            if (enrichedRecordBatch.batch != null) {"
+      }
+    ]
+  },
+  {
+    "fix": {
+      "commit": "ff9f6c2149413cb7f1f905e28a7f0c7da42d9d5c",
+      "subject": "KAFKA-21723: Fix unstable last ApiVersions version support (#24503)",
+      "issueKey": "KAFKA-21723",
+      "date": "2026-12-05T18:15:59.000Z"
+    },
+    "origin": {
+      "commit": "f98013cc501ab30c43ca707a1fbf46c4e9dc1215",
+      "title": "Part 1 of KIP-511: Collect and Expose Client's Name and Version in the Brokers #7381",
+      "date": "2019-10-04T16:19:18.000Z",
+      "issueKeys": [],
+      "confidence": "medium",
+      "share": 0.375
+    },
+    "branches": [
+      "3.9",
+      "4.0",
+      "4.1",
+      "4.2",
+      "4.3",
+      "4.4"
+    ],
+    "evidence": [
+      {
+        "path": "clients/src/main/java/org/apache/kafka/common/requests/ApiVersionsRequest.java",
+        "line": 98,
+        "text": "        this(data, version, null);"
+      },
+      {
+        "path": "clients/src/main/java/org/apache/kafka/common/requests/ApiVersionsRequest.java",
+        "line": 101,
+        "text": "    public ApiVersionsRequest(ApiVersionsRequestData data, short version, Short unsupportedRequestVersion) {"
+      },
+      {
+        "path": "clients/src/main/java/org/apache/kafka/common/requests/RequestContext.java",
+        "line": 135,
+        "text": "            ApiVersionsRequest apiVersionsRequest = new ApiVersionsRequest(new ApiVersionsRequestData(), (short) 0, header.apiVersion());"
+      }
+    ]
+  },
+  {
+    "fix": {
+      "commit": "c23b8c55deee9d00b4346d76261e53e733a8fac9",
+      "subject": "KAFKA-21657: Fix KRaft observers busy-polling on fetch and election timeout (#24378)",
+      "issueKey": "KAFKA-21657",
+      "date": "2026-12-03T18:42:03.000Z"
+    },
+    "origin": {
+      "commit": "e979fce94eb401c0c6e36e9a7cbf917cc33b1c49",
+      "title": "KAFKA-17030; Unattached voters will fetch from bootstrap servers (#17352)",
+      "date": "2024-12-11T16:38:14.000Z",
+      "issueKeys": [
+        "KAFKA-17030"
+      ],
+      "confidence": "high",
+      "share": 0.75
+    },
+    "branches": [
+      "4.0",
+      "4.1"
+    ],
+    "evidence": [
+      {
+        "path": "raft/src/main/java/org/apache/kafka/raft/KafkaRaftClient.java",
+        "line": 3517,
+        "text": "            return pollUnattachedCommon(state, currentTimeMs);"
+      },
+      {
+        "path": "raft/src/main/java/org/apache/kafka/raft/KafkaRaftClient.java",
+        "line": 3531,
+        "text": "            return pollUnattachedCommon(state, currentTimeMs);"
+      },
+      {
+        "path": "raft/src/main/java/org/apache/kafka/raft/KafkaRaftClient.java",
+        "line": 3535,
+        "text": "    private long pollUnattachedCommon(UnattachedState state, long currentTimeMs) {"
+      }
+    ]
+  },
+  {
+    "fix": {
+      "commit": "6c94ea69853beb375fa82575268a171145da808a",
+      "subject": "KAFKA-21658: Streams EOS: healthy tasks' outputs are aborted during corruption handling while input progress is kept (#24398)",
+      "issueKey": "KAFKA-21658",
+      "date": "2026-12-02T23:09:20.000Z"
+    },
+    "origin": {
+      "commit": "e31a53a2cdee2ad8a1f71c9e8c9f1cab64393df9",
+      "title": "KAFKA-13319: Do not commit empty offsets on producer (#11362)",
+      "date": "2021-10-12T20:33:23.000Z",
+      "issueKeys": [
+        "KAFKA-13319"
+      ],
+      "confidence": "high",
+      "share": 1
+    },
+    "branches": [
+      "3.9",
+      "4.0",
+      "4.1"
+    ],
+    "evidence": [
+      {
+        "path": "streams/src/main/java/org/apache/kafka/streams/processor/internals/TaskManager.java",
+        "line": 257,
+        "text": "            commitTasksAndMaybeUpdateCommittableOffsets(tasksToCommit, new HashMap<>());"
+      }
+    ]
+  },
+  {
+    "fix": {
+      "commit": "a1c6d68ef9fc89df8dc8943afc8ecb4da7959e7e",
+      "subject": "KAFKA-21606: Fix AbstractStickyAssignor allSubscriptionsEqual for empty pattern getting topics   (#24330)",
+      "issueKey": "KAFKA-21606",
+      "date": "2026-12-02T14:02:30.000Z"
+    },
+    "origin": {
+      "commit": "6db51e466301408e59a055dbadf614612e492fb2",
+      "title": "KAFKA-12675: improve the sticky general assignor scalability and performance (#10552)",
+      "date": "2021-06-02T22:01:11.000Z",
+      "issueKeys": [
+        "KAFKA-12675"
+      ],
+      "confidence": "medium",
+      "share": 0.571
+    },
+    "branches": [
+      "3.9",
+      "4.0",
+      "4.1",
+      "4.2",
+      "4.3"
+    ],
+    "evidence": [
+      {
+        "path": "clients/src/main/java/org/apache/kafka/clients/consumer/internals/AbstractStickyAssignor.java",
+        "line": 137,
+        "text": "        boolean isAllSubscriptionsEqual = true;"
+      },
+      {
+        "path": "clients/src/main/java/org/apache/kafka/clients/consumer/internals/AbstractStickyAssignor.java",
+        "line": 152,
+        "text": "            } else if (isAllSubscriptionsEqual && !(subscription.topics().size() == subscribedTopics.size()"
+      },
+      {
+        "path": "clients/src/main/java/org/apache/kafka/clients/consumer/internals/AbstractStickyAssignor.java",
+        "line": 154,
+        "text": "                isAllSubscriptionsEqual = false;"
+      },
+      {
+        "path": "clients/src/main/java/org/apache/kafka/clients/consumer/internals/AbstractStickyAssignor.java",
+        "line": 210,
+        "text": "        return isAllSubscriptionsEqual;"
+      }
+    ]
+  },
+  {
+    "fix": {
+      "commit": "1a20b723d38348f390859fc2c44e2c2137efeb19",
+      "subject": "KAFKA-12861 MockProducer NPE with default constructor (#22467)",
+      "issueKey": "KAFKA-12861",
+      "date": "2026-12-01T19:00:33.000Z"
+    },
+    "origin": {
+      "commit": "6185bc0276c03075022c30d3c36f7f5c09ef19c6",
+      "title": "KAFKA-4208; Add Record Headers",
+      "date": "2017-04-29T02:17:57.000Z",
+      "issueKeys": [
+        "KAFKA-4208"
+      ],
+      "confidence": "high",
+      "share": 1
+    },
+    "branches": [
+      "3.9",
+      "4.0",
+      "4.1",
+      "4.2",
+      "4.3",
+      "4.4"
+    ],
+    "evidence": [
+      {
+        "path": "clients/src/main/java/org/apache/kafka/clients/producer/MockProducer.java",
+        "line": 649,
+        "text": "        byte[] keyBytes = keySerializer.serialize(topic, record.headers(), record.key());"
+      },
+      {
+        "path": "clients/src/main/java/org/apache/kafka/clients/producer/MockProducer.java",
+        "line": 650,
+        "text": "        byte[] valueBytes = valueSerializer.serialize(topic, record.headers(), record.value());"
+      }
+    ]
+  },
+  {
+    "fix": {
+      "commit": "23d53d245fbabf46a820258f6c0245e5a047c08d",
+      "subject": "KAFKA-21184: Fix race between share session removal on disconnect and reconnect (#24425)",
+      "issueKey": "KAFKA-21184",
+      "date": "2026-11-30T20:19:03.000Z"
+    },
+    "origin": {
+      "commit": "70be719f6a2bce66cd81450aedc7d540e232f282",
+      "title": "KAFKA-19950: Mark session stale when removed prior disconnection event (#21062)",
+      "date": "2025-12-03T16:40:42.000Z",
+      "issueKeys": [
+        "KAFKA-19950"
+      ],
+      "confidence": "medium",
+      "share": 0.313
+    },
+    "branches": [
+      "4.3",
+      "4.4"
+    ],
+    "evidence": [
+      {
+        "path": "server/src/main/java/org/apache/kafka/server/share/session/ShareSessionCache.java",
+        "line": 137,
+        "text": "    private void maybeRemoveAndNotifyListenersOnMemberLeave(ShareSessionKey key) {"
+      },
+      {
+        "path": "server/src/main/java/org/apache/kafka/server/share/session/ShareSessionCache.java",
+        "line": 138,
+        "text": "        ShareSession session;"
+      },
+      {
+        "path": "server/src/main/java/org/apache/kafka/server/share/session/ShareSessionCache.java",
+        "line": 140,
+        "text": "            session = get(key);"
+      },
+      {
+        "path": "server/src/main/java/org/apache/kafka/server/share/session/ShareSessionCache.java",
+        "line": 141,
+        "text": "            if (session != null) {"
+      },
+      {
+        "path": "server/src/main/java/org/apache/kafka/server/share/session/ShareSessionCache.java",
+        "line": 290,
+        "text": "                    maybeRemoveAndNotifyListenersOnMemberLeave(sessionKeyAndState.shareSessionKey());"
+      }
+    ]
+  },
+  {
+    "fix": {
+      "commit": "8e51608e5c2b4c698fc579b9c5222ee4ee326405",
+      "subject": "KAFKA-16355: Fix ConcurrentModificationException in InMemoryTimeOrderedKeyValueChangeBuffer#evictWhile (#24260)",
+      "issueKey": "KAFKA-16355",
+      "date": "2026-11-25T05:00:08.000Z"
+    },
+    "origin": {
+      "commit": "b793eaade4fcb0705ab80c2a806331fab8c29f9f",
+      "title": "KAFKA-7223: Make suppression buffer durable (#5724)",
+      "date": "2018-10-03T16:52:13.000Z",
+      "issueKeys": [
+        "KAFKA-7223"
+      ],
+      "confidence": "medium",
+      "share": 0.458
+    },
+    "branches": [
+      "3.9",
+      "4.0",
+      "4.1",
+      "4.2",
+      "4.3",
+      "4.4"
+    ],
+    "evidence": [
+      {
+        "path": "streams/src/main/java/org/apache/kafka/streams/state/internals/InMemoryTimeOrderedKeyValueChangeBuffer.java",
+        "line": 56,
+        "text": "import java.util.Iterator;"
+      },
+      {
+        "path": "streams/src/main/java/org/apache/kafka/streams/state/internals/InMemoryTimeOrderedKeyValueChangeBuffer.java",
+        "line": 447,
+        "text": "        if (predicate.get()) {"
+      },
+      {
+        "path": "streams/src/main/java/org/apache/kafka/streams/state/internals/InMemoryTimeOrderedKeyValueChangeBuffer.java",
+        "line": 449,
+        "text": "            if (delegate.hasNext()) {"
+      },
+      {
+        "path": "streams/src/main/java/org/apache/kafka/streams/state/internals/InMemoryTimeOrderedKeyValueChangeBuffer.java",
+        "line": 450,
+        "text": "                next = delegate.next();"
+      },
+      {
+        "path": "streams/src/main/java/org/apache/kafka/streams/state/internals/InMemoryTimeOrderedKeyValueChangeBuffer.java",
+        "line": 454,
+        "text": "            while (next != null && predicate.get()) {"
+      },
+      {
+        "path": "streams/src/main/java/org/apache/kafka/streams/state/internals/InMemoryTimeOrderedKeyValueChangeBuffer.java",
+        "line": 507,
+        "text": "                delegate.remove();"
+      }
+    ]
+  },
+  {
+    "fix": {
+      "commit": "1fd9dd580562289db72da35e057592bb23f2dd9e",
+      "subject": "KAFKA-21070: Fix task cleanup when state updater shutdown is interrupted (#23549)",
+      "issueKey": "KAFKA-21070",
+      "date": "2026-11-16T09:39:40.000Z"
+    },
+    "origin": {
+      "commit": "bc8f7d07d9c544536dc24391bf5dbf170905733f",
+      "title": "KAFKA-10199: Shutdown state updater on task manager shutdown (#12569)",
+      "date": "2022-08-31T18:45:53.000Z",
+      "issueKeys": [
+        "KAFKA-10199"
+      ],
+      "confidence": "medium",
+      "share": 0.333
+    },
+    "branches": [
+      "3.9",
+      "4.0",
+      "4.1",
+      "4.2"
+    ],
+    "evidence": [
+      {
+        "path": "streams/src/main/java/org/apache/kafka/streams/processor/internals/TaskManager.java",
+        "line": 1477,
+        "text": "        shutdownStateUpdater();"
+      },
+      {
+        "path": "streams/src/main/java/org/apache/kafka/streams/processor/internals/TaskManager.java",
+        "line": 1527,
+        "text": "    private void shutdownStateUpdater() {"
+      }
+    ]
+  },
+  {
+    "fix": {
+      "commit": "e235a316bc8ec8efccd50eca594c690483fc712d",
+      "subject": "KAFKA-21467: Classic to consumer group conversion fails when no protocol is selected or a member does not support it (#24187)",
+      "issueKey": "KAFKA-21467",
+      "date": "2026-11-13T13:12:14.000Z"
+    },
+    "origin": {
+      "commit": "a9f65a5d7ff86fb31d020c7c6bb4afa48521810f",
+      "title": "KAFKA-16436; Online upgrade triggering and group type conversion (#15662)",
+      "date": "2024-04-17T11:57:44.000Z",
+      "issueKeys": [
+        "KAFKA-16436"
+      ],
+      "confidence": "high",
+      "share": 1
+    },
+    "branches": [
+      "3.9",
+      "4.0",
+      "4.1",
+      "4.2"
+    ],
+    "evidence": [
+      {
+        "path": "group-coordinator/src/main/java/org/apache/kafka/coordinator/group/modern/consumer/ConsumerGroup.java",
+        "line": 1284,
+        "text": "                ByteBuffer.wrap(classicGroupMember.metadata(classicGroup.protocolName().get()))"
+      }
+    ]
+  },
+  {
+    "fix": {
+      "commit": "59046aecc31bd1bed83a434c0db61aea95fd644a",
+      "subject": "KAFKA-21289 Fix release.py stage-docs for Hugo kafka-site (#23833)",
+      "issueKey": "KAFKA-21289",
+      "date": "2026-10-16T17:14:47.000Z"
+    },
+    "origin": {
+      "commit": "9a7eee60727dc73f09075e971ea35909d2245f19",
+      "title": "KAFKA-16934: Clean up and refactor release.py (#16287)",
+      "date": "2024-07-05T12:01:13.000Z",
+      "issueKeys": [
+        "KAFKA-16934"
+      ],
+      "confidence": "high",
+      "share": 0.714
+    },
+    "branches": [
+      "3.9",
+      "4.0",
+      "4.1",
+      "4.2",
+      "4.3"
+    ],
+    "evidence": [
+      {
+        "path": "release/release.py",
+        "line": 128,
+        "text": "    if not os.path.exists(kafka_site_repo_path) or not os.path.exists(os.path.join(kafka_site_repo_path, \"powered-by.html\")):"
+      },
+      {
+        "path": "release/release.py",
+        "line": 129,
+        "text": "        fail(\"{kafka_site_repo_path} doesn't exist or does not appear to be the kafka-site repository\")"
+      },
+      {
+        "path": "release/release.py",
+        "line": 145,
+        "text": "    versioned_docs_path = os.path.join(kafka_site_repo_path, docs_version(project_version))"
+      },
+      {
+        "path": "release/release.py",
+        "line": 151,
+        "text": "    cmd(\"Extracting site-docs\", f\"tar xf {docs_tar} --strip-components 1\", cwd=versioned_docs_path)"
+      },
+      {
+        "path": "release/release.py",
+        "line": 155,
+        "text": "    cmd(\"Copying javadocs\", f\"cp -R {javadocs_src_dir} {versioned_docs_path}\")"
+      }
+    ]
+  },
+  {
+    "fix": {
+      "commit": "b0a2ca395ad8109f7cbfa804e81fcfd4fc192c0d",
+      "subject": "KAFKA-21143 Server-only OAUTHBEARER listener with private JWKS CA triggers token login and fails broker startup (#23557)",
+      "issueKey": "KAFKA-21143",
+      "date": "2026-10-11T09:13:58.000Z"
+    },
+    "origin": {
+      "commit": "79ea7d6122ac4dbc1441e9efbddae44b1a9c93f9",
+      "title": "MINOR: Various cleanups in clients (#16193)",
+      "date": "2024-06-06T18:28:39.000Z",
+      "issueKeys": [],
+      "confidence": "medium",
+      "share": 0.5
+    },
+    "branches": [
+      "3.9",
+      "4.0",
+      "4.1",
+      "4.2",
+      "4.3",
+      "4.4"
+    ],
+    "evidence": [
+      {
+        "path": "clients/src/main/java/org/apache/kafka/common/security/oauthbearer/internals/unsecured/OAuthBearerUnsecuredLoginCallbackHandler.java",
+        "line": 188,
+        "text": "        if (moduleOptions.keySet().stream().allMatch(name -> name.startsWith(EXTENSION_PREFIX))) {"
+      }
+    ]
+  },
+  {
+    "fix": {
+      "commit": "14cde029c53cb7d7094cc4dd86e1c1607c0ab0af",
+      "subject": "KAFKA-20774 Fix ScramDelta.apply() dropping SCRAM users (#22763)",
+      "issueKey": "KAFKA-20774",
+      "date": "2026-09-23T08:02:11.000Z"
+    },
+    "origin": {
+      "commit": "38c409cf33cad1e18e4080f04ba21f127a0c4028",
+      "title": "KAFKA-14084: SCRAM support in KRaft. (#13114)",
+      "date": "2023-03-03T18:23:34.000Z",
+      "issueKeys": [
+        "KAFKA-14084"
+      ],
+      "confidence": "high",
+      "share": 1
+    },
+    "branches": [
+      "3.9",
+      "4.0",
+      "4.1",
+      "4.2",
+      "4.3",
+      "4.4"
+    ],
+    "evidence": [
+      {
+        "path": "metadata/src/main/java/org/apache/kafka/image/ScramDelta.java",
+        "line": 95,
+        "text": "                    if (userMap.isEmpty()) {"
+      },
+      {
+        "path": "metadata/src/main/java/org/apache/kafka/image/ScramDelta.java",
+        "line": 96,
+        "text": "                        newMechanisms.remove(mechanismChangeEntry.getKey());"
+      }
+    ]
+  },
+  {
+    "fix": {
+      "commit": "3eb0b8c1b27d10084a6fee3b787616ddc06bcedc",
+      "subject": "KAFKA-21096: Deregister SharePartition metrics on teardown to fix leak (#23464)",
+      "issueKey": "KAFKA-21096",
+      "date": "2026-09-15T08:43:16.000Z"
+    },
+    "origin": {
+      "commit": "1565d41cd740b62d5543e9c94c023b37ca4303a9",
+      "title": "KAFKA-16752: Implemented acquire functionality for Fetch (KIP-932) (#16274)",
+      "date": "2024-06-14T05:01:56.000Z",
+      "issueKeys": [
+        "KAFKA-16752"
+      ],
+      "confidence": "high",
+      "share": 1
+    },
+    "branches": [
+      "3.9",
+      "4.0",
+      "4.1"
+    ],
+    "evidence": [
+      {
+        "path": "core/src/main/java/kafka/server/share/SharePartition.java",
+        "line": 103,
+        "text": "public class SharePartition {"
+      }
+    ]
+  },
+  {
+    "fix": {
+      "commit": "5c9d8ca5fe6b9a9e200a459d479f5ea636c20050",
+      "subject": "KAFKA-20979: Fix another gap in index metadata sync logic (#23316)",
+      "issueKey": "KAFKA-20979",
+      "date": "2026-09-15T07:44:18.000Z"
+    },
+    "origin": {
+      "commit": "759fbbba8b977206ad189172f429acb97e98a798",
+      "title": "KAFKA-14484: Move UnifiedLog to storage module (#19030)",
+      "date": "2025-03-13T09:49:55.000Z",
+      "issueKeys": [
+        "KAFKA-14484"
+      ],
+      "confidence": "low",
+      "share": 0.163
+    },
+    "branches": [
+      "4.1",
+      "4.2"
+    ],
+    "evidence": [
+      {
+        "path": "storage/src/main/java/org/apache/kafka/storage/internals/log/UnifiedLog.java",
+        "line": 608,
+        "text": "        localLog.checkIfMemoryMappedBufferClosed();"
+      },
+      {
+        "path": "storage/src/main/java/org/apache/kafka/storage/internals/log/UnifiedLog.java",
+        "line": 649,
+        "text": "        localLog.checkIfMemoryMappedBufferClosed();"
+      },
+      {
+        "path": "storage/src/main/java/org/apache/kafka/storage/internals/log/UnifiedLog.java",
+        "line": 828,
+        "text": "            localLog.checkIfMemoryMappedBufferClosed();"
+      },
+      {
+        "path": "storage/src/main/java/org/apache/kafka/storage/internals/log/UnifiedLog.java",
+        "line": 957,
+        "text": "            localLog.checkIfMemoryMappedBufferClosed();"
+      },
+      {
+        "path": "storage/src/main/java/org/apache/kafka/storage/internals/log/UnifiedLog.java",
+        "line": 1007,
+        "text": "    public void closeHandlers() {"
+      },
+      {
+        "path": "storage/src/main/java/org/apache/kafka/storage/internals/log/UnifiedLog.java",
+        "line": 1008,
+        "text": "        logger.debug(\"Closing handlers\");"
+      }
+    ]
+  },
+  {
+    "fix": {
+      "commit": "a8022098f6875234a378af6429c9d885250f53a2",
+      "subject": "KAFKA-21067 Fix timeout handling in deflake workflow (#23451)",
+      "issueKey": "KAFKA-21067",
+      "date": "2026-09-14T00:56:32.000Z"
+    },
+    "origin": {
+      "commit": "cb33e98dfc8f6c0c0d43327e1369903eed1551a6",
+      "title": "KAFKA-18748 Run new tests separately in PRs (#18770)",
+      "date": "2025-02-24T22:08:15.000Z",
+      "issueKeys": [
+        "KAFKA-18748"
+      ],
+      "confidence": "medium",
+      "share": 0.4
+    },
+    "branches": [
+      "4.1",
+      "4.2",
+      "4.3",
+      "4.4"
+    ],
+    "evidence": [
+      {
+        "path": ".github/workflows/deflake.yml",
+        "line": 69,
+        "text": "          timeout 60m ./gradlew --info --build-cache --scan --continue \\"
+      },
+      {
+        "path": ".github/workflows/deflake.yml",
+        "line": 102,
+        "text": "          name: junit-thread-dumps-${{ env.job-variation }}"
+      }
+    ]
+  },
+  {
+    "fix": {
+      "commit": "1808171138efd028e93b310614da2987d8816b1e",
+      "subject": "KAFKA-19629: Deadlock in Kafka Streams when processing Interactive Queries and state store updates concurrently (#23184)",
+      "issueKey": "KAFKA-19629",
+      "date": "2026-09-01T16:47:09.000Z"
+    },
+    "origin": {
+      "commit": "4c70581eb63fe74494fbabf5a90e87c38e17996d",
+      "title": "KAFKA-15770: IQv2 must return immutable position (#15219)",
+      "date": "2024-02-20T20:24:32.000Z",
+      "issueKeys": [
+        "KAFKA-15770"
+      ],
+      "confidence": "high",
+      "share": 0.75
+    },
+    "branches": [
+      "3.9",
+      "4.0",
+      "4.1",
+      "4.2",
+      "4.3",
+      "4.4"
+    ],
+    "evidence": [
+      {
+        "path": "streams/src/main/java/org/apache/kafka/streams/state/internals/InMemoryKeyValueStore.java",
+        "line": 90,
+        "text": "                    synchronized (position) {"
+      },
+      {
+        "path": "streams/src/main/java/org/apache/kafka/streams/state/internals/MemoryLRUCache.java",
+        "line": 99,
+        "text": "                synchronized (position) {"
+      },
+      {
+        "path": "streams/src/main/java/org/apache/kafka/streams/state/internals/RocksDBStore.java",
+        "line": 539,
+        "text": "        synchronized (position) {"
+      }
+    ]
+  },
+  {
+    "fix": {
+      "commit": "3f486d22c9f46b8ce6fa26f15737730b7da4619f",
+      "subject": "KAFKA-20977: Fix RemoteCopyLagSegments off-by-one on single-record segments (#23246)",
+      "issueKey": "KAFKA-20977",
+      "date": "2026-08-28T03:45:00.000Z"
+    },
+    "origin": {
+      "commit": "759fbbba8b977206ad189172f429acb97e98a798",
+      "title": "KAFKA-14484: Move UnifiedLog to storage module (#19030)",
+      "date": "2025-03-13T09:49:55.000Z",
+      "issueKeys": [
+        "KAFKA-14484"
+      ],
+      "confidence": "high",
+      "share": 1
+    },
+    "branches": [
+      "4.1",
+      "4.2"
+    ],
+    "evidence": [
+      {
+        "path": "storage/src/main/java/org/apache/kafka/storage/internals/log/UnifiedLog.java",
+        "line": 2109,
+        "text": "        return LogSegments.sizeInBytes(logSegments().stream().filter(s -> s.baseOffset() >= highestOffsetInRemoteStorage()).collect(Collectors.toList()));"
+      },
+      {
+        "path": "storage/src/main/java/org/apache/kafka/storage/internals/log/UnifiedLog.java",
+        "line": 2116,
+        "text": "        return logSegments().stream().filter(s -> s.baseOffset() >= highestOffsetInRemoteStorage()).count();"
+      }
+    ]
+  },
+  {
+    "fix": {
+      "commit": "d5b3cd62f4fe12f04ddae3f0e27c912296c4922a",
+      "subject": "KAFKA-20314 Update GraalVM to version 25 to fix native image segfault on startup (#22059)",
+      "issueKey": "KAFKA-20314",
+      "date": "2026-08-27T13:28:09.000Z"
+    },
+    "origin": {
+      "commit": "271c04bd17677faf99cb0ec5586f7ef97e007418",
+      "title": "KAFKA-15444: Native docker image for Apache Kafka (KIP-974)  (#15927)",
+      "date": "2024-05-22T05:22:46.000Z",
+      "issueKeys": [
+        "KAFKA-15444"
+      ],
+      "confidence": "high",
+      "share": 1
+    },
+    "branches": [
+      "3.9",
+      "4.0",
+      "4.1",
+      "4.2",
+      "4.3"
+    ],
+    "evidence": [
+      {
+        "path": "docker/native/Dockerfile",
+        "line": 16,
+        "text": "FROM ghcr.io/graalvm/graalvm-community:21 AS build-native-image"
+      }
+    ]
+  },
+  {
+    "fix": {
+      "commit": "d8683419f26b36d2221eda20575981cb6375fb26",
+      "subject": "KAFKA-20448 Fix Docker image builds when using local kafka archive (#22054)",
+      "issueKey": "KAFKA-20448",
+      "date": "2026-08-25T06:52:26.000Z"
+    },
+    "origin": {
+      "commit": "eec1530da0b2faeb9a580ce1fa7461b3bcaf0c61",
+      "title": "KAFKA-15445: Add JVM Docker image (#14552)",
+      "date": "2023-12-06T10:29:13.000Z",
+      "issueKeys": [
+        "KAFKA-15445"
+      ],
+      "confidence": "medium",
+      "share": 0.5
+    },
+    "branches": [
+      "3.9",
+      "4.0",
+      "4.1",
+      "4.2",
+      "4.3"
+    ],
+    "evidence": [
+      {
+        "path": "docker/jvm/Dockerfile",
+        "line": 24,
+        "text": "ARG kafka_url"
+      },
+      {
+        "path": "docker/jvm/jsa_launch",
+        "line": 42,
+        "text": "opt/kafka/bin/kafka-server-stop.sh"
+      }
+    ]
+  }
+]

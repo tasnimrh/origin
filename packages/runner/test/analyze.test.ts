@@ -99,6 +99,7 @@ beforeAll(() => {
   g('tag', 'v1.2');
   g('branch', 'release/1.2');
   g('branch', 'release/1.2-patched');
+  g('branch', 'release/1.2-backport');
 
   ids.fix = commit('PROJ-9 fix discount threshold', {
     'src/pricing.js': [
@@ -125,6 +126,26 @@ beforeAll(() => {
   // Cherry-pick the fix onto one release branch only.
   g('checkout', '-q', 'release/1.2-patched');
   execFileSync('git', ['-C', repo, 'cherry-pick', ids.fix!], { stdio: 'ignore' });
+  // A hand-adapted backport on another branch: different patch, same issue key.
+  g('checkout', '-q', 'release/1.2-backport');
+  commit('Backport PROJ-9: discount threshold for the 1.2 line', {
+    'src/pricing.js': [
+      'export function total(items) {',
+      '  let sum = 0;',
+      '  for (const i of items) {',
+      '    sum += i.price * i.qty;',
+      '  }',
+      '  return sum;',
+      '}',
+      '',
+      'export function discount(sum) {',
+      '  if (sum  >=  100) {',
+      '    return sum * 0.9;',
+      '  }',
+      '  return sum;',
+      '}',
+    ].join('\n'),
+  });
   g('checkout', '-q', 'main');
 });
 
@@ -152,7 +173,7 @@ describe('analyze', () => {
     expect(report.affectsVersions).toEqual(['v1.1', 'v1.2']);
   });
 
-  it('lists release branches still missing the fix, recognising cherry-picks', async () => {
+  it('lists release branches still missing the fix, recognising cherry-picks and keyed backports', async () => {
     const report = await analyze({ repo, fix: ids.fix! });
     expect(report.missingFixBranches).toEqual(['release/1.2']);
   });

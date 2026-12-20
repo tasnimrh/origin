@@ -16,6 +16,7 @@ import {
   commitMeta,
   git,
   hasEquivalentFix,
+  hasKeyedBackport,
   parents,
   revParse,
   tagsContaining,
@@ -209,6 +210,7 @@ export async function analyze(options: AnalyzeOptions): Promise<OriginReport> {
       const name = branch.includes('/') && branch.startsWith('origin/') ? branch.slice('origin/'.length) : branch;
       if (seen.has(name)) continue;
       if (await hasEquivalentFix(repo, branch, fix, fixParents)) continue;
+      if (fixIssue && (await hasKeyedBackport(repo, branch, top.commit, fixIssue))) continue;
       seen.add(name);
       missingFixBranches.push(name);
     }

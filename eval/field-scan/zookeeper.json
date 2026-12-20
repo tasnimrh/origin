@@ -1,0 +1,204 @@
+[
+  {
+    "fix": {
+      "commit": "4c07d53593b922bd33122357c9c67176d8112a0b",
+      "subject": "ZOOKEEPER-5126: C client) Async watch removals corrupt context and report false success",
+      "issueKey": "ZOOKEEPER-5126",
+      "date": "2026-11-24T22:17:19.000Z"
+    },
+    "origin": {
+      "commit": "1dc931af0614501282db98541b1edf25a4005e7e",
+      "title": "ZOOKEEPER-1887. C implementation of removeWatches (Raul Gutierrez Segales via michim)",
+      "date": "2014-04-16T06:15:28.000Z",
+      "issueKeys": [
+        "ZOOKEEPER-1887"
+      ],
+      "confidence": "medium",
+      "share": 0.538
+    },
+    "branches": [
+      "branch-3.8",
+      "branch-3.9"
+    ],
+    "evidence": [
+      {
+        "path": "zookeeper-client/zookeeper-client-c/include/zookeeper.h",
+        "line": 1962,
+        "text": "        void_completion_t *completion, const void *data);"
+      },
+      {
+        "path": "zookeeper-client/zookeeper-client-c/src/zk_hashtable.c",
+        "line": 363,
+        "text": "    if (!watcher)"
+      },
+      {
+        "path": "zookeeper-client/zookeeper-client-c/src/zk_hashtable.c",
+        "line": 364,
+        "text": "        return 1;"
+      },
+      {
+        "path": "zookeeper-client/zookeeper-client-c/src/zk_hashtable.c",
+        "line": 367,
+        "text": "    if (!wl)"
+      },
+      {
+        "path": "zookeeper-client/zookeeper-client-c/src/zookeeper.c",
+        "line": 5165,
+        "text": "        notify_sync_completion((struct sync_completion *)data);"
+      },
+      {
+        "path": "zookeeper-client/zookeeper-client-c/src/zookeeper.c",
+        "line": 6054,
+        "text": "    if (rc == ZOK) {"
+      }
+    ]
+  },
+  {
+    "fix": {
+      "commit": "e04ad7b887268c064d28afa68115a02c234f564c",
+      "subject": "ZOOKEEPER-5124: C client) Chroot path validation fails to isolate namespaces",
+      "issueKey": "ZOOKEEPER-5124",
+      "date": "2026-11-24T20:47:57.000Z"
+    },
+    "origin": {
+      "commit": "e3650bf5dd0bc427fc8000821ae70e69c563863f",
+      "title": "ZOOKEEPER-237. Add a Chroot request (phunt and mahadev)",
+      "date": "2009-06-24T22:59:34.000Z",
+      "issueKeys": [
+        "ZOOKEEPER-237"
+      ],
+      "confidence": "high",
+      "share": 0.762
+    },
+    "branches": [
+      "branch-3.8",
+      "branch-3.9"
+    ],
+    "evidence": [
+      {
+        "path": "zookeeper-client/zookeeper-client-c/src/zookeeper.c",
+        "line": 1709,
+        "text": "  prepend the chroot path if available else return the path"
+      },
+      {
+        "path": "zookeeper-client/zookeeper-client-c/src/zookeeper.c",
+        "line": 1711,
+        "text": "static char* prepend_string(zhandle_t *zh, const char* client_path) {"
+      },
+      {
+        "path": "zookeeper-client/zookeeper-client-c/src/zookeeper.c",
+        "line": 1716,
+        "text": "    if (strlen(client_path) == 1) {"
+      },
+      {
+        "path": "zookeeper-client/zookeeper-client-c/src/zookeeper.c",
+        "line": 1719,
+        "text": "    ret_str = (char *) malloc(strlen(zh->chroot) + strlen(client_path) + 1);"
+      },
+      {
+        "path": "zookeeper-client/zookeeper-client-c/src/zookeeper.c",
+        "line": 1720,
+        "text": "    strcpy(ret_str, zh->chroot);"
+      },
+      {
+        "path": "zookeeper-client/zookeeper-client-c/src/zookeeper.c",
+        "line": 1721,
+        "text": "    return strcat(ret_str, client_path);"
+      }
+    ]
+  },
+  {
+    "fix": {
+      "commit": "ec016b6ac0ed72190774c5d5dcb131f7c8f208de",
+      "subject": "ZOOKEEPER-4946: Fix Login renewal thread not exiting on shutdown",
+      "issueKey": "ZOOKEEPER-4946",
+      "date": "2026-09-29T18:18:17.000Z"
+    },
+    "origin": {
+      "commit": "a89d9b66ceba10bfb96787b59ef3e172bea0e1c6",
+      "title": "ZOOKEEPER-1181. Fix problems with Kerberos TGT renewal. (Eugene Koontz via mahadev)",
+      "date": "2011-10-24T06:44:40.000Z",
+      "issueKeys": [
+        "ZOOKEEPER-1181"
+      ],
+      "confidence": "medium",
+      "share": 0.5
+    },
+    "branches": [
+      "branch-3.8"
+    ],
+    "evidence": [
+      {
+        "path": "zookeeper-server/src/main/java/org/apache/zookeeper/Login.java",
+        "line": 300,
+        "text": "                t.join();"
+      }
+    ]
+  },
+  {
+    "fix": {
+      "commit": "92f104032d5a2f3938d6514ee46cccc07f9d522b",
+      "subject": "ZOOKEEPER-4947: Stop the send loop after SASL authentication fails",
+      "issueKey": "ZOOKEEPER-4947",
+      "date": "2026-09-29T16:53:26.000Z"
+    },
+    "origin": {
+      "commit": "b67088488ed98f2d21dc374a5a67be622cd8e046",
+      "title": "ZOOKEEPER-909. Extract NIO specific code from ClientCnxn",
+      "date": "2010-11-10T22:36:34.000Z",
+      "issueKeys": [
+        "ZOOKEEPER-909"
+      ],
+      "confidence": "high",
+      "share": 1
+    },
+    "branches": [
+      "branch-3.8"
+    ],
+    "evidence": [
+      {
+        "path": "zookeeper-server/src/main/java/org/apache/zookeeper/ZooKeeper.java",
+        "line": 1322,
+        "text": "        if (!cnxn.getState().isAlive()) {"
+      }
+    ]
+  },
+  {
+    "fix": {
+      "commit": "9dd41cd7d993f7004e87bc544c739218c7e24337",
+      "subject": "ZOOKEEPER-5052: Fix stale thread write of primitive in JvmPauseMonitor",
+      "issueKey": "ZOOKEEPER-5052",
+      "date": "2026-06-16T13:18:45.000Z"
+    },
+    "origin": {
+      "commit": "e9adf6ee09ef18258653d65c851fa84c3cd1a51d",
+      "title": "ZOOKEEPER-3037: Add JVMPauseMonitor",
+      "date": "2019-04-18T17:17:48.000Z",
+      "issueKeys": [
+        "ZOOKEEPER-3037"
+      ],
+      "confidence": "high",
+      "share": 1
+    },
+    "branches": [
+      "branch-3.8"
+    ],
+    "evidence": [
+      {
+        "path": "zookeeper-server/src/main/java/org/apache/zookeeper/server/util/JvmPauseMonitor.java",
+        "line": 67,
+        "text": "    private long numGcWarnThresholdExceeded = 0;"
+      },
+      {
+        "path": "zookeeper-server/src/main/java/org/apache/zookeeper/server/util/JvmPauseMonitor.java",
+        "line": 68,
+        "text": "    private long numGcInfoThresholdExceeded = 0;"
+      },
+      {
+        "path": "zookeeper-server/src/main/java/org/apache/zookeeper/server/util/JvmPauseMonitor.java",
+        "line": 69,
+        "text": "    private long totalGcExtraSleepTime = 0;"
+      }
+    ]
+  }
+]
