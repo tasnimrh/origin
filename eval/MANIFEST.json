@@ -1,0 +1,10 @@
+{
+  "schema": "origin.eval-manifest/1",
+  "frozenAt": "2026-12-20T17:33:28.877Z",
+  "rule": "sha256(\"origin-eval-2026:\" + id) ascending, excluding 27 very large repositories, first 60",
+  "source": "Rosa et al., \"Evaluating SZZ Implementations Through a Developer-informed Oracle\", ICSE 2021; json-input-raw/bugfix_commits_all.json",
+  "files": {
+    "eval/data/bugfix_commits_all.json": "f67c08a03df47dea784b2f1538d31670dc427e8c071fd8cb60b2d5101b9261de",
+    "eval/cases.json": "14d06181b9bc3ba52b349697e69d624271661d21dfdd48b9357174eb3b68fdcf"
+  }
+}

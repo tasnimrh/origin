@@ -1,0 +1,665 @@
+[
+  {
+    "id": 311,
+    "repo": "PyBossa/pybossa",
+    "fix": "4119ce40d17167af3ca25eb83ee7281dd7939401",
+    "bugs": [
+      "80b418e8f2f92b558a3ca60355b9b9f0a3980692"
+    ],
+    "language": [
+      "py"
+    ]
+  },
+  {
+    "id": 3251,
+    "repo": "KiCad/kicad-source-mirror",
+    "fix": "5813164d159c12c920b969b58ef6318e211758a3",
+    "bugs": [
+      "e312e2b28679dc6d68de682f95f8bb83489801dd"
+    ],
+    "language": [
+      "cpp"
+    ]
+  },
+  {
+    "id": 2020,
+    "repo": "obormot/python-awis",
+    "fix": "307a0f14cb26089bedb65a418a71953a35a9a144",
+    "bugs": [
+      "984cdf7df21890a42ea92d70fadce51778c00e26"
+    ],
+    "language": [
+      "py"
+    ]
+  },
+  {
+    "id": 1717,
+    "repo": "tos-kamiya/pager-with-less-like-key-binding",
+    "fix": "010d5cde69d3fd8aba29db8bc0ffbf710f24858c",
+    "bugs": [
+      "a89664ad3d4d56da296bdf3bf44d6c619acf1574"
+    ],
+    "language": [
+      "py"
+    ]
+  },
+  {
+    "id": 975,
+    "repo": "UniTime/unitime",
+    "fix": "bd9789734b0654f3719615a6239b4779b4ca36f1",
+    "bugs": [
+      "f6e9e9d4db7a0992ab7e58f46298e65060440b00"
+    ],
+    "language": [
+      "java"
+    ]
+  },
+  {
+    "id": 1236,
+    "repo": "LibreOffice/core",
+    "fix": "291c3ae79c45bc470f8a903a2541b10e9784fac5",
+    "bugs": [
+      "6536826f2f4c747582d60ed40b0418c6a67a9829"
+    ],
+    "language": [
+      "hxx",
+      "cxx"
+    ]
+  },
+  {
+    "id": 2073,
+    "repo": "rohgarg/dmtcp-1",
+    "fix": "0ee50a55117e3baeef6aea422acf5bf56a69e82a",
+    "bugs": [
+      "9a02dab48af77a0cde0a139eafc3fca98ebf42a9"
+    ],
+    "language": [
+      "cpp"
+    ]
+  },
+  {
+    "id": 1647,
+    "repo": "saltstack/salt",
+    "fix": "a20694f85d23962dd1546c6c15cf03fc523ae0b2",
+    "bugs": [
+      "15c6aa829c80332d15fd6b354f5365fd97dc4c08"
+    ],
+    "language": [
+      "py"
+    ]
+  },
+  {
+    "id": 2072,
+    "repo": "ljharb/is-typed-array",
+    "fix": "b49a7fbc3f3b0d14d30a17fd2bfd303de3a8c2b3",
+    "bugs": [
+      "d6ce63d36250fbaea48697ab14a10c356d3c098c"
+    ],
+    "language": [
+      "js"
+    ]
+  },
+  {
+    "id": 1645,
+    "repo": "shogun-toolbox/shogun",
+    "fix": "a043624b0bd6266348f6fdb4e3b428b5e99b33e9",
+    "bugs": [
+      "21d55d24675b99b72c1acd88a161ba522e2e2e49"
+    ],
+    "language": [
+      "h"
+    ]
+  },
+  {
+    "id": 1721,
+    "repo": "illwieckz/Daemon",
+    "fix": "1bbc9b039a7bb5b8355d4e668d8456c0502dba54",
+    "bugs": [
+      "5dd263b9bfa4a65e6bd55e3caacd11cf5f8bc58c"
+    ],
+    "language": [
+      "cpp"
+    ]
+  },
+  {
+    "id": 2707,
+    "repo": "wphicks/Writing3D",
+    "fix": "b981bdaaf5db4b1380242aec2aadbaadeb25c29a",
+    "bugs": [
+      "7d9c8ca9530a5fb5648103915b1a5540d3731f41"
+    ],
+    "language": [
+      "py"
+    ]
+  },
+  {
+    "id": 1767,
+    "repo": "sanjayankur31/nrn",
+    "fix": "613c14946d8071487da3468487af98c5f40da1be",
+    "bugs": [
+      "b85e8ff9ce4d354802c3ad7c20b8448652894811"
+    ],
+    "language": [
+      "cpp"
+    ]
+  },
+  {
+    "id": 1855,
+    "repo": "jonasjberg/autonameow",
+    "fix": "66fc65e1d3c8baa4d574ab96665c4e94bfeb71f0",
+    "bugs": [
+      "ca4779cdb7e6235911c799cf3081fa80669b85c6"
+    ],
+    "language": [
+      "py"
+    ]
+  },
+  {
+    "id": 1636,
+    "repo": "webpack/webpack-dev-server",
+    "fix": "ebe8eca37957a9009f8627e7dfb82699606846de",
+    "bugs": [
+      "cee700d59aff644a499ee310c4a32d5c5693e559"
+    ],
+    "language": [
+      "js"
+    ]
+  },
+  {
+    "id": 2068,
+    "repo": "pdinc-oss/CipherShed",
+    "fix": "ad4356854bd30cd0f3f8f23db5d81c10d6758bd1",
+    "bugs": [
+      "3d689ef6c8e21f6c2d4a1afcb5891192fd19bfa2"
+    ],
+    "language": [
+      "cpp"
+    ]
+  },
+  {
+    "id": 1819,
+    "repo": "woodsts/linux-stable",
+    "fix": "86138a4972c4c347413f8461cd06f6a947947dfc",
+    "bugs": [
+      "de77ecd4ef02ca783f7762e04e92b3d0964be66b"
+    ],
+    "language": [
+      "c"
+    ]
+  },
+  {
+    "id": 2501,
+    "repo": "qtux/myo-raw",
+    "fix": "efb2b3783ad17ebe3da24f7150b88f7942a95952",
+    "bugs": [
+      "680775071d0dd4defb88b35f91d9122c0645eedb"
+    ],
+    "language": [
+      "py"
+    ]
+  },
+  {
+    "id": 2681,
+    "repo": "gdh1995/vimium-plus",
+    "fix": "b0c835b273aa541c038b0af7d522477b006f271c",
+    "bugs": [
+      "e4012cd6d1c257c505f5dbe3e2b4c27bd09ddd65"
+    ],
+    "language": [
+      "js"
+    ]
+  },
+  {
+    "id": 825,
+    "repo": "ARM-software/workload-automation",
+    "fix": "b33defbfea286eb9e44135ff8efb907934e31dfa",
+    "bugs": [
+      "42fb3eb148274806f18070eebeacf6dd332dda14"
+    ],
+    "language": [
+      "py"
+    ]
+  },
+  {
+    "id": 1115,
+    "repo": "bminor/mesa-mesa",
+    "fix": "5a0b08e9ea5ee6075aee551b223e045e7506cb7d",
+    "bugs": [
+      "73b78f9c9f86dd38fb165f4730aeac9519635b07"
+    ],
+    "language": [
+      "c"
+    ]
+  },
+  {
+    "id": 2248,
+    "repo": "gpac/gpac",
+    "fix": "c54188349faefee094b73f55ee3d229d6fce8167",
+    "bugs": [
+      "69f0eb7d6e370f1d3ca4cd9f8c51c307d010b508"
+    ],
+    "language": [
+      "c"
+    ]
+  },
+  {
+    "id": 265,
+    "repo": "mendix/m2ee-tools",
+    "fix": "3fd78fc793bd8f0efd7f319360212223bcc5bdf7",
+    "bugs": [
+      "a5fc294bf09e512f3d241ae5b7d0d08f20cc72ab"
+    ],
+    "language": [
+      "py"
+    ]
+  },
+  {
+    "id": 1053,
+    "repo": "syntheticpp/lyx",
+    "fix": "8dd217c983976714b9f775ba119c62d8d180913f",
+    "bugs": [
+      "bec3f7bc8c3add410014f3ac0315b3189b6b411a"
+    ],
+    "language": [
+      "cpp"
+    ]
+  },
+  {
+    "id": 2623,
+    "repo": "SirCmpwn/sway",
+    "fix": "8a03f138bf2d14a3e5d864df22563e72a19b85d1",
+    "bugs": [
+      "afc6ad64190bbe02bc02585dbcabd4d690e9e9fe"
+    ],
+    "language": [
+      "c"
+    ]
+  },
+  {
+    "id": 2232,
+    "repo": "pimcore/pimcore",
+    "fix": "a2b63cee79bccd30854ba2ecb89ff1aa40b62ead",
+    "bugs": [
+      "64961667dd93cb64f9735a4b8c0fef998b851f83"
+    ],
+    "language": [
+      "php"
+    ]
+  },
+  {
+    "id": 36,
+    "repo": "tmatsuya/linux-2.6",
+    "fix": "34497913f2936fd43c86b007da7224bb8e77fd15",
+    "bugs": [
+      "807e8e40673d9628fa7dcdd14423424b4ee5f43b"
+    ],
+    "language": [
+      "c"
+    ]
+  },
+  {
+    "id": 307,
+    "repo": "divdavem/attester",
+    "fix": "542f8013fb2db008b4c52bf1dd409311bab9a90e",
+    "bugs": [
+      "93411a13cafb165d123a7ec20eeb1333af453102"
+    ],
+    "language": [
+      "js"
+    ]
+  },
+  {
+    "id": 1332,
+    "repo": "meteor/meteor",
+    "fix": "0a2b213682ccf3f2641316e44088ec4a99062698",
+    "bugs": [
+      "d049bf75063e952e02b7bd719f575072147071e8"
+    ],
+    "language": [
+      "js"
+    ]
+  },
+  {
+    "id": 139,
+    "repo": "CyanogenMod/android_frameworks_base",
+    "fix": "f75c9f110f0bc2cba401a8b95c9c4377c6c057e9",
+    "bugs": [
+      "43e45eb94e1aa0d1c4dbd10e99df8e366f637261"
+    ],
+    "language": [
+      "java"
+    ]
+  },
+  {
+    "id": 2890,
+    "repo": "garbagemule/MobArena",
+    "fix": "ba41e51e48cc168dd8fc37f8db14db7b9fa16d65",
+    "bugs": [
+      "88ddbe5ac6ac5aa0f18ade50aa376b25546fb058"
+    ],
+    "language": [
+      "java"
+    ]
+  },
+  {
+    "id": 262,
+    "repo": "embree/embree",
+    "fix": "4fb854a33e4969a25ce5b2c5959b2fbe3e1eb73f",
+    "bugs": [
+      "ad0a818e154d3086f89a5d1641fcb5e968c81097"
+    ],
+    "language": [
+      "h",
+      "cpp"
+    ]
+  },
+  {
+    "id": 2719,
+    "repo": "analogdevicesinc/libiio",
+    "fix": "a471761d866b8e02f0143a83c1842d02f9e35184",
+    "bugs": [
+      "9d77ca0914297b03358e206cf0aef7bf6f2829b3"
+    ],
+    "language": [
+      "c"
+    ]
+  },
+  {
+    "id": 2700,
+    "repo": "dials/dials",
+    "fix": "04b8dce6cbd23cdf69254cb07deb6f988439a267",
+    "bugs": [
+      "89e0a64ab297d35f713ae479089b85ff1513ede5"
+    ],
+    "language": [
+      "py"
+    ]
+  },
+  {
+    "id": 1320,
+    "repo": "Josko/aura-bot",
+    "fix": "07d0748494c4320fda49073ba06860c4bcca0f08",
+    "bugs": [
+      "9a589dc7c9a354ec3cdfb999c2a45fd77365d872"
+    ],
+    "language": [
+      "cpp"
+    ]
+  },
+  {
+    "id": 2742,
+    "repo": "6WIND/os-vif-plugin-vhostuser-fp",
+    "fix": "d23b391094123fe0db50e9e75c31912e376f1ae7",
+    "bugs": [
+      "cb8edc16a7da61e8c42e68a0ba49cc4b34da7a56"
+    ],
+    "language": [
+      "py"
+    ]
+  },
+  {
+    "id": 3000,
+    "repo": "garbear/xbmc",
+    "fix": "ce2393d8325b207bc00e658ae5daf643050fbeb1",
+    "bugs": [
+      "bbf80458a98c697e206ab2938f43d42e210dbb4d"
+    ],
+    "language": [
+      "cpp"
+    ]
+  },
+  {
+    "id": 361,
+    "repo": "donSchoe/shoutcast-irc",
+    "fix": "92523909a244312c58dc78b269982391c50a541f",
+    "bugs": [
+      "e41ab74ec644d403cafe25b68a6cd080bbdbf75b"
+    ],
+    "language": [
+      "rb"
+    ]
+  },
+  {
+    "id": 2724,
+    "repo": "nrz/ylikuutio",
+    "fix": "a59d7ca2ddeb790893cb9bc1485351ccf7888827",
+    "bugs": [
+      "5d9abc7412f1adcfefa3856ac2933596e6a63623"
+    ],
+    "language": [
+      "cpp"
+    ]
+  },
+  {
+    "id": 735,
+    "repo": "commsy/commsy",
+    "fix": "87d2d3cd818b448eac1d3451a9d3d9deb970c70b",
+    "bugs": [
+      "d4cc1cb5a1b2ccc6cdcc1cf629318f6a3ae2398b"
+    ],
+    "language": [
+      "php"
+    ]
+  },
+  {
+    "id": 1088,
+    "repo": "ariatemplates/ariatemplates",
+    "fix": "de7e2ce2934bfbf915dce61805b6481473390e70",
+    "bugs": [
+      "59e9ba72a65c810df7935c5a1a4195365e44d233"
+    ],
+    "language": [
+      "js"
+    ]
+  },
+  {
+    "id": 1571,
+    "repo": "NostalriusReborn/Core",
+    "fix": "ddcba02fd7cc2388b04d97ccd57ef4572faff750",
+    "bugs": [
+      "b54bdbd390ff4168e685ba5f403fc593cfbde17a"
+    ],
+    "language": [
+      "cpp"
+    ]
+  },
+  {
+    "id": 2706,
+    "repo": "ethan-halsall/Simple-Kernel",
+    "fix": "416a5f5846c3b98354c966d176b3314a2e44e361",
+    "bugs": [
+      "72f9f3fdc928dc3ecd223e801b32d930b662b6ed"
+    ],
+    "language": [
+      "c"
+    ]
+  },
+  {
+    "id": 1308,
+    "repo": "soundradix/JUCE",
+    "fix": "41abc66af21cb9cab76ceb759822a8d990d1bbd8",
+    "bugs": [
+      "d0c4a8a4cbed4794d34694255d557eab31de1eb8"
+    ],
+    "language": [
+      "cpp"
+    ]
+  },
+  {
+    "id": 1030,
+    "repo": "openafs-contrib/openafs-robotest",
+    "fix": "b78ca5e838eb6cdf966e9bf539832315512550bc",
+    "bugs": [
+      "344a1f8da41ae371e54ce06b18ffb764d669d330"
+    ],
+    "language": [
+      "py"
+    ]
+  },
+  {
+    "id": 2358,
+    "repo": "zizhengwu/Lumines-clone-Unity2D",
+    "fix": "0cfe500fcd2eb593ce24a8a9b39196047ba99d28",
+    "bugs": [
+      "45c8301d463cd4a9638e07990b32a336794b3a93"
+    ],
+    "language": [
+      "cs"
+    ]
+  },
+  {
+    "id": 2332,
+    "repo": "TheHolyWaffle/TeamSpeak-3-Java-API",
+    "fix": "ca4c04eee2d41040bbb86281b06144c0a6e88b34",
+    "bugs": [
+      "c8156def8cdc0f33f763b3edd9cec79f86c9b390"
+    ],
+    "language": [
+      "java"
+    ]
+  },
+  {
+    "id": 573,
+    "repo": "php1ic/inch",
+    "fix": "c672529e6fc8fcb9a913b927c37d8efd79bf0937",
+    "bugs": [
+      "e830948a65203f5712f9e8661b188b36244689bb"
+    ],
+    "language": [
+      "cpp"
+    ]
+  },
+  {
+    "id": 60,
+    "repo": "rth7680/qemu",
+    "fix": "7db1689c35a6f7477c691c31232ec10725ba9dfe",
+    "bugs": [
+      "ac1307abfe63ac93a9289e773116bb0de07c335b"
+    ],
+    "language": [
+      "c"
+    ]
+  },
+  {
+    "id": 2384,
+    "repo": "pantsbuild/pants",
+    "fix": "dbc708f164ecc2d9c614f2386a28f0f445b202b6",
+    "bugs": [
+      "cb78b0ef7bc464fde4dfde2fb5aaecc18900785c"
+    ],
+    "language": [
+      "py"
+    ]
+  },
+  {
+    "id": 2219,
+    "repo": "snipe/snipe-it",
+    "fix": "3b62c4a83ad12e579727636250b6bbae29db0824",
+    "bugs": [
+      "90cddb7aeeca6ca3c471ca75ab8d5fd08ba47858"
+    ],
+    "language": [
+      "php"
+    ]
+  },
+  {
+    "id": 1490,
+    "repo": "efferifick/CMPUT404-project-socialdistribution",
+    "fix": "4d12aae81afbc64cb56f86c7ae3118c755f539b8",
+    "bugs": [
+      "4cac7cf534e808efaadec5ff77bb961abfe0613c"
+    ],
+    "language": [
+      "py"
+    ]
+  },
+  {
+    "id": 740,
+    "repo": "cmassiot/upipe",
+    "fix": "76fd6478aa1f41989be3632486ee23df2886e657",
+    "bugs": [
+      "9683efc45867e221290ea2308a31775d5b07fd7a"
+    ],
+    "language": [
+      "c"
+    ]
+  },
+  {
+    "id": 2441,
+    "repo": "Bioconductor/BBS",
+    "fix": "f370466c412baaf0badf83ccfbd6e8cfaef25d12",
+    "bugs": [
+      "685479164011bb36ca4f62504346143d0a1d812f"
+    ],
+    "language": [
+      "py"
+    ]
+  },
+  {
+    "id": 606,
+    "repo": "kamenim/samba",
+    "fix": "1160fcfe3d97644a6bcfa9ee687fd7dfca58e812",
+    "bugs": [
+      "634bcb09a08b927fd79ae0e16aeee2a123605f94"
+    ],
+    "language": [
+      "c"
+    ]
+  },
+  {
+    "id": 3047,
+    "repo": "Hoikas/LegacyWindow",
+    "fix": "2dbe8eec53b806b366da1f100ebc5f3c8ab92844",
+    "bugs": [
+      "588a7c0ca8a781ff687aaa2a84c58aa1025774cc"
+    ],
+    "language": [
+      "cpp"
+    ]
+  },
+  {
+    "id": 2426,
+    "repo": "mono/libgdiplus",
+    "fix": "57038afa171acdc8140016bbb84dacbd13c417bd",
+    "bugs": [
+      "5ed200d5d73edc54969b34c708d18728d38c070b"
+    ],
+    "language": [
+      "c"
+    ]
+  },
+  {
+    "id": 1562,
+    "repo": "sbird/fake_spectra",
+    "fix": "11fd6ddec7bf86067ced4b0c058891718ac2f4b7",
+    "bugs": [
+      "4018b6d6fdb5e2ef224cc8e717b20e4910216139"
+    ],
+    "language": [
+      "cpp",
+      "h"
+    ]
+  },
+  {
+    "id": 303,
+    "repo": "BrightcoveOS/Diamond",
+    "fix": "0c49f3e7d1c22d4b54038b5a26e84ce9b1c10b1a",
+    "bugs": [
+      "def20ad90edbcaba3e063445c8a7f01ab8ca5a46"
+    ],
+    "language": [
+      "py"
+    ]
+  },
+  {
+    "id": 1002,
+    "repo": "transientlunatic/HODLR",
+    "fix": "19eead280fe1d33f1cec658a301b809a593613be",
+    "bugs": [
+      "c69cf44b96a6594fe8d37b5994044277e8ef2304"
+    ],
+    "language": [
+      "cpp"
+    ]
+  }
+]
