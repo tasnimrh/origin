@@ -286,11 +286,15 @@ interface DemoProgress {
   mapping: Record<string, string>;
   /** Index in DEMO_REPORTS -> demo bug key. */
   bugs: Record<number, string>;
+  /** Index in DEMO_REPORTS -> report stored. */
+  stored?: Record<number, boolean>;
+  done?: boolean;
 }
 
 resolver.define('loadDemo', async ({ payload, context }) => {
   await requireAdmin(context as ResolverContext);
   const projectKey = String((payload as { projectKey?: string }).projectKey ?? '').trim().toUpperCase();
+  const fresh = Boolean((payload as { fresh?: boolean }).fresh);
   const project = await getProject(projectKey);
   if (!project) throw new Error(`Project ${projectKey} not found, or you cannot see it.`);
   const types = project.issueTypes.filter((t) => !t.subtask);
@@ -298,15 +302,19 @@ resolver.define('loadDemo', async ({ payload, context }) => {
   const taskType = types.find((t) => /^(task|story)$/i.test(t.name)) ?? types[0];
   if (!bugType || !taskType) throw new Error('The project has no usable issue types.');
 
-  // Progress is saved after every step, so a retry after a timeout resumes instead of duplicating issues.
+  // Each call does at most one Jira bulk request (or one batch of storage writes) and saves its
+  // progress, so it stays well inside Forge's time limit. The page calls again until done.
   const progressKey = `demo-progress:${project.id}`;
   let progress: DemoProgress = (await kvs.get<DemoProgress>(progressKey)) ?? { mapping: {}, bugs: {} };
-  // A finished earlier run means the admin wants a fresh set (for example after deleting the old one).
-  if (Object.keys(progress.bugs).length === DEMO_REPORTS.length) progress = { mapping: {}, bugs: {} };
-  const started = Date.now();
-  const outOfTime = () => Date.now() - started > 15_000;
+  // Only a click that starts a new load, after an earlier load had fully finished, begins a new set.
+  if (fresh && progress.done) progress = { mapping: {}, bugs: {} };
+  const status = async (step: string) => {
+    const stored = Object.keys(progress.stored ?? {}).length;
+    return { total: DEMO_REPORTS.length, stored, done: Boolean(progress.done), step, bugs: Object.values(progress.bugs) };
+  };
+  if (progress.done) return status('done');
 
-  // 1. The tickets that introduced the bugs, created in bulk.
+  // Step 1: the tickets that introduced the bugs.
   const originals: { key: string; title: string; commit: string; url?: string; repo: string }[] = [];
   for (const demo of DEMO_REPORTS) {
     for (const c of demo.candidates) {
@@ -317,8 +325,8 @@ resolver.define('loadDemo', async ({ payload, context }) => {
       }
     }
   }
-  for (let i = 0; i < originals.length && !outOfTime(); i += 50) {
-    const chunk = originals.slice(i, i + 50);
+  if (originals.length > 0) {
+    const chunk = originals.slice(0, 50);
     const keys = await createIssuesBulk(
       chunk.map((o) => ({
         projectId: project.id,
@@ -332,12 +340,13 @@ resolver.define('loadDemo', async ({ payload, context }) => {
     );
     chunk.forEach((o, j) => (progress.mapping[o.key] = keys[j]!));
     await kvs.set(progressKey, progress);
+    return status('origin tickets');
   }
 
-  // 2. The bugs, created in bulk, each with its stored report.
+  // Step 2: the bugs.
   const pending = DEMO_REPORTS.map((demo, index) => ({ demo, index })).filter(({ index }) => !progress.bugs[index]);
-  for (let i = 0; i < pending.length && !outOfTime(); i += 50) {
-    const chunk = pending.slice(i, i + 50);
+  if (pending.length > 0) {
+    const chunk = pending.slice(0, 50);
     const keys = await createIssuesBulk(
       chunk.map(({ demo }) => {
         const sourceBug = demo.fix.issueKey ?? 'unknown';
@@ -355,25 +364,25 @@ resolver.define('loadDemo', async ({ payload, context }) => {
     );
     chunk.forEach(({ index }, j) => (progress.bugs[index] = keys[j]!));
     await kvs.set(progressKey, progress);
+    return status('bugs');
   }
 
-  // 3. Reports, remapped to the demo issue keys.
+  // Step 3: the reports, remapped to the demo issue keys.
+  progress.stored = progress.stored ?? {};
   for (const [indexText, bugKey] of Object.entries(progress.bugs)) {
-    const demo = DEMO_REPORTS[Number(indexText)];
-    if (!demo || (await kvs.get(reportKey(bugKey)))) continue;
-    if (outOfTime()) break;
+    if (progress.stored[Number(indexText)]) continue;
+    const demo = DEMO_REPORTS[Number(indexText)]!;
     const remapped: OriginReport = {
       ...demo,
       fix: { ...demo.fix, issueKey: bugKey },
       candidates: demo.candidates.map((c) => ({ ...c, issueKeys: c.issueKeys.map((k) => progress.mapping[k] ?? k) })),
     };
     await kvs.set(reportKey(bugKey), trimReport(remapped));
+    progress.stored[Number(indexText)] = true;
   }
-
-  const created = Object.keys(progress.bugs).length;
-  let stored = 0;
-  for (const bugKey of Object.values(progress.bugs)) if (await kvs.get(reportKey(bugKey))) stored += 1;
-  return { total: DEMO_REPORTS.length, created, stored, done: stored === DEMO_REPORTS.length, bugs: Object.values(progress.bugs) };
+  progress.done = true;
+  await kvs.set(progressKey, progress);
+  return status('done');
 });
 
 export const resolverHandler = resolver.getDefinitions();

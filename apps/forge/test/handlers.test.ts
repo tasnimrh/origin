@@ -210,12 +210,17 @@ describe('demo loader', () => {
     jiraState.failBulkAfter = null;
   });
 
-  it('creates every demo bug and its report in two bulk requests', async () => {
-    const r = (await definitions.loadDemo!({ payload: { projectKey: 'demo' }, context: adminContext })) as {
-      total: number;
-      done: boolean;
-      bugs: string[];
-    };
+  async function runUntilDone(first = true) {
+    let r: { done: boolean; total: number; bugs: string[] } | undefined;
+    for (let i = 0; i < 10; i += 1) {
+      r = (await definitions.loadDemo!({ payload: { projectKey: 'demo', fresh: first && i === 0 }, context: adminContext })) as typeof r;
+      if (r!.done) break;
+    }
+    return r!;
+  }
+
+  it('creates every demo bug and its report, one bulk request per call', async () => {
+    const r = await runUntilDone();
     expect(r.done).toBe(true);
     expect(r.bugs).toHaveLength(r.total);
     expect(jiraState.bulkCalls).toBe(2);
@@ -224,21 +229,31 @@ describe('demo loader', () => {
     expect(report.candidates[0]!.issueKeys.every((k) => k.startsWith('DEMO-'))).toBe(true);
   });
 
-  it('resumes after a failure without creating anything twice', async () => {
-    jiraState.failBulkAfter = 1;
-    await expect(definitions.loadDemo!({ payload: { projectKey: 'DEMO' }, context: adminContext })).rejects.toThrow();
-    const afterFirst = jiraState.nextIssue;
-    jiraState.failBulkAfter = null;
-    const r = (await definitions.loadDemo!({ payload: { projectKey: 'DEMO' }, context: adminContext })) as { done: boolean; total: number };
-    expect(r.done).toBe(true);
-    // The second run only created the bugs; the origin tickets from the first run were reused.
-    expect(jiraState.nextIssue - afterFirst).toBe(r.total);
+  it('never creates duplicates while a load is in progress, even if the admin clicks again', async () => {
+    // Three calls finish a load; every one says "fresh", as repeated clicks would.
+    for (let i = 0; i < 3; i += 1) {
+      await definitions.loadDemo!({ payload: { projectKey: 'DEMO', fresh: true }, context: adminContext });
+    }
+    expect(jiraState.bulkCalls).toBe(2);
   });
 
-  it('starts a fresh set when the previous run had finished', async () => {
-    await definitions.loadDemo!({ payload: { projectKey: 'DEMO' }, context: adminContext });
+  it('resumes after a failure without creating anything twice', async () => {
+    jiraState.failBulkAfter = 1;
+    await definitions.loadDemo!({ payload: { projectKey: 'DEMO', fresh: true }, context: adminContext });
+    await expect(definitions.loadDemo!({ payload: { projectKey: 'DEMO' }, context: adminContext })).rejects.toThrow();
+    jiraState.failBulkAfter = null;
+    const issuesBefore = jiraState.nextIssue;
+    const r = await runUntilDone(false);
+    expect(r.done).toBe(true);
+    expect(jiraState.nextIssue - issuesBefore).toBe(r.total);
+  });
+
+  it('starts a new set only on a fresh click after a finished load', async () => {
+    await runUntilDone();
     const before = jiraState.nextIssue;
-    const r = (await definitions.loadDemo!({ payload: { projectKey: 'DEMO' }, context: adminContext })) as { done: boolean };
+    await definitions.loadDemo!({ payload: { projectKey: 'DEMO' }, context: adminContext });
+    expect(jiraState.nextIssue).toBe(before);
+    const r = await runUntilDone();
     expect(r.done).toBe(true);
     expect(jiraState.nextIssue).toBeGreaterThan(before);
   });

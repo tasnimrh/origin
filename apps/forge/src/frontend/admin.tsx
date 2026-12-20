@@ -73,14 +73,20 @@ const App = () => {
     setDemoResult(null);
     setError(null);
     try {
-      // The server works in steps under Forge's time limit and resumes where it stopped, so keep calling until done.
-      for (let attempt = 0; attempt < 6; attempt += 1) {
-        const r = (await invoke('loadDemo', { projectKey })) as { total: number; stored: number; done: boolean; bugs: string[] };
+      // The server does one step per call under Forge's time limit and remembers its progress, so keep calling until done.
+      for (let attempt = 0; attempt < 10; attempt += 1) {
+        const r = (await invoke('loadDemo', { projectKey, fresh: attempt === 0 })) as {
+          total: number;
+          stored: number;
+          done: boolean;
+          step: string;
+          bugs: string[];
+        };
         if (r.done) {
           setDemoResult(`Created ${r.total} demo bugs: ${r.bugs.join(', ')}. Open any of them and look at the Origin panel.`);
           return;
         }
-        setDemoResult(`Working: ${r.stored} of ${r.total} demo bugs ready...`);
+        setDemoResult(`Working: created ${r.step}...`);
       }
       setError('Demo loading did not finish. Click Load demo data again to resume.');
     } catch (e) {
