@@ -130,6 +130,8 @@ Origin exposes one read-only tool, `origin-lookup`, through Atlassian's `rovo:mc
 2. Under **Tools**, turn on **Expose tools to MCP-compatible apps**.
 3. Add `https://mcp.atlassian.com/forge/27e718ad-8f4f-4aa1-8ffa-bd7a147764a9` as a remote MCP server in your client, and sign in when asked.
 
+Clients on Atlassian's supported list (for example ChatGPT and Claude) work by default. For any other client, an org admin adds its domain under **Atlassian Administration → Connectors → Atlassian MCP server → Domains**.
+
 ## Develop
 
 ```bash
