@@ -2,9 +2,9 @@
 
 **When a bug fix merges, Origin shows the team which change introduced the bug, which releases shipped it, and which maintained branches still lack the fix, inside the Jira issue.**
 
-Codegeist 2026 asks for apps that help teams build with context and ship with confidence. After a fix merges, the context a team needs is already in Git: what caused the bug, which releases shipped it, which branches still carry it. Origin brings that context into Jira, so the team cuts the next patch release knowing which branches still need the fix.
+Built for Codegeist 2026 (Apps for Software Teams, bonus: Atlassian MCP), whose theme is *build with context, ship with confidence*. The context a team needs after a fix merges is already in Git. Origin brings it into Jira before the next patch release.
 
-**Demo video (3:13):** [youtu.be/RxLrbXQs2hs](https://youtu.be/RxLrbXQs2hs)
+**Demo video (3:13):** [youtu.be/RxLrbXQs2hs](https://youtu.be/RxLrbXQs2hs) · **Devpost:** [devpost.com/software/origin-bug-lineage-for-jira](https://devpost.com/software/origin-bug-lineage-for-jira)
 
 ![The Origin panel on a ZooKeeper bug: 22 affected releases, 1 branch missing the fix and a confirmed cause, then the lineage from the confirmed origin (2019) through the releases that shipped it and the fix (2026) to the 3.8 branch that still lacks it.](docs/images/origin-panel.jpg)
 
@@ -17,14 +17,10 @@ Every accuracy number here comes from real Apache bugs, frozen and hashed before
 Teams fix a bug and close the ticket. Three questions usually stay open:
 
 1. Which change caused it, and under which ticket? (So the cause can be reviewed, and the team learns from it.)
-2. Which released versions contain it? (So *Affects versions* is right, and support knows which customers are exposed.)
+2. Which released versions contain it? (So *Affects versions* is right, and support knows which customers may be exposed.)
 3. Which release branches still ship it? (So the fix gets backported before the next patch release.)
 
-The answers are in the repository history. Nobody has time to dig them out for every bug. Origin does it automatically when the fix merges.
-
 Existing integrations show engineering teams *what changed*. Origin suggests *which change may have introduced a bug*, *where that bug may still ship*, and *what to do next*, and a person confirms every suggestion.
-
-Built for Codegeist 2026 (Apps for Software Teams). Bonus category: Atlassian MCP.
 
 ## For judges: try it in 3 minutes
 
@@ -208,6 +204,7 @@ forge install --site <your-site>.atlassian.net --product jira
 - The issue key comes from the fix commit's message. Squash merges keep it when your merge message names the issue.
 - Rejecting a candidate after applying its Affects versions does not remove those versions from the issue. Review the field yourself if you change the cause.
 - Backports are recognised when they are patch-equivalent (`git cherry`) or name the fix's issue key. A heavily rewritten backport without the key is still reported as missing.
+- A commit that names the fix's issue key but does not contain the fix (for example a test-only follow-up) counts as a backport, so that branch can be wrongly shown as fixed. Check branches that only match by key.
 - Accuracy was measured on 52 cases. That is enough to show the panel is useful as a lead, and not enough for fine comparisons.
 
 ## Where each judging criterion is evidenced
