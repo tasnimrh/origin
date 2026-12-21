@@ -22,6 +22,10 @@ import { header, SIGNATURE_HEADER, TIMESTAMP_HEADER, verify } from './lib/signat
 import { DEMO_REPORTS } from './demo';
 
 const SECRET_KEY = 'ingest-secret';
+const FEATURED_DEMO = [
+  { original: 'ZOOKEEPER-5052', label: 'Start here: a ZooKeeper bug whose fix is still missing from the 3.8 branch' },
+  { original: 'LANG-1286', label: 'Then try "Not this one" on a commons-lang bug' },
+];
 const MAX_BODY = 200 * 1024;
 
 export interface Decision {
@@ -330,7 +334,13 @@ resolver.define('loadDemo', async ({ payload, context }) => {
   }
   const status = async (step: string) => {
     const stored = Object.keys(progress.stored ?? {}).length;
-    return { total: DEMO_REPORTS.length, stored, done: Boolean(progress.done), step, bugs: Object.values(progress.bugs) };
+    // Two good places to start: the ZooKeeper bug with an open branch, and the commons-lang bug for "Not this one".
+    const featured = FEATURED_DEMO.flatMap((f) => {
+      const index = DEMO_REPORTS.findIndex((r) => r.fix.title.includes(f.original));
+      const key = index >= 0 ? progress.bugs[index] : undefined;
+      return key ? [{ key, label: f.label }] : [];
+    });
+    return { total: DEMO_REPORTS.length, stored, done: Boolean(progress.done), step, bugs: Object.values(progress.bugs), featured };
   };
   if (progress.done) return status('done');
 

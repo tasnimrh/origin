@@ -43,6 +43,7 @@ const App = () => {
   const [projectKey, setProjectKey] = useState('');
   const [busy, setBusy] = useState<string | null>(null);
   const [demoResult, setDemoResult] = useState<string | null>(null);
+  const [featured, setFeatured] = useState<{ key: string; label: string }[]>([]);
 
   const load = async () => {
     try {
@@ -82,9 +83,11 @@ const App = () => {
           done: boolean;
           step: string;
           bugs: string[];
+          featured?: { key: string; label: string }[];
         };
         if (r.done) {
           setDemoResult(`Created ${r.total} demo bugs: ${r.bugs.join(', ')}. Open any of them and look at the Origin panel.`);
+          setFeatured(r.featured ?? []);
           return;
         }
         setDemoResult(`Working: created ${r.step}...`);
@@ -124,7 +127,14 @@ const App = () => {
           </LoadingButton>
           {demoResult && (
             <SectionMessage appearance="success">
-              <Text>{demoResult}</Text>
+              <Stack space="space.100">
+                <Text>{demoResult}</Text>
+                {featured.map((f) => (
+                  <Link key={f.key} href={`/browse/${f.key}`} openNewTab>
+                    {`${f.key}: ${f.label}`}
+                  </Link>
+                ))}
+              </Stack>
             </SectionMessage>
           )}
         </Stack>

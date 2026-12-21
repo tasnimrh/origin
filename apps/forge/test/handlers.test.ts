@@ -240,6 +240,9 @@ describe('demo loader', () => {
     const report = store.get(`report:${r.bugs[0]}`) as { fix: { issueKey: string }; candidates: { issueKeys: string[] }[] };
     expect(report.fix.issueKey).toBe(r.bugs[0]);
     expect(report.candidates[0]!.issueKeys.every((k) => k.startsWith('DEMO-'))).toBe(true);
+    const featured = (r as unknown as { featured: { key: string }[] }).featured;
+    expect(featured).toHaveLength(2);
+    expect(featured.every((f) => r.bugs.includes(f.key))).toBe(true);
   });
 
   it('never creates duplicates while a load is in progress, even if the admin clicks again', async () => {
