@@ -2,9 +2,9 @@
 
 **When a bug fix merges, Origin shows the team which change introduced the bug, which releases shipped it, and which maintained branches still lack the fix, inside the Jira issue.**
 
-**Demo video (2:48):** [youtu.be/7xs4LJ3GuVY](https://youtu.be/7xs4LJ3GuVY)
+**Demo video (3:13):** [youtu.be/RxLrbXQs2hs](https://youtu.be/RxLrbXQs2hs)
 
-![The Origin panel on a ZooKeeper bug: the confirmed cause with its evidence, the releases that shipped it with Affects Versions applied, and the 3.8 maintenance branch still missing the fix.](docs/images/origin-panel.jpg)
+![The Origin panel on a ZooKeeper bug: 22 affected releases, 1 branch missing the fix and a confirmed cause, then the lineage from the confirmed origin (2019) through the releases that shipped it and the fix (2026) to the 3.8 branch that still lacks it.](docs/images/origin-panel.jpg)
 
 | 59.6% | 52 of 52 | 3 | 3 min | 0 |
 |---|---|---|---|---|
@@ -26,8 +26,9 @@ Built for Codegeist 2026 (Apps for Software Teams). Bonus category: Atlassian MC
 
 1. **Install** Origin on any Jira Cloud site you administer with the [installation link](https://developer.atlassian.com/console/install/27e718ad-8f4f-4aa1-8ffa-bd7a147764a9?signature=AYABeOY5L%2BGufukVOOqdemGpHg0AAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBCiuu2cuIG2HMpoReO6JPhAAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDMcpW8WvHJcvLxwtCAIBEIA7%2FUsFZ272hgwAkk%2BUQNyyFsupBtyorPB9MYmd0hyg7cEJfwCyZ36khYhq3n5jTGavb8XDtuG44H4JjZ0AB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgHaUcQs%2FaBN790WxkSSnqsGAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMW3mh5ggA51dA0dyCAgEQgDv2u%2F7R4te0C%2FmtoH4THp7vwLk372Hk5csYO%2BG%2BysKZBJiK4H7ZJBJM3KhD%2BFsqnbgHu0OlsdgPaeotyQAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEASzT9OE4sETC5EYzz%2FEcw38AAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAyxBYUSoQLy6BvLHewCARCAO%2BSXtpRx%2BkcCgzwNYHcVC2UFsmlrBmtp%2Brd8uDCcmG%2Bupcf31vMtpJwpj3NunuxNmiJ83l%2BH3q5Qq4G2AgAAAAAMAAAQAAAAAAAAAAAAAAAAAGwVefLQZcvIwwi0M8AYEmD%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADLM5traTlvMzba0QzBKTZ%2FUXhdHrki8YlRqdQnPnDk4Vk33Ax2zBpe2MsxjRelfH2N3Mm5QkI0%2BS9D9GgRoiQw6Nsw%3D&product=jira). A free site works.
 2. **Load the demo.** Create a company-managed Scrum space, then open **Settings (gear) → Apps → Origin** and click **Load demo data** with that space's key. No CI setup is needed.
-3. **Open a demo bug.** Search for **ZOOKEEPER-5052** (the issue keys on your site will differ), then open the **Origin** panel from the app icon under the issue title.
-4. **Optional, MCP.** To call the `origin-lookup` tool from an external MCP client, a site admin must first allow it. See [Use the MCP tool](#use-the-mcp-tool).
+3. **Open a demo bug.** The admin page then links two bugs to start with: **ZOOKEEPER-5052** (a fix still missing from the 3.8 branch) and **LANG-1286** (try *Not this one*). Open the **Origin** panel from the app icon under the issue title.
+4. **Ask the Rovo agent** (sites with Rovo). Open **Ask Rovo**, choose the **Origin Bug Lineage** agent and ask "Where did PAY-38 come from?" with the key of the ZOOKEEPER-5052 bug on your site, or "Which bugs in project PAY still need a backport?" with your space's key.
+5. **Optional, MCP.** To call `origin-lookup` and `origin-open-exposure` from an external MCP client, a site admin must first allow it. See [Use the MCP tool](#use-the-mcp-tool) and a [recorded session](docs/mcp-session.md).
 
 ## What it does
 
@@ -161,7 +162,7 @@ Origin exposes two read-only tools through Atlassian's `rovo:mcp` module, with t
 - `origin-lookup` (issue key): the likely cause with evidence, the releases that shipped it and the branches still missing the fix.
 - `origin-open-exposure` (project key): the traced bugs in a project whose suspected cause is still on a maintained branch without the fix, for backport planning.
 
-Both answer only about issues the calling user can see. Custom agents in Rovo Studio can use it. External MCP clients (Preview) need one admin step per site:
+Both answer only about issues the calling user can see. The built-in **Origin Bug Lineage** Rovo agent uses both, and custom agents in Rovo Studio can use them too. A [recorded session](docs/mcp-session.md) shows both tools answering on a real site. External MCP clients (Preview) need one admin step per site:
 
 1. In **Atlassian Administration**, go to **Apps → Sites → your site → Connected apps → Origin → Details**.
 2. Under **Tools**, turn on **Expose tools to MCP-compatible apps**.
@@ -169,7 +170,7 @@ Both answer only about issues the calling user can see. Custom agents in Rovo St
 
 Clients on Atlassian's supported list (for example ChatGPT and Claude) work by default. For any other client, an org admin adds its domain under **Atlassian Administration → Connectors → Atlassian MCP server → Domains**.
 
-**Try it from a terminal (no AI client needed).** `scripts/ask-origin.mjs` is a minimal MCP client. Run `npm install @modelcontextprotocol/sdk`, then `node scripts/ask-origin.mjs PLAT-38` (use your own issue key). It opens Atlassian's sign-in in your browser once, then calls `origin-lookup` and prints the likely cause, the releases that shipped it and the branches still missing the fix. Add `--json` for the raw tool output. It uses a `localhost` redirect, so an org admin may need to allow `localhost` under **Atlassian MCP server → Domains** if the sign-in page refuses it.
+**Try it from a terminal (no AI client needed).** `scripts/ask-origin.mjs` is a minimal MCP client. Run `npm install @modelcontextprotocol/sdk`, then `node scripts/ask-origin.mjs PLAT-38` (use your own issue key), or `node scripts/ask-origin.mjs --project PLAT` for the bugs in a project that still need a backport. It opens Atlassian's sign-in in your browser once, then calls the tool and prints the likely cause, the releases that shipped it and the branches still missing the fix. Add `--json` for the raw tool output. It uses a `localhost` redirect, so an org admin may need to allow `localhost` under **Atlassian MCP server → Domains** if the sign-in page refuses it.
 
 ## Develop
 
@@ -203,11 +204,11 @@ forge install --site <your-site>.atlassian.net --product jira
 
 | Criterion | Evidence |
 |---|---|
-| Technological implementation | [Frozen cause benchmark](#accuracy-measured-honestly) and [release and branch check](#releases-and-branches-checked-against-apaches-records); runner with `git blame -w -M -C`, test/doc/comment filters, `git cherry` and issue-key backport detection ([packages/](packages/)); Forge issue panel, admin page, HMAC-signed web trigger, encrypted secret storage, permission-checked writes, Rovo action exposed through `rovo:mcp` ([apps/forge/manifest.yml](apps/forge/manifest.yml)); CI with unit tests |
+| Technological implementation | [Frozen cause benchmark](#accuracy-measured-honestly) and [release and branch check](#releases-and-branches-checked-against-apaches-records); runner with `git blame -w -M -C`, test/doc/comment filters, `git cherry` and issue-key backport detection ([packages/](packages/)); Forge issue panel, admin page, HMAC-signed web trigger, encrypted secret storage, permission-checked writes, a Rovo agent (`rovo:agent`) and two read-only actions exposed through `rovo:mcp` ([apps/forge/manifest.yml](apps/forge/manifest.yml), [recorded MCP session](docs/mcp-session.md)); CI with unit tests |
 | Design | One panel per bug: cause with evidence, one-click confirm, releases, branches, "Not this one" ([screenshot](docs/images/origin-panel.jpg)) |
 | Potential impact | Correct *Affects versions* and backport decisions for teams that maintain release lines; [field scan](#field-scan-apache-zookeeper-kafka-and-hbase) on ZooKeeper, Kafka and HBase |
 | Quality of the idea | Bug lineage inside Jira: cause, shipped releases and branches still missing the fix, with a frozen benchmark ([accuracy](#accuracy-measured-honestly)) |
-| Presentation | [Demo video](https://youtu.be/7xs4LJ3GuVY), [judge guide](#for-judges-try-it-in-3-minutes), [limitations](#limitations) |
+| Presentation | [Demo video](https://youtu.be/RxLrbXQs2hs), [judge guide](#for-judges-try-it-in-3-minutes), [limitations](#limitations) |
 
 ## Licence
 

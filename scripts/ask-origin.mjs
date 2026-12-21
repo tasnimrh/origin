@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 // Ask Origin's MCP tool about a Jira bug from the terminal.
-// Usage: node scripts/ask-origin.mjs PLAT-38
+// Usage: node scripts/ask-origin.mjs PLAT-38          (origin-lookup for one bug)
+//        node scripts/ask-origin.mjs --project PLAT     (origin-open-exposure for a project)
 // Needs: npm install @modelcontextprotocol/sdk (in this folder or a parent).
-// Signs in through the browser the first time (OAuth), then calls `origin-lookup`.
+// Signs in through the browser the first time (OAuth), then calls the tool.
 
 import http from 'node:http';
 import { exec } from 'node:child_process';
@@ -16,7 +17,9 @@ import { UnauthorizedError } from '@modelcontextprotocol/sdk/client/auth.js';
 const SERVER = 'https://mcp.atlassian.com/forge/27e718ad-8f4f-4aa1-8ffa-bd7a147764a9';
 const PORT = 33418;
 const REDIRECT = `http://localhost:${PORT}/callback`;
-const issueKey = process.argv[2] || 'PLAT-38';
+const args = process.argv.slice(2);
+const projectKey = args.includes('--project') ? args[args.indexOf('--project') + 1] : null;
+const issueKey = projectKey ? null : (args.find((a) => !a.startsWith('--')) || 'PLAT-38');
 
 // Sign-in is cached next to this script so the browser step happens only once.
 const STORE = path.join(path.dirname(fileURLToPath(import.meta.url)), '.origin-mcp-auth.json');
@@ -77,21 +80,30 @@ async function connect() {
 
 const client = await connect();
 const { tools } = await client.listTools();
-const tool = tools.find((t) => t.name.includes('origin-lookup'));
+const wanted = projectKey ? 'origin-open-exposure' : 'origin-lookup';
+const tool = tools.find((t) => t.name.includes(wanted));
 if (!tool) {
-  console.error(`Origin's origin-lookup tool was not found. Tools offered: ${tools.map((t) => t.name).join(', ') || 'none'}.`);
+  console.error(`Origin's ${wanted} tool was not found. Tools offered: ${tools.map((t) => t.name).join(', ') || 'none'}.`);
   console.error('Check that Origin is installed and that "Expose tools to MCP-compatible apps" is on for this site.');
   await client.close();
   process.exit(1);
 }
+const input = projectKey ? { projectKey } : { issueKey };
 console.log(`Connected to Atlassian MCP server. Tool: ${tool.name}\n`);
-console.log(`> ${tool.name} { "issueKey": "${issueKey}" }\n`);
-const result = await client.callTool({ name: tool.name, arguments: { issueKey } });
+console.log(`> ${tool.name} ${JSON.stringify(input)}\n`);
+const result = await client.callTool({ name: tool.name, arguments: input });
 const text = (result.content || []).filter((p) => p.type === 'text').map((p) => p.text).join('\n');
 let data;
 try { data = JSON.parse(text); } catch { console.log(text); await client.close(); process.exit(0); }
 if (process.argv.includes('--json')) console.log(JSON.stringify(data, null, 2));
-else {
+else if (projectKey) {
+  console.log(`Project ${projectKey}: ${data.bugsWithOpenExposure} of ${data.tracedBugsChecked} traced bugs still need a backport`);
+  for (const b of data.bugs || []) {
+    console.log(`  ${b.issueKey}  ${b.summary}`);
+    console.log(`    ${b.causeStatus} cause ${b.cause.commit.slice(0, 8)}, ${b.affectedReleases} releases, missing the fix on: ${b.branchesMissingTheFix.join(', ')}`);
+  }
+  if (data.note) console.log(`\n${data.note}`);
+} else {
   const top = data.candidates[0];
   const list = (xs) => (xs && xs.length ? xs : null);
   console.log(`Bug ${data.issueKey}: fixed by ${data.fix.commit.slice(0, 8)} "${data.fix.title}"`);
