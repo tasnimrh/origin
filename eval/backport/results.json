@@ -1,0 +1,266 @@
+{
+  "schema": "origin.backport-results/1",
+  "cases": 24,
+  "clean": 13,
+  "conflict": 11,
+  "cleanShare": 54.2,
+  "rows": [
+    {
+      "issueKey": "ZOOKEEPER-5009",
+      "branch": "branch-3.8",
+      "fix": "8184fd1c6f9ca1cdad949ac2b6bb9249c17eb55f",
+      "branchTip": "5ae0e41811baecef241ba4644275ae1626bf9a72",
+      "filesChanged": 1,
+      "clean": true,
+      "conflictedFiles": []
+    },
+    {
+      "issueKey": "KAFKA-20542",
+      "branch": "4.0",
+      "fix": "56455183deefcd50f6b76f5dea5e84dd884274cb",
+      "branchTip": "89b0976decd51cf9b64491bf4ff0d13292a1a64a",
+      "filesChanged": 1,
+      "clean": false,
+      "conflictedFiles": [
+        "build.gradle"
+      ]
+    },
+    {
+      "issueKey": "KAFKA-20542",
+      "branch": "4.1",
+      "fix": "56455183deefcd50f6b76f5dea5e84dd884274cb",
+      "branchTip": "ae452ab35171c80f5600430adc9b8e57d3d1a36d",
+      "filesChanged": 1,
+      "clean": true,
+      "conflictedFiles": []
+    },
+    {
+      "issueKey": "KAFKA-20542",
+      "branch": "4.2",
+      "fix": "56455183deefcd50f6b76f5dea5e84dd884274cb",
+      "branchTip": "01f646597dd06913b5f61799a5cfbb6ce613a1cb",
+      "filesChanged": 1,
+      "clean": true,
+      "conflictedFiles": []
+    },
+    {
+      "issueKey": "KAFKA-19614",
+      "branch": "4.0",
+      "fix": "c293afc95822cc94f4492ce5811040d512d630c8",
+      "branchTip": "89b0976decd51cf9b64491bf4ff0d13292a1a64a",
+      "filesChanged": 1,
+      "clean": false,
+      "conflictedFiles": [
+        "jmh-benchmarks/src/main/java/org/apache/kafka/jmh/log/TestLinearWriteSpeed.java"
+      ]
+    },
+    {
+      "issueKey": "KAFKA-19614",
+      "branch": "4.1",
+      "fix": "c293afc95822cc94f4492ce5811040d512d630c8",
+      "branchTip": "ae452ab35171c80f5600430adc9b8e57d3d1a36d",
+      "filesChanged": 1,
+      "clean": false,
+      "conflictedFiles": [
+        "jmh-benchmarks/src/main/java/org/apache/kafka/jmh/log/TestLinearWriteSpeed.java"
+      ]
+    },
+    {
+      "issueKey": "KAFKA-20264",
+      "branch": "4.0",
+      "fix": "db3ece1042cd6d66af7a251f0caf502d4f9438f3",
+      "branchTip": "89b0976decd51cf9b64491bf4ff0d13292a1a64a",
+      "filesChanged": 2,
+      "clean": true,
+      "conflictedFiles": []
+    },
+    {
+      "issueKey": "KAFKA-20264",
+      "branch": "4.1",
+      "fix": "db3ece1042cd6d66af7a251f0caf502d4f9438f3",
+      "branchTip": "ae452ab35171c80f5600430adc9b8e57d3d1a36d",
+      "filesChanged": 2,
+      "clean": true,
+      "conflictedFiles": []
+    },
+    {
+      "issueKey": "KAFKA-20264",
+      "branch": "4.2",
+      "fix": "db3ece1042cd6d66af7a251f0caf502d4f9438f3",
+      "branchTip": "01f646597dd06913b5f61799a5cfbb6ce613a1cb",
+      "filesChanged": 2,
+      "clean": true,
+      "conflictedFiles": []
+    },
+    {
+      "issueKey": "KAFKA-20289",
+      "branch": "4.0",
+      "fix": "c04b2d99202dbc3fb9847d6b3b8cbd62ae1c2141",
+      "branchTip": "89b0976decd51cf9b64491bf4ff0d13292a1a64a",
+      "filesChanged": 9,
+      "clean": false,
+      "conflictedFiles": [
+        "clients/clients-integration-tests/src/test/java/org/apache/kafka/clients/admin/StaticBrokerConfigTest.java",
+        "core/src/main/scala/kafka/admin/ConfigCommand.scala",
+        "core/src/main/scala/kafka/server/ConfigHelper.scala",
+        "core/src/test/java/kafka/admin/ConfigCommandIntegrationTest.java",
+        "core/src/test/java/kafka/admin/DynamicGroupConfigIntegrationTest.java",
+        "group-coordinator/src/main/java/org/apache/kafka/coordinator/group/GroupConfig.java",
+        "group-coordinator/src/test/java/org/apache/kafka/coordinator/group/GroupConfigTest.java",
+        "server/src/main/java/org/apache/kafka/server/config/AbstractKafkaConfig.java"
+      ]
+    },
+    {
+      "issueKey": "KAFKA-20289",
+      "branch": "4.1",
+      "fix": "c04b2d99202dbc3fb9847d6b3b8cbd62ae1c2141",
+      "branchTip": "ae452ab35171c80f5600430adc9b8e57d3d1a36d",
+      "filesChanged": 9,
+      "clean": false,
+      "conflictedFiles": [
+        "core/src/main/scala/kafka/server/ConfigHelper.scala",
+        "group-coordinator/src/main/java/org/apache/kafka/coordinator/group/GroupConfig.java",
+        "group-coordinator/src/test/java/org/apache/kafka/coordinator/group/GroupConfigTest.java",
+        "server/src/main/java/org/apache/kafka/server/config/AbstractKafkaConfig.java",
+        "tools/src/test/java/org/apache/kafka/tools/ConfigCommandIntegrationTest.java"
+      ]
+    },
+    {
+      "issueKey": "KAFKA-20289",
+      "branch": "4.2",
+      "fix": "c04b2d99202dbc3fb9847d6b3b8cbd62ae1c2141",
+      "branchTip": "01f646597dd06913b5f61799a5cfbb6ce613a1cb",
+      "filesChanged": 9,
+      "clean": false,
+      "conflictedFiles": [
+        "group-coordinator/src/main/java/org/apache/kafka/coordinator/group/GroupConfig.java",
+        "group-coordinator/src/test/java/org/apache/kafka/coordinator/group/GroupConfigTest.java",
+        "server/src/main/java/org/apache/kafka/server/config/AbstractKafkaConfig.java",
+        "tools/src/test/java/org/apache/kafka/tools/ConfigCommandIntegrationTest.java"
+      ]
+    },
+    {
+      "issueKey": "KAFKA-20519",
+      "branch": "4.2",
+      "fix": "150f09f784ec11e97c9de1114b330e55eb9d240d",
+      "branchTip": "01f646597dd06913b5f61799a5cfbb6ce613a1cb",
+      "filesChanged": 2,
+      "clean": true,
+      "conflictedFiles": []
+    },
+    {
+      "issueKey": "KAFKA-20519",
+      "branch": "4.3",
+      "fix": "150f09f784ec11e97c9de1114b330e55eb9d240d",
+      "branchTip": "1f6dbe904831669a926a2e42e85b2e293304f52a",
+      "filesChanged": 2,
+      "clean": true,
+      "conflictedFiles": []
+    },
+    {
+      "issueKey": "KAFKA-17853",
+      "branch": "4.0",
+      "fix": "64cb839041facd4beddbb95656d0185807de8f3d",
+      "branchTip": "89b0976decd51cf9b64491bf4ff0d13292a1a64a",
+      "filesChanged": 9,
+      "clean": false,
+      "conflictedFiles": [
+        "clients/clients-integration-tests/src/test/java/org/apache/kafka/clients/consumer/PlaintextConsumerTest.java",
+        "clients/clients-integration-tests/src/test/java/org/apache/kafka/clients/consumer/ShareConsumerTest.java",
+        "clients/src/test/java/org/apache/kafka/clients/consumer/internals/ShareConsumeRequestManagerTest.java"
+      ]
+    },
+    {
+      "issueKey": "KAFKA-17853",
+      "branch": "4.1",
+      "fix": "64cb839041facd4beddbb95656d0185807de8f3d",
+      "branchTip": "ae452ab35171c80f5600430adc9b8e57d3d1a36d",
+      "filesChanged": 9,
+      "clean": false,
+      "conflictedFiles": [
+        "clients/clients-integration-tests/src/test/java/org/apache/kafka/clients/consumer/PlaintextConsumerTest.java",
+        "clients/src/test/java/org/apache/kafka/clients/consumer/internals/ShareConsumeRequestManagerTest.java"
+      ]
+    },
+    {
+      "issueKey": "KAFKA-18369",
+      "branch": "4.0",
+      "fix": "3f5b877b83618252360f39e7880b190f055abc0f",
+      "branchTip": "89b0976decd51cf9b64491bf4ff0d13292a1a64a",
+      "filesChanged": 5,
+      "clean": false,
+      "conflictedFiles": [
+        "docs/streams/upgrade-guide.md",
+        "streams/src/main/java/org/apache/kafka/streams/processor/internals/metrics/ThreadMetrics.java"
+      ]
+    },
+    {
+      "issueKey": "KAFKA-18369",
+      "branch": "4.1",
+      "fix": "3f5b877b83618252360f39e7880b190f055abc0f",
+      "branchTip": "ae452ab35171c80f5600430adc9b8e57d3d1a36d",
+      "filesChanged": 5,
+      "clean": false,
+      "conflictedFiles": [
+        "docs/streams/upgrade-guide.md",
+        "streams/src/main/java/org/apache/kafka/streams/processor/internals/metrics/ThreadMetrics.java"
+      ]
+    },
+    {
+      "issueKey": "KAFKA-18369",
+      "branch": "4.2",
+      "fix": "3f5b877b83618252360f39e7880b190f055abc0f",
+      "branchTip": "01f646597dd06913b5f61799a5cfbb6ce613a1cb",
+      "filesChanged": 5,
+      "clean": false,
+      "conflictedFiles": [
+        "streams/src/main/java/org/apache/kafka/streams/processor/internals/metrics/ThreadMetrics.java"
+      ]
+    },
+    {
+      "issueKey": "KAFKA-20017",
+      "branch": "4.0",
+      "fix": "edd35a693c77c53f4d423d18f9648f131649cde7",
+      "branchTip": "89b0976decd51cf9b64491bf4ff0d13292a1a64a",
+      "filesChanged": 1,
+      "clean": true,
+      "conflictedFiles": []
+    },
+    {
+      "issueKey": "KAFKA-20017",
+      "branch": "4.1",
+      "fix": "edd35a693c77c53f4d423d18f9648f131649cde7",
+      "branchTip": "ae452ab35171c80f5600430adc9b8e57d3d1a36d",
+      "filesChanged": 1,
+      "clean": true,
+      "conflictedFiles": []
+    },
+    {
+      "issueKey": "KAFKA-20017",
+      "branch": "4.2",
+      "fix": "edd35a693c77c53f4d423d18f9648f131649cde7",
+      "branchTip": "01f646597dd06913b5f61799a5cfbb6ce613a1cb",
+      "filesChanged": 1,
+      "clean": true,
+      "conflictedFiles": []
+    },
+    {
+      "issueKey": "KAFKA-20446",
+      "branch": "4.0",
+      "fix": "23bce3d4cab96306d107f41647f5d494bacf6862",
+      "branchTip": "89b0976decd51cf9b64491bf4ff0d13292a1a64a",
+      "filesChanged": 1,
+      "clean": true,
+      "conflictedFiles": []
+    },
+    {
+      "issueKey": "KAFKA-20446",
+      "branch": "4.1",
+      "fix": "23bce3d4cab96306d107f41647f5d494bacf6862",
+      "branchTip": "ae452ab35171c80f5600430adc9b8e57d3d1a36d",
+      "filesChanged": 1,
+      "clean": true,
+      "conflictedFiles": []
+    }
+  ]
+}
