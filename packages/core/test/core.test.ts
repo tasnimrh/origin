@@ -223,4 +223,13 @@ describe('validateReport', () => {
     expect(validateReport({ ...good, mode: 'other' }).ok).toBe(false);
     expect(validateReport({ ...good, repository: {} }).ok).toBe(false);
   });
+  it('accepts reports with or without backport checks, and rejects malformed ones', () => {
+    const clean = { branch: 'release/1.x', applies: 'clean', conflictedFiles: [] };
+    const conflict = { branch: 'release/2.x', applies: 'conflict', conflictedFiles: ['src/a.js'] };
+    expect(validateReport({ ...good, backports: [clean, conflict] }).ok).toBe(true);
+    expect(validateReport({ ...good, backports: 'clean' })).toEqual({ ok: false, error: 'bad backports' });
+    expect(validateReport({ ...good, backports: [{ ...clean, applies: 'maybe' }] })).toEqual({ ok: false, error: 'bad backports entry' });
+    expect(validateReport({ ...good, backports: [{ ...conflict, conflictedFiles: [1] }] }).ok).toBe(false);
+    expect(validateReport({ ...good, backports: [{ applies: 'clean', conflictedFiles: [] }] }).ok).toBe(false);
+  });
 });

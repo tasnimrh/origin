@@ -182,6 +182,51 @@ describe('analyze', () => {
     expect(report.missingFixBranches).toEqual(['release/1.2']);
   });
 
+  it('checks that the fix applies cleanly to each branch still missing it', async () => {
+    const report = await analyze({ repo, fix: ids.fix! });
+    expect(report.backports).toEqual([{ branch: 'release/1.2', applies: 'clean', conflictedFiles: [] }]);
+  });
+
+  it('names the conflicting files when the fix does not apply to a branch as is', async () => {
+    g('checkout', '-q', '-b', 'release/1.2-diverged', 'release/1.2');
+    commit('Cap the discount on the 1.2 line', {
+      'src/pricing.js': [
+        'export function total(items) {',
+        '  let sum = 0;',
+        '  for (const i of items) {',
+        '    sum += i.price * i.qty;',
+        '  }',
+        '  return sum;',
+        '}',
+        '',
+        'export function discount(sum) {',
+        '  if (sum  >  100 && sum < 10000) {',
+        '    return sum * 0.9;',
+        '  }',
+        '  return sum;',
+        '}',
+      ].join('\n'),
+    });
+    g('checkout', '-q', 'main');
+    try {
+      const report = await analyze({ repo, fix: ids.fix! });
+      expect(report.missingFixBranches).toEqual(['release/1.2', 'release/1.2-diverged']);
+      expect(report.backports).toEqual([
+        { branch: 'release/1.2', applies: 'clean', conflictedFiles: [] },
+        { branch: 'release/1.2-diverged', applies: 'conflict', conflictedFiles: ['src/pricing.js'] },
+      ]);
+      // The check writes nothing: the branch still points where it did.
+      expect(g('log', '-1', '--format=%s', 'release/1.2-diverged')).toBe('Cap the discount on the 1.2 line');
+    } finally {
+      g('branch', '-D', 'release/1.2-diverged');
+    }
+  });
+
+  it('leaves the backport check out when asked to skip it, or when no branch is missing the fix', async () => {
+    expect((await analyze({ repo, fix: ids.fix!, skipBackportCheck: true })).backports).toBeUndefined();
+    expect((await analyze({ repo, fix: ids.fix!, branchPatterns: ['nothing/*'] })).backports).toBeUndefined();
+  });
+
   it('ignores test files and comment lines', async () => {
     const report = await analyze({ repo, fix: ids.fix! });
     expect(report.stats.filesChanged).toBe(2);

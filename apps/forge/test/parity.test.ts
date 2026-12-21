@@ -46,6 +46,10 @@ const variants: unknown[] = [
   { ...report, candidates: [{ commit: 'b'.repeat(40), evidence: [] }] },
   { ...report, candidates: [{ ...report.candidates[0], exposure: { affectsVersions: ['v1'], missingFixBranches: [] } }] },
   { ...report, candidates: [{ ...report.candidates[0], exposure: { affectsVersions: 1 } }] },
+  { ...report, backports: [{ branch: 'r1', applies: 'clean', conflictedFiles: [] }] },
+  { ...report, backports: [{ branch: 'r1', applies: 'conflict', conflictedFiles: ['a.js'] }] },
+  { ...report, backports: [{ branch: 'r1', applies: 'other', conflictedFiles: [] }] },
+  { ...report, backports: {} },
   { ...report, stats: {} },
   { ...report, mode: 'x' },
 ];

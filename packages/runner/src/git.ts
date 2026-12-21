@@ -107,3 +107,32 @@ export async function hasKeyedBackport(repo: string, branch: string, since: stri
   );
   return out.trim().length > 0;
 }
+
+/**
+ * Whether `fix` applies to `branchRef` without a conflict, by the same three-way
+ * merge `git cherry-pick` performs (mainline parent as the base). Nothing is
+ * written to the branch: `git merge-tree --write-tree` only computes the result.
+ * Returns null when it cannot tell, for example with git older than 2.40.
+ */
+export async function cherryPickCheck(
+  repo: string,
+  branchRef: string,
+  fix: string,
+  fixParents: string[],
+): Promise<{ applies: 'clean' | 'conflict'; conflictedFiles: string[] } | null> {
+  const mainline = fixParents[0];
+  if (!mainline) return null;
+  const args = ['-C', repo, 'merge-tree', '--write-tree', '--name-only', `--merge-base=${mainline}`, branchRef, fix];
+  try {
+    await run('git', args, { maxBuffer: 64 * 1024 * 1024, encoding: 'utf8' });
+    return { applies: 'clean', conflictedFiles: [] };
+  } catch (error) {
+    const err = error as { code?: number; stdout?: string };
+    if (err.code !== 1 || typeof err.stdout !== 'string') return null;
+    // Output: the tree id, then one conflicted path per line, then a blank line and messages.
+    const lines = err.stdout.split('\n');
+    const end = lines.indexOf('', 1);
+    const files = lines.slice(1, end === -1 ? undefined : end).map((s) => s.trim()).filter(Boolean);
+    return { applies: 'conflict', conflictedFiles: [...new Set(files)] };
+  }
+}

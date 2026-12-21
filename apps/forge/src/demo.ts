@@ -93,6 +93,13 @@ export const DEMO_REPORTS: OriginReport[] = [
     "missingFixBranches": [
       "release"
     ],
+    "backports": [
+      {
+        "branch": "release",
+        "applies": "clean",
+        "conflictedFiles": []
+      }
+    ],
     "stats": {
       "filesChanged": 2,
       "filesTraced": 1,
@@ -424,6 +431,16 @@ export const DEMO_REPORTS: OriginReport[] = [
     ],
     "affectsVersions": [],
     "missingFixBranches": [],
+    "backports": [
+      {
+        "branch": "LANG_4_X",
+        "applies": "conflict",
+        "conflictedFiles": [
+          "src/main/java/org/apache/commons/lang3/AnnotationUtils.java",
+          "src/main/java/org/apache/commons/lang3/builder/AbstractReflection.java"
+        ]
+      }
+    ],
     "stats": {
       "filesChanged": 4,
       "filesTraced": 2,
@@ -1479,6 +1496,34 @@ export const DEMO_REPORTS: OriginReport[] = [
       "LANG_2_X",
       "LANG_4_X"
     ],
+    "backports": [
+      {
+        "branch": "LANG_2_2_X",
+        "applies": "conflict",
+        "conflictedFiles": [
+          "src/changes/changes.xml",
+          "src/main/java/org/apache/commons/lang3/RandomStringUtils.java",
+          "src/test/java/org/apache/commons/lang3/RandomStringUtilsTest.java"
+        ]
+      },
+      {
+        "branch": "LANG_2_X",
+        "applies": "conflict",
+        "conflictedFiles": [
+          "src/changes/changes.xml",
+          "src/main/java/org/apache/commons/lang/RandomStringUtils.java",
+          "src/test/java/org/apache/commons/lang3/RandomStringUtilsTest.java"
+        ]
+      },
+      {
+        "branch": "LANG_4_X",
+        "applies": "conflict",
+        "conflictedFiles": [
+          "src/changes/changes.xml",
+          "src/main/java/org/apache/commons/lang3/RandomStringUtils.java"
+        ]
+      }
+    ],
     "stats": {
       "filesChanged": 3,
       "filesTraced": 1,
@@ -1710,6 +1755,13 @@ export const DEMO_REPORTS: OriginReport[] = [
     "missingFixBranches": [
       "branch-3.8"
     ],
+    "backports": [
+      {
+        "branch": "branch-3.8",
+        "applies": "clean",
+        "conflictedFiles": []
+      }
+    ],
     "stats": {
       "filesChanged": 1,
       "filesTraced": 1,
@@ -1911,6 +1963,16 @@ export const DEMO_REPORTS: OriginReport[] = [
     "missingFixBranches": [
       "branch-3.8"
     ],
+    "backports": [
+      {
+        "branch": "branch-3.8",
+        "applies": "conflict",
+        "conflictedFiles": [
+          "zookeeper-website/app/pages/_docs/docs/_mdx/admin-ops/administrators-guide/configuration-parameters.mdx",
+          "zookeeper-website/app/pages/_docs/docs/_mdx/developer/programmers-guide/bindings.mdx"
+        ]
+      }
+    ],
     "stats": {
       "filesChanged": 6,
       "filesTraced": 1,
@@ -2065,6 +2127,15 @@ export const DEMO_REPORTS: OriginReport[] = [
     ],
     "missingFixBranches": [
       "branch-3.8"
+    ],
+    "backports": [
+      {
+        "branch": "branch-3.8",
+        "applies": "conflict",
+        "conflictedFiles": [
+          "zookeeper-server/src/test/java/org/apache/zookeeper/test/SaslAuthRequiredMultiClientTest.java"
+        ]
+      }
     ],
     "stats": {
       "filesChanged": 5,

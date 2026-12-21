@@ -174,3 +174,14 @@ export async function createIssuesBulk(issues: NewIssue[]): Promise<string[]> {
   if (keys.length !== issues.length) throw new JiraError(`Jira created ${keys.length} of ${issues.length} issues`, 500);
   return keys;
 }
+
+/** Issues matching a JQL query that the current user can see (at most `max`). */
+export async function searchIssues(jql: string, max = 20): Promise<{ key: string; fields: { summary: string } }[]> {
+  const res = await api.asUser().requestJira(route`/rest/api/3/search/jql`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: JSON.stringify({ jql, fields: ['summary'], maxResults: max }),
+  });
+  const body = await json<{ issues?: { key: string; fields: { summary: string } }[] }>(res, 'Searching issues');
+  return body.issues ?? [];
+}

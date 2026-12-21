@@ -110,3 +110,83 @@ export function adf(paragraphs: (string | { text: string; href?: string; code?: 
     })),
   };
 }
+
+// ---------------------------------------------------------------------------
+// Backports: one plan per branch still missing the fix. Shared by the panel
+// preview, the task Origin creates, and the read-only MCP tool, so all three
+// say the same thing.
+// ---------------------------------------------------------------------------
+
+export interface BackportView {
+  branch: string;
+  applies: 'clean' | 'conflict' | 'unknown';
+  conflictedFiles: string[];
+}
+
+export function backportFor(
+  report: { backports?: { branch: string; applies: 'clean' | 'conflict'; conflictedFiles: string[] }[] },
+  branch: string,
+): BackportView {
+  const check = report.backports?.find((b) => b.branch === branch);
+  return check ? { branch, applies: check.applies, conflictedFiles: check.conflictedFiles } : { branch, applies: 'unknown', conflictedFiles: [] };
+}
+
+export function backportSummary(bugKey: string, branch: string): string {
+  return `Backport ${bugKey} fix to ${branch}`;
+}
+
+/** Commands for a person or a coding agent to try the backport on a local branch. Nothing is pushed. */
+export function backportCommands(bugKey: string, fixCommit: string, branch: string): string[] {
+  const local = `backport/${bugKey}-${branch}`.replace(/[^A-Za-z0-9._/-]/g, '-');
+  return ['git fetch origin', `git switch -c ${local} ${shellWord(`origin/${branch}`)}`, `git cherry-pick -x ${shellWord(fixCommit)}`];
+}
+
+/** Git allows characters such as ; $ and | in branch names, so anything unusual is quoted before an agent runs it. */
+function shellWord(value: string): string {
+  return /^[A-Za-z0-9._/@+-]+$/.test(value) ? value : `'${value.replace(/'/g, `'\\''`)}'`;
+}
+
+export function backportStatusText(view: BackportView): string {
+  if (view.applies === 'clean') {
+    return `The fix applies to ${view.branch} without a conflict (checked with the same three-way merge git cherry-pick does). Build and run the tests before merging.`;
+  }
+  if (view.applies === 'conflict') {
+    const n = view.conflictedFiles.length;
+    return `The fix conflicts on ${view.branch} in ${n} file${n === 1 ? '' : 's'}: ${view.conflictedFiles.join(', ')}. A person needs to adapt it.`;
+  }
+  return `Origin could not check whether the fix applies to ${view.branch} as is. Try it on a local branch.`;
+}
+
+export function backportDescription(args: {
+  bugKey: string;
+  view: BackportView;
+  repository: string;
+  fix: { commit: string; title: string; url?: string };
+}) {
+  const { bugKey, view, repository, fix } = args;
+  return adf([
+    `Origin found that ${view.branch} still contains the suspected cause of ${bugKey} and not its fix.`,
+    [{ text: 'Fix: ' }, { text: shortSha(fix.commit), href: fix.url, code: true }, { text: ` "${fix.title}" in ${repository}.` }],
+    backportStatusText(view),
+    'To try it on a local branch:',
+    ...backportCommands(bugKey, fix.commit, view.branch).map((c) => [{ text: c, code: true }]),
+    `Created by Origin from ${bugKey}. A person reviews, tests and merges the backport.`,
+  ]);
+}
+
+/** Task, then Story, then any standard type that is not a bug. */
+export function chooseTaskType<T extends { name: string; subtask: boolean }>(types: T[]): T | null {
+  const standard = types.filter((t) => !t.subtask);
+  return (
+    standard.find((t) => /^task$/i.test(t.name)) ??
+    standard.find((t) => /^story$/i.test(t.name)) ??
+    standard.find((t) => !/^bug$/i.test(t.name)) ??
+    standard[0] ??
+    null
+  );
+}
+
+/** "Relates to" for the backport task. */
+export function chooseRelatesType(types: LinkType[]): LinkType | null {
+  return types.find((t) => /^relates$/i.test(t.name)) ?? types.find((t) => /relat/i.test(t.name) || /relat/i.test(t.outward)) ?? null;
+}

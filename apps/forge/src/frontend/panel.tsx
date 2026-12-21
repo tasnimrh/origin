@@ -19,7 +19,7 @@ import ForgeReconciler, {
   xcss,
 } from '@forge/react';
 import { invoke } from '@forge/bridge';
-import { exposureOf, normaliseVersion } from '../lib/logic';
+import { backportCommands, backportFor, backportStatusText, backportSummary, exposureOf, normaliseVersion } from '../lib/logic';
 import type { OriginReport, ReportCandidate } from '../lib/report';
 import type { Decision } from '../index';
 
@@ -29,6 +29,7 @@ interface PanelData {
   denied?: boolean;
   decision?: Decision;
   visibleIssues?: Record<string, string>;
+  backportTasks?: Record<string, string>;
   canEdit?: boolean;
 }
 
@@ -193,6 +194,7 @@ const App = () => {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [preview, setPreview] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -411,14 +413,71 @@ const App = () => {
       )}
 
       {lead && exposure && (
-        <Stack space="space.050">
+        <Stack space="space.100">
           <Heading size="xsmall">Branches still missing the fix</Heading>
           {exposure.missingFixBranches.length === 0 ? (
             <Text>No maintained release branch carries this candidate without the fix.</Text>
           ) : (
-            <SectionMessage appearance="warning">
-              <Text>{`These branches contain the suspected cause and not the fix (or a backport of it): ${exposure.missingFixBranches.join(', ')}`}</Text>
-            </SectionMessage>
+            <>
+              <Text>These branches contain the suspected cause and not the fix (or a backport of it).</Text>
+              {exposure.missingFixBranches.map((branch) => {
+                const view = backportFor(report, branch);
+                const task = data.backportTasks?.[branch];
+                return (
+                  <Inline key={branch} space="space.100" alignBlock="center" shouldWrap>
+                    <Lozenge appearance="removed">{branch}</Lozenge>
+                    {view.applies === 'clean' && <Lozenge appearance="success">Fix applies cleanly</Lozenge>}
+                    {view.applies === 'conflict' && (
+                      <Lozenge appearance="moved">{`Conflicts in ${plural(view.conflictedFiles.length, 'file')}`}</Lozenge>
+                    )}
+                    {task ? (
+                      <Link href={`/browse/${task}`}>{`Backport task ${task}`}</Link>
+                    ) : (
+                      <Button
+                        appearance="subtle"
+                        isDisabled={!canEdit || busy !== null}
+                        onClick={() => {
+                          setNotice(null);
+                          setPreview(preview === branch ? null : branch);
+                        }}
+                      >
+                        Create backport task
+                      </Button>
+                    )}
+                  </Inline>
+                );
+              })}
+              {preview && exposure.missingFixBranches.includes(preview) && !data.backportTasks?.[preview] && (
+                <SectionMessage appearance="information" title={backportSummary(data.issueKey, preview)}>
+                  <Stack space="space.100">
+                    <Text>A task in this project, linked to this bug, with the fix commit and these details:</Text>
+                    <Text>{backportStatusText(backportFor(report, preview))}</Text>
+                    <CodeBlock text={backportCommands(data.issueKey, report.fix.commit, preview).join('\n')} language="bash" showLineNumbers={false} />
+                    <Inline space="space.100">
+                      <LoadingButton
+                        appearance="primary"
+                        isDisabled={busy !== null}
+                        isLoading={busy === 'createBackportTask'}
+                        onClick={async () => {
+                          await act('createBackportTask', { commit: lead.commit, branch: preview }, (r) => {
+                            const res = r as { key: string; existed: boolean };
+                            return res.existed
+                              ? `A backport task for ${preview} already exists: ${res.key}. No new task was created.`
+                              : `Created ${res.key} for ${preview}${(r as { linked?: boolean }).linked ? ' and linked it to this bug' : ''}.`;
+                          });
+                          setPreview(null);
+                        }}
+                      >
+                        Create task
+                      </LoadingButton>
+                      <Button appearance="subtle" isDisabled={busy !== null} onClick={() => setPreview(null)}>
+                        Cancel
+                      </Button>
+                    </Inline>
+                  </Stack>
+                </SectionMessage>
+              )}
+            </>
           )}
         </Stack>
       )}

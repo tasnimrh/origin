@@ -6,6 +6,7 @@ import {
   addAffectsVersions,
   addComment,
   canEditIssue,
+  createIssue,
   createIssuesBulk,
   createLink,
   createVersion,
@@ -15,8 +16,25 @@ import {
   isJiraAdmin,
   linkTypes,
   projectVersions,
+  searchIssues,
 } from './jira';
-import { adf, chooseLinkType, exposureOf, findReversedLinkId, linkDirection, matchVersions, shortSha, versionNameForTag } from './lib/logic';
+import {
+  adf,
+  backportCommands,
+  backportDescription,
+  backportFor,
+  backportStatusText,
+  backportSummary,
+  chooseLinkType,
+  chooseRelatesType,
+  chooseTaskType,
+  exposureOf,
+  findReversedLinkId,
+  linkDirection,
+  matchVersions,
+  shortSha,
+  versionNameForTag,
+} from './lib/logic';
 import { isIssueKey, type OriginReport, trimReport, validateReport } from './lib/report';
 import { header, SIGNATURE_HEADER, TIMESTAMP_HEADER, verify } from './lib/signature';
 import { DEMO_REPORTS } from './demo';
@@ -33,6 +51,8 @@ export interface Decision {
   rejected: string[];
   confirmed?: { commit: string; by: string; at: string; linkedTo: string | null; causal: boolean };
   versionsApplied?: { names: string[]; commit?: string; total?: number; by: string; at: string };
+  /** Backport tasks Origin created, by branch. */
+  backportTasks?: Record<string, { key: string; by: string; at: string }>;
 }
 
 const reportKey = (issueKey: string) => `report:${issueKey}`;
@@ -138,9 +158,33 @@ resolver.define('getPanel', async ({ context }) => {
     report,
     decision,
     visibleIssues: visible,
+    backportTasks: await visibleBackportTasks(decision),
     canEdit: await canEditIssue(issueKey),
   };
 });
+
+/** Backport tasks Origin recorded for this bug that still exist and that the user can see, by branch. */
+async function visibleBackportTasks(decision: Decision, branches?: string[]): Promise<Record<string, string>> {
+  const found: Record<string, string> = {};
+  for (const [branch, task] of Object.entries(decision.backportTasks ?? {})) {
+    if (branches && !branches.includes(branch)) continue;
+    if (await getIssue('user', task.key)) found[branch] = task.key;
+  }
+  return found;
+}
+
+/** An open task with the same summary, for example after "Start over" cleared Origin's record. */
+async function existingBackportTask(issueKey: string, projectKey: string, branch: string): Promise<string | null> {
+  const summary = backportSummary(issueKey, branch);
+  const quoted = summary.replace(/["\\]/g, ' ');
+  try {
+    const hits = await searchIssues(`project = "${projectKey}" AND summary ~ "\\"${quoted}\\"" AND statusCategory != Done ORDER BY created DESC`);
+    return hits.find((h) => h.fields.summary.trim() === summary)?.key ?? null;
+  } catch {
+    // Search is a second line of defence only; the stored record is the first.
+    return null;
+  }
+}
 
 resolver.define('rejectCandidate', async ({ payload, context }) => {
   const issueKey = panelIssueKey(context as ResolverContext);
@@ -273,6 +317,61 @@ resolver.define('applyVersions', async ({ payload, context }) => {
     failed,
     notAttempted: toCreate.length - attempted.length,
   };
+});
+
+resolver.define('createBackportTask', async ({ payload, context }) => {
+  const ctx = context as ResolverContext;
+  const issueKey = panelIssueKey(ctx);
+  if (!(await canEditIssue(issueKey))) throw new Error('You need permission to edit and link this issue.');
+  const report = await kvs.get<OriginReport>(reportKey(issueKey));
+  if (!report) throw new Error('No Origin report for this issue.');
+  const p = payload as { commit?: string; branch?: string };
+  const commit = String(p.commit ?? '');
+  const branch = String(p.branch ?? '');
+  const exposure = exposureOf(report, commit);
+  if (!exposure || !exposure.missingFixBranches.includes(branch)) {
+    throw new Error(`${branch || 'That branch'} is not missing the fix for the selected cause.`);
+  }
+  const issue = await getIssue('user', issueKey);
+  if (!issue) throw new Error('Issue not found.');
+
+  // Never create a second task for the same branch: check the stored record, then Jira itself.
+  const decision = await loadDecision(issueKey, report.fix.commit);
+  const recorded = (await visibleBackportTasks(decision, [branch]))[branch];
+  const existing = recorded ?? (await existingBackportTask(issueKey, issue.fields.project.key, branch));
+  if (existing) {
+    decision.backportTasks = { ...decision.backportTasks, [branch]: decision.backportTasks?.[branch] ?? { key: existing, by: 'found', at: new Date().toISOString() } };
+    await kvs.set(decisionKey(issueKey), decision);
+    return { key: existing, existed: true };
+  }
+
+  const project = await getProject(issue.fields.project.key);
+  const type = project ? chooseTaskType(project.issueTypes) : null;
+  if (!project || !type) throw new Error('This project has no issue type Origin can use for a backport task.');
+  const view = backportFor(report, branch);
+  const key = await createIssue(
+    project.id,
+    type.id,
+    backportSummary(issueKey, branch),
+    backportDescription({ bugKey: issueKey, view, repository: report.repository.name, fix: report.fix }),
+  );
+  let linked = false;
+  try {
+    const relates = chooseRelatesType(await linkTypes());
+    if (relates) {
+      await createLink(relates.name, key, issueKey);
+      linked = true;
+    }
+  } catch {
+    // The task exists either way; the comment below names it.
+  }
+  await addComment(
+    issueKey,
+    adf([[{ text: `Origin: backport task ${key} created for ${branch}${linked ? ' and linked to this bug' : ''}. ` }, { text: backportStatusText(view) }]]),
+  );
+  decision.backportTasks = { ...decision.backportTasks, [branch]: { key, by: ctx.accountId ?? 'unknown', at: new Date().toISOString() } };
+  await kvs.set(decisionKey(issueKey), decision);
+  return { key, existed: false, linked };
 });
 
 resolver.define('getAdmin', async ({ context }) => {
@@ -520,5 +619,56 @@ export async function openExposure(payload: { projectKey?: string }) {
     tracedBugsChecked: found.length,
     bugsWithOpenExposure: exposed.length,
     bugs: exposed.slice(0, MAX_RESULTS),
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Third read-only tool: a backport plan per branch still missing the fix, for
+// a person or a coding agent. Also exposed through rovo:mcp. It never writes:
+// the agent applies the commands on a local branch and a person reviews.
+// ---------------------------------------------------------------------------
+
+export async function backportPlan(payload: { issueKey?: string; branch?: string }) {
+  const issueKey = String(payload?.issueKey ?? '').trim().toUpperCase();
+  if (!isIssueKey(issueKey)) return `"${issueKey}" is not a Jira issue key.`;
+  const wanted = String(payload?.branch ?? '').trim();
+  const issue = await getIssue('user', issueKey);
+  if (!issue) return `Issue ${issueKey} was not found or you do not have access to it.`;
+  const report = await kvs.get<OriginReport>(reportKey(issueKey));
+  if (!report) return `Origin has no trace for ${issueKey} yet. It is created when the fix is merged and the runner reports it.`;
+  const decision = await loadDecision(issueKey, report.fix.commit);
+  const lead =
+    (decision.confirmed && report.candidates.find((c) => c.commit === decision.confirmed!.commit)) ||
+    report.candidates.find((c) => !decision.rejected.includes(c.commit));
+  if (!lead) return `Origin has no remaining suspected cause for ${issueKey}, so it cannot tell which branches still need the fix.`;
+  const exposure = exposureOf(report, lead.commit);
+  if (!exposure) return `Releases and branches were not worked out for the current suspected cause of ${issueKey}.`;
+  let branches = exposure.missingFixBranches;
+  if (wanted) {
+    if (!branches.includes(wanted)) {
+      return JSON.stringify({ issueKey, branch: wanted, missingTheFix: false, note: `Origin does not list ${wanted} as missing the fix. Branches missing it: ${branches.join(', ') || 'none'}.` });
+    }
+    branches = [wanted];
+  }
+  const tasks = await visibleBackportTasks(decision, branches);
+  return JSON.stringify({
+    issueKey,
+    note: 'A plan, not a change: Origin writes nothing. Apply it on a local branch, build and run the tests; a person reviews and merges. The cause is a lead from repository history for a person to confirm.',
+    repository: report.repository.name,
+    fix: { commit: report.fix.commit, title: report.fix.title, url: report.fix.url ?? null },
+    cause: { commit: lead.commit, title: lead.title, status: decision.confirmed ? 'confirmed' : 'suggested' },
+    branches: branches.map((b) => {
+      const view = backportFor(report, b);
+      return {
+        branch: b,
+        applies: view.applies,
+        conflictedFiles: view.conflictedFiles,
+        summary: backportStatusText(view),
+        commands: backportCommands(issueKey, report.fix.commit, b),
+        backportTask: tasks[b] ?? null,
+      };
+    }),
+    nextStep:
+      'applies "clean": apply the commands on a local branch, build and run the tests, then ask a person to review. applies "conflict": hand the branch to a person with the listed files. applies "unknown": try the commands on a local branch and stop at the first conflict.',
   });
 }

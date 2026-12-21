@@ -46,6 +46,25 @@ modules:
           type: string
           required: true
           description: The Jira project key, for example SHOP.
+    - key: origin-backport-plan
+      name: Plan the backport of a bug's fix
+      function: backportPlan
+      actionVerb: GET
+      description: >-
+        For a Jira bug, returns a backport plan for each maintained branch still
+        missing the fix: whether the fix commit applies cleanly or which files
+        conflict, the git commands to try it locally, and any backport task. Read-only.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: The Jira key of the bug, for example SHOP-12.
+        branch:
+          title: Branch
+          type: string
+          required: false
+          description: Optional. One branch to plan for, for example release/2.x.
   rovo:agent:
     - key: origin-agent
       name: Origin Bug Lineage
@@ -60,21 +79,25 @@ modules:
         Say clearly that the cause is a lead from repository history for a person to confirm, not a verdict.
         If the action finds no trace, say that Origin has no trace for that issue yet. Never invent commits, versions or branches.
         When the user asks which bugs in a project still need a backport, call origin-open-exposure with the project key and list each bug with its branches.
+        When the user asks how to backport a fix, call origin-backport-plan with the issue key. For each branch, say whether the fix applies cleanly or which files conflict, give the commands, and name any backport task. Never say a backport was made: Origin only plans it.
         If the user does not give an issue key or project key, ask for one.
       conversationStarters:
         - Where did this bug come from?
         - Which releases shipped this bug?
         - Which branches still lack the fix?
         - Which bugs in this project still need a backport?
+        - How do we backport this fix?
       actions:
         - origin-lookup
         - origin-open-exposure
+        - origin-backport-plan
   rovo:mcp:
     - key: origin-mcp
       name: Origin
       tools:
         - origin-lookup
         - origin-open-exposure
+        - origin-backport-plan
   function:
     - key: resolver
       handler: index.resolver
@@ -84,6 +107,8 @@ modules:
       handler: index.lookup
     - key: openExposure
       handler: index.openExposure
+    - key: backportPlan
+      handler: index.backportPlan
 resources:
   - key: panel
     path: src/frontend/panel.tsx

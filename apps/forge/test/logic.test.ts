@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
   adf,
+  backportCommands,
+  backportFor,
+  backportStatusText,
+  chooseRelatesType,
+  chooseTaskType,
   chooseLinkType,
   currentCandidateIndex,
   findReversedLinkId,
@@ -123,5 +128,41 @@ describe('per-candidate releases', () => {
     expect(exposureOf(r, 'b')).toEqual({ affectsVersions: ['v2'], missingFixBranches: [] });
     expect(exposureOf(r, 'c')).toBeNull();
     expect(exposureOf(r, 'zzz')).toBeNull();
+  });
+});
+
+describe('backport helpers', () => {
+  it('picks Task, then Story, then any non-bug standard type, never a sub-task', () => {
+    const t = (name: string, subtask = false) => ({ id: name, name, subtask });
+    expect(chooseTaskType([t('Bug'), t('Story'), t('Task')])?.name).toBe('Task');
+    expect(chooseTaskType([t('Bug'), t('Story')])?.name).toBe('Story');
+    expect(chooseTaskType([t('Sub-task', true), t('Bug'), t('Epic')])?.name).toBe('Epic');
+    expect(chooseTaskType([t('Sub-task', true)])).toBeNull();
+  });
+
+  it('prefers the "Relates" link type', () => {
+    const types = [
+      { id: '1', name: 'Blocks', inward: 'is blocked by', outward: 'blocks' },
+      { id: '2', name: 'Relates', inward: 'relates to', outward: 'relates to' },
+    ];
+    expect(chooseRelatesType(types)?.name).toBe('Relates');
+    expect(chooseRelatesType([types[0]!])).toBeNull();
+  });
+
+  it('builds safe local branch names and the cherry-pick command', () => {
+    expect(backportCommands('PAY-38', 'abc123', 'release/2.x')).toEqual([
+      'git fetch origin',
+      'git switch -c backport/PAY-38-release/2.x origin/release/2.x',
+      'git cherry-pick -x abc123',
+    ]);
+    expect(backportCommands('PAY-38', 'abc', 'hot;rm -rf ~')[1]).toBe("git switch -c backport/PAY-38-hot-rm--rf-- 'origin/hot;rm -rf ~'");
+    expect(backportCommands('PAY-38', 'abc', "it's")[1]).toBe("git switch -c backport/PAY-38-it-s 'origin/it'\\''s'");
+  });
+
+  it('says plainly whether the fix applies, and never claims more', () => {
+    const report = { backports: [{ branch: 'r1', applies: 'conflict' as const, conflictedFiles: ['a.js', 'b.js'] }] };
+    expect(backportStatusText(backportFor(report, 'r1'))).toBe('The fix conflicts on r1 in 2 files: a.js, b.js. A person needs to adapt it.');
+    expect(backportFor(report, 'r2').applies).toBe('unknown');
+    expect(backportFor({}, 'r1').applies).toBe('unknown');
   });
 });

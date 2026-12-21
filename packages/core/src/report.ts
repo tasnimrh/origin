@@ -20,6 +20,14 @@ export interface ReportCandidate {
   exposure?: { affectsVersions: string[]; missingFixBranches: string[] };
 }
 
+/** Whether the original fix commit applies to a branch that still lacks it, by the same three-way merge `git cherry-pick` does. */
+export interface BackportCheck {
+  branch: string;
+  applies: 'clean' | 'conflict';
+  /** Files with a conflict, when it does not apply cleanly. */
+  conflictedFiles: string[];
+}
+
 export interface OriginReport {
   schema: typeof REPORT_SCHEMA;
   generatedAt: string;
@@ -38,6 +46,8 @@ export interface OriginReport {
   affectsVersions: string[];
   /** Maintained branches that contain the top candidate and lack the fix (or an equivalent patch). */
   missingFixBranches: string[];
+  /** One entry per branch missing the fix, for any candidate. Absent when the runner's git cannot check. */
+  backports?: BackportCheck[];
   stats: {
     filesChanged: number;
     filesTraced: number;
@@ -100,6 +110,14 @@ export function validateReport(value: unknown): Result {
   }
   if (!isStringList(r.affectsVersions, 2000) || !isStringList(r.missingFixBranches, 2000)) {
     return { ok: false, error: 'bad version or branch lists' };
+  }
+  if (r.backports !== undefined) {
+    if (!Array.isArray(r.backports) || r.backports.length > 100) return { ok: false, error: 'bad backports' };
+    for (const b of r.backports) {
+      if (!isObject(b) || !isString(b.branch) || (b.applies !== 'clean' && b.applies !== 'conflict') || !isStringList(b.conflictedFiles, 500)) {
+        return { ok: false, error: 'bad backports entry' };
+      }
+    }
   }
   const st = r.stats;
   if (!isObject(st) || !isCount(st.filesChanged) || !isCount(st.filesTraced) || !isCount(st.linesTraced) || !isCount(st.linesSkipped)) {

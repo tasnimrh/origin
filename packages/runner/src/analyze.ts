@@ -13,6 +13,7 @@ import {
 } from '@origin/core';
 import {
   branchesContaining,
+  cherryPickCheck,
   commitMeta,
   git,
   hasEquivalentFix,
@@ -51,6 +52,8 @@ export interface AnalyzeOptions {
   /** How many top candidates get their own releases and branches worked out (default 3). */
   exposureCandidates?: number;
   skipReleaseInfo?: boolean;
+  /** Skip checking whether the fix applies cleanly to each branch missing it. */
+  skipBackportCheck?: boolean;
 }
 
 export const DEFAULT_BRANCH_PATTERNS = [
@@ -105,7 +108,7 @@ export async function analyze(options: AnalyzeOptions): Promise<OriginReport> {
   const meta = await commitMeta(repo, fix);
   const fixIssue = options.issueKey ?? extractIssueKeys(`${meta.subject}\n${meta.body}`, options.projects)[0] ?? null;
 
-  const base: Omit<OriginReport, 'candidates' | 'affectsVersions' | 'missingFixBranches' | 'mode' | 'stats'> = {
+  const base: Omit<OriginReport, 'candidates' | 'affectsVersions' | 'missingFixBranches' | 'backports' | 'mode' | 'stats'> = {
     schema: REPORT_SCHEMA,
     generatedAt: new Date().toISOString(),
     repository: { name: options.repositoryName ?? repo.split('/').filter(Boolean).pop() ?? 'repository', url: options.repositoryUrl },
@@ -197,6 +200,7 @@ export async function analyze(options: AnalyzeOptions): Promise<OriginReport> {
 
   // Releases and branches depend on which commit introduced the bug, so they are worked out per
   // candidate (for the top few), and the panel shows the set for whichever candidate is selected.
+  const branchRefs = new Map<string, string>();
   const exposureFor = async (bugCommit: string) => {
     const withBug = await tagsContaining(repo, bugCommit);
     const versions: string[] = [];
@@ -210,6 +214,7 @@ export async function analyze(options: AnalyzeOptions): Promise<OriginReport> {
     const bugBranches = (await branchesContaining(repo, bugCommit)).filter((b) => matchesBranch(b, patterns));
     const seen = new Set<string>();
     const branches: string[] = [];
+    // Remember the real ref behind each branch name, for the backport check below.
     for (const branch of bugBranches) {
       if (fixBranches.has(branch)) continue;
       const name = branch.includes('/') && branch.startsWith('origin/') ? branch.slice('origin/'.length) : branch;
@@ -218,6 +223,7 @@ export async function analyze(options: AnalyzeOptions): Promise<OriginReport> {
       if (fixIssue && (await hasKeyedBackport(repo, branch, bugCommit, fixIssue))) continue;
       seen.add(name);
       branches.push(name);
+      if (!branchRefs.has(name)) branchRefs.set(name, branch);
     }
     return { affectsVersions: versions, missingFixBranches: branches.sort() };
   };
@@ -230,6 +236,16 @@ export async function analyze(options: AnalyzeOptions): Promise<OriginReport> {
     fixBranches = new Set(await branchesContaining(repo, fix));
     for (const c of candidates.slice(0, options.exposureCandidates ?? 3)) c.exposure = await exposureFor(c.commit);
   }
+  // For every branch missing the fix (under any candidate), does the fix apply there as is?
+  let backports: OriginReport['backports'];
+  if (!options.skipBackportCheck && branchRefs.size > 0) {
+    const checks: NonNullable<OriginReport['backports']> = [];
+    for (const [name, ref] of [...branchRefs.entries()].sort(([a], [b]) => a.localeCompare(b))) {
+      const check = await cherryPickCheck(repo, ref, fix, fixParents);
+      if (check) checks.push({ branch: name, ...check });
+    }
+    if (checks.length > 0) backports = checks;
+  }
   const affectsVersions = candidates[0]?.exposure?.affectsVersions ?? [];
   const missingFixBranches = candidates[0]?.exposure?.missingFixBranches ?? [];
 
@@ -239,6 +255,7 @@ export async function analyze(options: AnalyzeOptions): Promise<OriginReport> {
     candidates,
     affectsVersions,
     missingFixBranches,
+    ...(backports ? { backports } : {}),
     stats: {
       filesChanged: changes.length,
       filesTraced: targets.size,

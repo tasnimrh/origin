@@ -58,17 +58,22 @@ const jiraState = {
   nextIssue: 1,
   bulkCalls: 0,
   failBulkAfter: null as number | null,
+  created: [] as { summary: string; issueTypeId: string; description: unknown }[],
+  searchHits: [] as { key: string; fields: { summary: string } }[],
 };
 
 vi.mock('../src/jira', () => ({
   JiraError: class extends Error {},
   getIssue: async (_who: string, key: string) =>
     jiraState.issues.has(key)
-      ? { key, fields: { summary: `summary ${key}`, project: { id: '100' }, issuelinks: jiraState.links, versions: [] } }
+      ? { key, fields: { summary: `summary ${key}`, project: { id: '100', key: 'DEMO' }, issuelinks: jiraState.links, versions: [] } }
       : null,
   canEditIssue: async () => jiraState.canEdit,
   isJiraAdmin: async () => true,
-  linkTypes: async () => [{ id: '4', name: 'Problem/Incident', inward: 'is caused by', outward: 'causes' }],
+  linkTypes: async () => [
+    { id: '4', name: 'Problem/Incident', inward: 'is caused by', outward: 'causes' },
+    { id: '5', name: 'Relates', inward: 'relates to', outward: 'relates to' },
+  ],
   // Records the link from the bug's point of view; storesReversed simulates Jira storing it the other way round.
   createLink: async (typeName: string, inwardKey: string, outwardKey: string) => {
     const other = inwardKey === 'BUG-1' ? outwardKey : inwardKey;
@@ -91,6 +96,13 @@ vi.mock('../src/jira', () => ({
     key === 'DEMO'
       ? { id: '10000', key: 'DEMO', name: 'Demo', issueTypes: [{ id: '1', name: 'Bug', subtask: false }, { id: '2', name: 'Task', subtask: false }] }
       : null,
+  createIssue: async (_projectId: string, issueTypeId: string, summary: string, description: unknown) => {
+    const key = `DEMO-${jiraState.nextIssue++}`;
+    jiraState.created.push({ summary, issueTypeId, description });
+    jiraState.issues.add(key);
+    return key;
+  },
+  searchIssues: async () => jiraState.searchHits,
   createIssuesBulk: async (issues: unknown[]) => {
     jiraState.bulkCalls += 1;
     if (jiraState.failBulkAfter !== null && jiraState.bulkCalls > jiraState.failBulkAfter) throw new Error('timeout');
@@ -98,7 +110,7 @@ vi.mock('../src/jira', () => ({
   },
 }));
 
-const { ingest, lookup, openExposure } = await import('../src/index');
+const { ingest, lookup, openExposure, backportPlan } = await import('../src/index');
 
 const report = {
   schema: 'origin.report/1',
@@ -138,6 +150,8 @@ beforeEach(() => {
   jiraState.comments = [];
   jiraState.canEdit = true;
   jiraState.storesReversed = false;
+  jiraState.created = [];
+  jiraState.searchHits = [];
 });
 
 describe('ingest web trigger', () => {
@@ -385,5 +399,88 @@ describe('hardening', () => {
     await expect(definitions.applyVersions!({ payload: { commit: 'd'.repeat(40) }, context: panelContext })).rejects.toThrow(
       /not available/,
     );
+  });
+});
+
+describe('backports', () => {
+  const withChecks = {
+    ...report,
+    missingFixBranches: ['release/1.1', 'release/1.2'],
+    backports: [
+      { branch: 'release/1.1', applies: 'clean', conflictedFiles: [] },
+      { branch: 'release/1.2', applies: 'conflict', conflictedFiles: ['a.js'] },
+    ],
+  };
+  const commit = 'b'.repeat(40);
+
+  beforeEach(() => {
+    store.set('report:BUG-1', withChecks);
+  });
+
+  it('creates one linked Task per branch, with the fix and the cherry-pick check, and comments on the bug', async () => {
+    const res = (await definitions.createBackportTask!({ payload: { commit, branch: 'release/1.1' }, context: panelContext })) as { key: string; existed: boolean; linked: boolean };
+    expect(res.existed).toBe(false);
+    expect(res.linked).toBe(true);
+    expect(jiraState.created).toHaveLength(1);
+    expect(jiraState.created[0]!.summary).toBe('Backport BUG-1 fix to release/1.1');
+    expect(jiraState.created[0]!.issueTypeId).toBe('2');
+    const text = JSON.stringify(jiraState.created[0]!.description);
+    expect(text).toContain('without a conflict');
+    expect(text).toContain(`git cherry-pick -x ${'a'.repeat(40)}`);
+    expect(jiraState.links.some((l) => l.type.name === 'Relates')).toBe(true);
+    expect(JSON.stringify(jiraState.comments)).toContain(`backport task ${res.key} created for release/1.1`);
+  });
+
+  it('never creates a second task for the same branch, even after the record is cleared', async () => {
+    const first = (await definitions.createBackportTask!({ payload: { commit, branch: 'release/1.1' }, context: panelContext })) as { key: string };
+    const again = (await definitions.createBackportTask!({ payload: { commit, branch: 'release/1.1' }, context: panelContext })) as { key: string; existed: boolean };
+    expect(again).toMatchObject({ key: first.key, existed: true });
+    store.delete('decision:BUG-1');
+    jiraState.searchHits = [{ key: first.key, fields: { summary: 'Backport BUG-1 fix to release/1.1' } }];
+    const third = (await definitions.createBackportTask!({ payload: { commit, branch: 'release/1.1' }, context: panelContext })) as { key: string; existed: boolean };
+    expect(third).toMatchObject({ key: first.key, existed: true });
+    expect(jiraState.created).toHaveLength(1);
+  });
+
+  it('refuses branches that are not missing the fix, unknown candidates, and users who cannot edit', async () => {
+    await expect(definitions.createBackportTask!({ payload: { commit, branch: 'main' }, context: panelContext })).rejects.toThrow(/not missing the fix/);
+    await expect(definitions.createBackportTask!({ payload: { commit: 'c'.repeat(40), branch: 'release/1.1' }, context: panelContext })).rejects.toThrow(/not missing the fix/);
+    jiraState.canEdit = false;
+    await expect(definitions.createBackportTask!({ payload: { commit, branch: 'release/1.1' }, context: panelContext })).rejects.toThrow(/permission/);
+    expect(jiraState.created).toHaveLength(0);
+  });
+
+  it('the panel shows backport tasks that still exist', async () => {
+    const { key } = (await definitions.createBackportTask!({ payload: { commit, branch: 'release/1.2' }, context: panelContext })) as { key: string };
+    const panel = (await definitions.getPanel!({ payload: {}, context: panelContext })) as { backportTasks: Record<string, string> };
+    expect(panel.backportTasks).toEqual({ 'release/1.2': key });
+    jiraState.issues.delete(key);
+    const after = (await definitions.getPanel!({ payload: {}, context: panelContext })) as { backportTasks: Record<string, string> };
+    expect(after.backportTasks).toEqual({});
+  });
+
+  it('the backport plan tool says per branch whether the fix applies, with commands, and writes nothing', async () => {
+    const plan = JSON.parse((await backportPlan({ issueKey: 'bug-1' })) as string);
+    expect(plan.branches.map((b: { branch: string; applies: string }) => `${b.branch}:${b.applies}`)).toEqual(['release/1.1:clean', 'release/1.2:conflict']);
+    expect(plan.branches[1].conflictedFiles).toEqual(['a.js']);
+    expect(plan.branches[0].commands[2]).toBe(`git cherry-pick -x ${'a'.repeat(40)}`);
+    expect(plan.cause.status).toBe('suggested');
+    expect(jiraState.created).toHaveLength(0);
+    expect(jiraState.comments).toHaveLength(0);
+  });
+
+  it('the backport plan tool filters by branch, says when a branch is not missing the fix, and hides invisible issues', async () => {
+    const one = JSON.parse((await backportPlan({ issueKey: 'BUG-1', branch: 'release/1.2' })) as string);
+    expect(one.branches).toHaveLength(1);
+    const none = JSON.parse((await backportPlan({ issueKey: 'BUG-1', branch: 'main' })) as string);
+    expect(none.missingTheFix).toBe(false);
+    expect(await backportPlan({ issueKey: 'NOPE-9' })).toMatch(/not found or you do not have access/);
+    expect(await backportPlan({ issueKey: 'not a key' })).toMatch(/is not a Jira issue key/);
+  });
+
+  it('reports "unknown" for reports made before the cherry-pick check existed', async () => {
+    store.set('report:BUG-1', report);
+    const plan = JSON.parse((await backportPlan({ issueKey: 'BUG-1' })) as string);
+    expect(plan.branches).toEqual([expect.objectContaining({ branch: 'release/1.1', applies: 'unknown' })]);
   });
 });
