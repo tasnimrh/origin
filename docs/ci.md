@@ -2,7 +2,7 @@
 
 The runner traces a fix when it lands on your main branch and sends a signed report to your Origin app. It needs:
 
-- **full history:** shallow clones can't be blamed
+- **full history:** shallow clones cannot be blamed
 - **all branches and tags:** used for "Shipped in" and "Branches still missing the fix"
 - **two secured variables:** `ORIGIN_URL` (the web trigger URL) and `ORIGIN_SECRET`, both from **Apps → Origin** in Jira
 

@@ -24,7 +24,7 @@ A hit means the branch still carries the exact code the fix replaced. It does no
 
 Two C-client fixes reached branch-3.10 but not branch-3.9 or branch-3.8.
 
-**Kafka.** Kafka backports to recent release lines by policy. None of its 25 hits is a gap where an older and a newer branch have the fix but a branch between them doesn't. What Origin adds here is the exposure list: which shipped lines still carry each bug. That is what *Affects versions* should say. For example:
+**Kafka.** Kafka backports to recent release lines by policy. None of its 25 hits is a gap where an older and a newer branch have the fix but a branch between them does not. What Origin adds here is the exposure list: which shipped lines still carry each bug. That is what *Affects versions* should say. For example:
 - KAFKA-20774, "Fix ScramDelta.apply() dropping SCRAM users", is fixed on trunk only, and the buggy lines are present on 3.9 through 4.4.
 - KAFKA-19629, a Kafka Streams deadlock, is in the same position.
 

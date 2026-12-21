@@ -49,13 +49,13 @@ merge to main ──► CI step: origin-runner (git blame on a full clone)
 ```
 
 - **`packages/core`.** Diff and `git blame` parsing, filters, ranking, the report schema and request signing. It has no dependencies.
-- **`packages/runner`.** The `origin-runner` CLI. For each code line the fix removed or changed, it blames the line just before the fix, using `-w -M -C` so that whitespace changes, moves and copies don't take the blame. It skips:
+- **`packages/runner`.** The `origin-runner` CLI. For each code line the fix removed or changed, it blames the line just before the fix, using `-w -M -C` so that whitespace changes, moves and copies do not take the blame. It skips:
   - test, documentation and lockfile paths
   - blank, comment-only and punctuation-only lines
   - commits authored after the bug was reported (when `--reported` is given)
 
   It then ranks commits by the share of lines they wrote. When a fix only adds code, it looks at the lines around the additions and marks the result low confidence. Release tags and branches come from `git for-each-ref --contains`. A branch counts as fixed if it has a cherry-pick of the fix (`git cherry`) or any later commit naming the fix's Jira key, because hand-adapted backports change the patch.
-- **`apps/forge`.** A Jira-only Forge app (UI Kit). A Forge app can't hold both Jira site scopes and Bitbucket workspace scopes, so the trace runs in your CI, where it gets real `git blame` and isn't limited by Forge's time limits. Origin analyses history inside your CI pipeline and never uploads the repository. Only a signed report is sent to Forge storage. It holds commit metadata, short evidence excerpts (at most 12 lines per candidate) and release information.
+- **`apps/forge`.** A Jira-only Forge app (UI Kit). A Forge app cannot hold both Jira site scopes and Bitbucket workspace scopes, so the trace runs in your CI, where it gets real `git blame` and is not limited by Forge's time limits. Origin analyses history inside your CI pipeline and never uploads the repository. Only a signed report is sent to Forge storage. It holds commit metadata, short evidence excerpts (at most 12 lines per candidate) and release information.
 
 Security:
 - Reports are accepted only when signed with the per-site secret, which is stored with Forge `setSecret`.
@@ -80,9 +80,9 @@ Security:
 What the numbers say:
 
 - **Origin's first pick was right 31 times out of 52** (95% interval roughly 46% to 72%).
-- **Against the naive "last commit to touch the file" approach:** Origin was right where it was wrong 15 times, and the reverse happened 7 times. That favours Origin, but with 52 cases the gap isn't statistically significant (sign test, p ≈ 0.13).
-- **Against plain B-SZZ:** the two were the same in all but 5 cases (3 to 2). Origin's filters don't make it measurably more accurate. What they do is cut false candidates: set precision is 45% against 40%.
-- **What this means:** treat the panel as a strong lead with evidence, not a verdict. That's why every link needs a person to click *Confirm*.
+- **Against the naive "last commit to touch the file" approach:** Origin was right where it was wrong 15 times, and the reverse happened 7 times. That favours Origin, but with 52 cases the gap is not statistically significant (sign test, p ≈ 0.13).
+- **Against plain B-SZZ:** the two were the same in all but 5 cases (3 to 2). Origin's filters do not make it measurably more accurate. What they do is cut false candidates: set precision is 45% against 40%.
+- **What this means:** treat the panel as a strong lead with evidence, not a verdict. That is why every link needs a person to click *Confirm*.
 
 The dataset is the developer-informed SZZ oracle (Rosa et al., ICSE 2021; MIT licence; see `eval/data/README.md`). Here, developers themselves confirmed which commit introduced each bug.
 - The 60 cases were drawn with a fixed salted hash.
@@ -198,7 +198,7 @@ forge install --site <your-site>.atlassian.net --product jira
 - The issue key comes from the fix commit's message. Squash merges keep it when your merge message names the issue.
 - Rejecting a candidate after applying its Affects versions does not remove those versions from the issue. Review the field yourself if you change the cause.
 - Backports are recognised when they are patch-equivalent (`git cherry`) or name the fix's issue key. A heavily rewritten backport without the key is still reported as missing.
-- Accuracy was measured on 52 cases. That's enough to show the panel is useful as a lead, and not enough for fine comparisons.
+- Accuracy was measured on 52 cases. That is enough to show the panel is useful as a lead, and not enough for fine comparisons.
 
 ## Where each judging criterion is evidenced
 
