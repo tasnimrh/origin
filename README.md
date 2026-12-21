@@ -4,6 +4,8 @@
 
 **Demo video (2:48):** [youtu.be/7xs4LJ3GuVY](https://youtu.be/7xs4LJ3GuVY)
 
+![The Origin panel on a ZooKeeper bug: the confirmed cause with its evidence, the releases that shipped it with Affects Versions applied, and the 3.8 maintenance branch still missing the fix.](docs/images/origin-panel.jpg)
+
 Teams fix a bug and close the ticket. Three questions usually stay open:
 
 1. Which change caused it, and under which ticket? (So the cause can be reviewed, and the team learns from it.)
