@@ -6,6 +6,10 @@
 
 ![The Origin panel on a ZooKeeper bug: the confirmed cause with its evidence, the releases that shipped it with Affects Versions applied, and the 3.8 maintenance branch still missing the fix.](docs/images/origin-panel.jpg)
 
+| 59.6% | 52 | 3 | 3 min | 0 |
+|---|---|---|---|---|
+| first-pick accuracy on developer-confirmed bug origins ([evidence](#accuracy-measured-honestly)) | real bugs in a frozen, hashed test set ([manifest](eval/MANIFEST.json)) | live Apache projects field-tested ([details](#field-scan-apache-zookeeper-kafka-and-hbase)) | from install to a traced demo bug ([judge guide](#for-judges-try-it-in-3-minutes)) | repositories uploaded to Atlassian; only a signed report with a few evidence lines ([privacy](docs/privacy.md)) |
+
 Teams fix a bug and close the ticket. Three questions usually stay open:
 
 1. Which change caused it, and under which ticket? (So the cause can be reviewed, and the team learns from it.)
@@ -165,6 +169,16 @@ forge install --site <your-site>.atlassian.net --product jira
 - Rejecting a candidate after applying its Affects versions does not remove those versions from the issue. Review the field yourself if you change the cause.
 - Backports are recognised when they are patch-equivalent (`git cherry`) or name the fix's issue key. A heavily rewritten backport without the key is still reported as missing.
 - Accuracy was measured on 52 cases. That's enough to show the panel is useful as a lead, and not enough for fine comparisons.
+
+## Where each judging criterion is evidenced
+
+| Criterion | Evidence |
+|---|---|
+| Technological implementation | Runner with `git blame -w -M -C`, test/doc/comment filters, `git cherry` and issue-key backport detection ([packages/](packages/)); Forge issue panel, admin page, HMAC-signed web trigger, encrypted secret storage, permission-checked writes, Rovo action exposed through `rovo:mcp` ([apps/forge/manifest.yml](apps/forge/manifest.yml)); CI with unit tests |
+| Design | One panel per bug: cause with evidence, one-click confirm, releases, branches, "Not this one" ([screenshot](docs/images/origin-panel.jpg)) |
+| Potential impact | Correct *Affects versions* and backport decisions for teams that maintain release lines; [field scan](#field-scan-apache-zookeeper-kafka-and-hbase) on ZooKeeper, Kafka and HBase |
+| Quality of the idea | Bug lineage inside Jira: cause, shipped releases and branches still missing the fix, with a frozen benchmark ([accuracy](#accuracy-measured-honestly)) |
+| Presentation | [Demo video](https://youtu.be/7xs4LJ3GuVY), [judge guide](#for-judges-try-it-in-3-minutes), [limitations](#limitations) |
 
 ## Licence
 
