@@ -2,6 +2,8 @@
 
 **When a bug fix merges, Origin shows the team which change introduced the bug, which releases shipped it, and which maintained branches still lack the fix, inside the Jira issue.**
 
+Codegeist 2026 asks for apps that help teams build with context and ship with confidence. After a fix merges, the context a team needs is already in Git: what caused the bug, which releases shipped it, which branches still carry it. Origin brings that context into Jira, so the team cuts the next patch release knowing which branches still need the fix.
+
 **Demo video (3:13):** [youtu.be/RxLrbXQs2hs](https://youtu.be/RxLrbXQs2hs)
 
 ![The Origin panel on a ZooKeeper bug: 22 affected releases, 1 branch missing the fix and a confirmed cause, then the lineage from the confirmed origin (2019) through the releases that shipped it and the fix (2026) to the 3.8 branch that still lacks it.](docs/images/origin-panel.jpg)
@@ -9,6 +11,8 @@
 | 59.6% | 52 of 52 | 3 | 3 min | 0 |
 |---|---|---|---|---|
 | first-pick accuracy on developer-confirmed bug origins ([evidence](#accuracy-measured-honestly)) | branch verdicts matching Apache's recorded fix versions ([check](#releases-and-branches-checked-against-apaches-records)) | live Apache projects field-tested ([details](#field-scan-apache-zookeeper-kafka-and-hbase)) | from install to a traced demo bug ([judge guide](#for-judges-try-it-in-3-minutes)) | repositories uploaded to Atlassian; only a signed report with a few evidence lines ([privacy](docs/privacy.md)) |
+
+Every accuracy number here comes from real Apache bugs, frozen and hashed before the first run.
 
 Teams fix a bug and close the ticket. Three questions usually stay open:
 
@@ -169,6 +173,12 @@ Both answer only about issues the calling user can see. The built-in **Origin Bu
 3. Add `https://mcp.atlassian.com/forge/27e718ad-8f4f-4aa1-8ffa-bd7a147764a9` as a remote MCP server in your client, and sign in when asked.
 
 Clients on Atlassian's supported list (for example ChatGPT and Claude) work by default. For any other client, an org admin adds its domain under **Atlassian Administration → Connectors → Atlassian MCP server → Domains**.
+
+**When an agent should ask Origin.** The tools fit three moments in a release cycle:
+
+- **When a bug is closed:** call `origin-lookup` to see the likely cause and the releases to list under *Affects versions*.
+- **Before tagging a patch release:** call `origin-open-exposure` for the bugs that still need a backport to that branch.
+- **Before calling a release safe:** check that its branch is not in any open bug's list of branches missing the fix.
 
 **Try it from a terminal (no AI client needed).** `scripts/ask-origin.mjs` is a minimal MCP client. Run `npm install @modelcontextprotocol/sdk`, then `node scripts/ask-origin.mjs PLAT-38` (use your own issue key), or `node scripts/ask-origin.mjs --project PLAT` for the bugs in a project that still need a backport. It opens Atlassian's sign-in in your browser once, then calls the tool and prints the likely cause, the releases that shipped it and the branches still missing the fix. Add `--json` for the raw tool output. It uses a `localhost` redirect, so an org admin may need to allow `localhost` under **Atlassian MCP server → Domains** if the sign-in page refuses it.
 
