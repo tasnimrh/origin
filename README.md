@@ -2,6 +2,8 @@
 
 **When a bug fix merges, Origin shows the team which change introduced the bug, which releases shipped it, and which maintained branches still lack the fix, inside the Jira issue.**
 
+**Demo video (2:48):** [youtu.be/7xs4LJ3GuVY](https://youtu.be/7xs4LJ3GuVY)
+
 Teams fix a bug and close the ticket. Three questions usually stay open:
 
 1. Which change caused it, and under which ticket? (So the cause can be reviewed, and the team learns from it.)
