@@ -1,4 +1,4 @@
-# Origin
+# Origin: Bug Lineage for Jira
 
 **When a bug fix merges, Origin shows the team which change introduced the bug, which releases shipped it, and which maintained branches still lack the fix, inside the Jira issue.**
 
