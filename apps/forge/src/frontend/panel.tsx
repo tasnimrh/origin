@@ -85,16 +85,22 @@ const tileStyle = xcss({
   padding: 'space.150',
 });
 
-const stepStyle = xcss({
-  backgroundColor: 'elevation.surface.sunken',
+const alertTileStyle = xcss({
+  backgroundColor: 'color.background.danger',
   borderRadius: 'border.radius',
-  paddingBlock: 'space.100',
-  paddingInline: 'space.150',
+  padding: 'space.150',
 });
 
-function Tile({ value, label }: { value: string; label: string }) {
+const stepTone = {
+  origin: xcss({ backgroundColor: 'color.background.information', borderColor: 'color.border.information', borderStyle: 'solid', borderWidth: 'border.width', borderRadius: 'border.radius', paddingBlock: 'space.100', paddingInline: 'space.150' }),
+  neutral: xcss({ backgroundColor: 'color.background.neutral', borderColor: 'color.border', borderStyle: 'solid', borderWidth: 'border.width', borderRadius: 'border.radius', paddingBlock: 'space.100', paddingInline: 'space.150' }),
+  fix: xcss({ backgroundColor: 'color.background.success', borderColor: 'color.border.success', borderStyle: 'solid', borderWidth: 'border.width', borderRadius: 'border.radius', paddingBlock: 'space.100', paddingInline: 'space.150' }),
+  danger: xcss({ backgroundColor: 'color.background.danger', borderColor: 'color.border.danger', borderStyle: 'solid', borderWidth: 'border.width', borderRadius: 'border.radius', paddingBlock: 'space.100', paddingInline: 'space.150' }),
+};
+
+function Tile({ value, label, alert = false }: { value: string; label: string; alert?: boolean }) {
   return (
-    <Box xcss={tileStyle}>
+    <Box xcss={alert ? alertTileStyle : tileStyle}>
       <Stack space="space.025">
         <Heading size="medium">{value}</Heading>
         <Text size="small">{label}</Text>
@@ -103,9 +109,9 @@ function Tile({ value, label }: { value: string; label: string }) {
   );
 }
 
-function Step({ label, children }: { label: string; children: React.ReactNode }) {
+function Step({ label, tone, children }: { label: string; tone: keyof typeof stepTone; children: React.ReactNode }) {
   return (
-    <Box xcss={stepStyle}>
+    <Box xcss={stepTone[tone]}>
       <Stack space="space.025">
         <Text size="small">
           <Strong>{label}</Strong>
@@ -120,11 +126,13 @@ const Arrow = () => <Text size="small">{'\u2193'}</Text>;
 
 /** At-a-glance summary and the bug's lineage, built only from the stored report. */
 function Lineage({
+  issueKey,
   report,
   lead,
   confirmed,
   exposure,
 }: {
+  issueKey: string;
   report: OriginReport;
   lead: ReportCandidate;
   confirmed: boolean;
@@ -133,20 +141,20 @@ function Lineage({
   const releases = exposure ? byVersion(exposure.affectsVersions) : null;
   const branches = exposure ? exposure.missingFixBranches : null;
   const originTicket = lead.issueKeys[0];
-  const fixKey = report.fix.issueKey;
+  const fixKey = report.fix.issueKey && report.fix.issueKey === issueKey ? 'this bug' : report.fix.issueKey;
   return (
     <Stack space="space.100">
       <Inline space="space.100" shouldWrap>
         <Tile value={releases ? String(releases.length) : '-'} label={releases?.length === 1 ? 'affected release' : 'affected releases'} />
-        <Tile value={branches ? String(branches.length) : '-'} label={branches?.length === 1 ? 'branch missing the fix' : 'branches missing the fix'} />
+        <Tile value={branches ? String(branches.length) : '-'} label={branches?.length === 1 ? 'branch missing the fix' : 'branches missing the fix'} alert={Boolean(branches && branches.length > 0)} />
         <Tile value={confirmed ? 'Confirmed' : 'Unconfirmed'} label="cause" />
       </Inline>
       <Stack space="space.050">
-        <Step label={confirmed ? 'CONFIRMED ORIGIN' : 'LIKELY ORIGIN'}>
+        <Step label={confirmed ? 'CONFIRMED ORIGIN' : 'LIKELY ORIGIN'} tone="origin">
           <Text>{[short(lead.commit), originTicket, lead.date.slice(0, 4)].filter(Boolean).join(' \u00b7 ')}</Text>
         </Step>
         <Arrow />
-        <Step label="SHIPPED IN">
+        <Step label="SHIPPED IN" tone="neutral">
           <Text>
             {releases === null
               ? 'Worked out for the top three candidates only'
@@ -158,11 +166,11 @@ function Lineage({
           </Text>
         </Step>
         <Arrow />
-        <Step label="FIX">
+        <Step label="FIX" tone="fix">
           <Text>{[short(report.fix.commit), fixKey, report.fix.date.slice(0, 4)].filter(Boolean).join(' \u00b7 ')}</Text>
         </Step>
         <Arrow />
-        <Step label="STILL MISSING THE FIX">
+        <Step label="STILL MISSING THE FIX" tone={branches && branches.length > 0 ? 'danger' : branches ? 'fix' : 'neutral'}>
           {branches === null ? (
             <Text>Worked out for the top three candidates only</Text>
           ) : branches.length === 0 ? (
@@ -269,7 +277,7 @@ const App = () => {
         </SectionMessage>
       )}
 
-      {lead && <Lineage report={report} lead={lead} confirmed={Boolean(confirmed)} exposure={exposure} />}
+      {lead && <Lineage issueKey={data.issueKey} report={report} lead={lead} confirmed={Boolean(confirmed)} exposure={exposure} />}
 
       {lead && (
         <SectionMessage
