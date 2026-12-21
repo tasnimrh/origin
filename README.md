@@ -158,6 +158,8 @@ forge install --site <your-site>.atlassian.net --product jira
 - Bugs that come from missing code, configuration or environment have no line to blame. Origin then says it has nothing to trace, or gives a low-confidence lead.
 - A large refactor between the bug and the fix can take the blame. `-M -C` moves the blame back to the real origin when the code was moved or copied, not when it was rewritten.
 - The issue key comes from the fix commit's message. Squash merges keep it when your merge message names the issue.
+- Rejecting a candidate after applying its Affects versions does not remove those versions from the issue. Review the field yourself if you change the cause.
+- Backports are recognised when they are patch-equivalent (`git cherry`) or name the fix's issue key. A heavily rewritten backport without the key is still reported as missing.
 - Accuracy was measured on 52 cases. That's enough to show the panel is useful as a lead, and not enough for fine comparisons.
 
 ## Licence

@@ -77,7 +77,13 @@ async function connect() {
 
 const client = await connect();
 const { tools } = await client.listTools();
-const tool = tools.find((t) => t.name.includes('origin-lookup')) || tools[0];
+const tool = tools.find((t) => t.name.includes('origin-lookup'));
+if (!tool) {
+  console.error(`Origin's origin-lookup tool was not found. Tools offered: ${tools.map((t) => t.name).join(', ') || 'none'}.`);
+  console.error('Check that Origin is installed and that "Expose tools to MCP-compatible apps" is on for this site.');
+  await client.close();
+  process.exit(1);
+}
 console.log(`Connected to Atlassian MCP server. Tool: ${tool.name}\n`);
 console.log(`> ${tool.name} { "issueKey": "${issueKey}" }\n`);
 const result = await client.callTool({ name: tool.name, arguments: { issueKey } });
