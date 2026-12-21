@@ -16,7 +16,7 @@ const BUG = /\b(fix|fixes|fixed|bug|npe|nullpointer|incorrect|wrong|leak|race|de
 
 export const PROJECTS = [
   { key: 'ZOOKEEPER', clone: 'zookeeper.git', main: 'master', branches: ['branch-3.8', 'branch-3.9'], tags: 'release-3.*,!*-rc*,!release-3.9.7-*' },
-  { key: 'KAFKA', clone: 'kafka.git', main: 'trunk', branches: ['4.0', '4.1', '4.2', '4.3'], tags: '[0-9]*.[0-9]*.[0-9]*,!*-rc*,!*candidate*' },
+  { key: 'KAFKA', clone: 'kafka.git', main: 'trunk', branches: ['4.0', '4.1', '4.2', '4.3'], tags: '*.*.*,!*-rc*,!*candidate*,!kafka-*' },
   { key: 'HBASE', clone: 'hbase.git', main: 'master', branches: ['branch-2.5', 'branch-2.6', 'branch-3'], tags: 'rel/2.*,rel/3.*' },
 ];
 

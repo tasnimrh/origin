@@ -24,7 +24,7 @@
         "4.2",
         "4.3"
       ],
-      "tags": "[0-9]*.[0-9]*.[0-9]*,!*-rc*,!*candidate*"
+      "tags": "*.*.*,!*-rc*,!*candidate*,!kafka-*"
     },
     {
       "key": "HBASE",
