@@ -17,7 +17,7 @@ All of it lives in Forge storage, which is hosted by Atlassian, on the site wher
 ## What Origin does not do
 
 - It does not send data outside Atlassian on its own. The app declares no external network access.
-- If a site admin turns on **Expose tools to MCP-compatible apps** for Origin, AI clients that a user has authorized can call Origin's read-only lookup tool. They then receive report data (commits, evidence excerpts, versions and branches) for issues that user can see in Jira. This is off by default.
+- If a site admin turns on **Expose tools to MCP-compatible apps** for Origin, AI clients that a user has authorized can call Origin's two read-only tools (lookup for one issue, open exposure for a project). They then receive report data (commits, evidence excerpts, versions and branches) for issues that user can see in Jira. This is off by default. The Origin Bug Lineage Rovo agent uses the same read-only tools inside Rovo, under the same permission rule, and stores nothing new.
 - It does not upload your repository. The analysis runs in your own CI. Only the signed report above, with short evidence excerpts (at most 12 lines per candidate), is sent, and only to your site.
 - It does not copy personal data to any system outside Atlassian. Account IDs stay in Forge storage on your site.
 

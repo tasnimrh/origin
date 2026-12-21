@@ -12,7 +12,20 @@ vi.mock('@forge/kvs', () => ({
     delete: async (k: string) => void store.delete(k),
     getSecret: async (k: string) => secrets.get(k),
     setSecret: async (k: string, v: unknown) => void secrets.set(k, v),
+    query: () => {
+      let prefix = '';
+      const q = {
+        where: (_p: string, c: { prefix: string }) => ((prefix = c.prefix), q),
+        limit: () => q,
+        cursor: () => q,
+        getMany: async () => ({
+          results: [...store.entries()].filter(([k]) => k.startsWith(prefix)).map(([key, value]) => ({ key, value })),
+        }),
+      };
+      return q;
+    },
   },
+  WhereConditions: { beginsWith: (prefix: string) => ({ prefix }) },
 }));
 
 vi.mock('@forge/api', () => ({ webTrigger: { getUrl: async () => 'https://example.invalid/trigger' } }));
@@ -85,7 +98,7 @@ vi.mock('../src/jira', () => ({
   },
 }));
 
-const { ingest, lookup } = await import('../src/index');
+const { ingest, lookup, openExposure } = await import('../src/index');
 
 const report = {
   schema: 'origin.report/1',
@@ -291,6 +304,30 @@ describe('Rovo / MCP lookup', () => {
     store.set('report:BUG-1', { ...report, candidates: [{ ...report.candidates[0], issueKeys: ['HIDDEN-9', 'ORIG-1'] }] });
     const out = JSON.parse(await lookup({ issueKey: 'BUG-1' }));
     expect(out.candidates[0].issueKeys).toEqual(['ORIG-1']);
+  });
+});
+
+describe('open exposure tool', () => {
+  it('lists only visible bugs whose fix is still missing from a maintained branch', async () => {
+    jiraState.issues.add('BUG-2');
+    store.set('report:BUG-1', report);
+    store.set('report:BUG-2', { ...report, fix: { ...report.fix, issueKey: 'BUG-2' }, missingFixBranches: [] });
+    store.set('report:BUG-3', report); // not visible to the user
+    store.set('report:OTHER-1', report); // another project
+    const out = JSON.parse(await openExposure({ projectKey: 'bug' }));
+    expect(out.tracedBugsChecked).toBe(3);
+    expect(out.bugs.map((b: { issueKey: string }) => b.issueKey)).toEqual(['BUG-1']);
+    expect(out.bugs[0].branchesMissingTheFix).toEqual(['release/1.1']);
+    expect(out.bugs[0].causeStatus).toBe('suggested');
+    jiraState.issues.delete('BUG-2');
+  });
+
+  it('follows rejections and rejects bad project keys', async () => {
+    expect(await openExposure({ projectKey: '1 bad' })).toMatch(/not a Jira project key/);
+    store.set('report:BUG-1', report);
+    store.set('decision:BUG-1', { fixCommit: report.fix.commit, rejected: [report.candidates[0].commit] });
+    const out = JSON.parse(await openExposure({ projectKey: 'BUG' }));
+    expect(out.bugs).toEqual([]);
   });
 });
 

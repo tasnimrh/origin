@@ -1,6 +1,6 @@
 import { createHash, randomBytes } from 'crypto';
 import { webTrigger } from '@forge/api';
-import { kvs } from '@forge/kvs';
+import { kvs, WhereConditions } from '@forge/kvs';
 import Resolver from '@forge/resolver';
 import {
   addAffectsVersions,
@@ -448,5 +448,67 @@ export async function lookup(payload: { issueKey?: string }) {
         branchesMissingTheFix: exposure?.missingFixBranches ?? null,
       };
     }),
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Second read-only tool: bugs in a project whose fix may still be missing from
+// a maintained branch. Also exposed through rovo:mcp. Only issues the asking
+// user can open are returned.
+// ---------------------------------------------------------------------------
+
+const MAX_REPORTS_SCANNED = 200;
+const MAX_RESULTS = 25;
+
+export async function openExposure(payload: { projectKey?: string }) {
+  const projectKey = String(payload?.projectKey ?? '').trim().toUpperCase();
+  if (!/^[A-Z][A-Z0-9_]{0,19}$/.test(projectKey)) return `"${projectKey}" is not a Jira project key.`;
+  const found: { issueKey: string; report: OriginReport }[] = [];
+  let cursor: string | undefined;
+  do {
+    let query = kvs.query().where('key', WhereConditions.beginsWith(`report:${projectKey}-`)).limit(50);
+    if (cursor) query = query.cursor(cursor);
+    const page = await query.getMany<OriginReport>();
+    for (const r of page.results) found.push({ issueKey: r.key.slice('report:'.length), report: r.value });
+    cursor = page.nextCursor;
+  } while (cursor && found.length < MAX_REPORTS_SCANNED);
+
+  const exposed: {
+    issueKey: string;
+    summary: string;
+    causeStatus: 'confirmed' | 'suggested';
+    cause: { commit: string; title: string };
+    affectedReleases: number;
+    branchesMissingTheFix: string[];
+  }[] = [];
+  for (const { issueKey, report } of found) {
+    if (!isIssueKey(issueKey)) continue;
+    const decision = await loadDecision(issueKey, report.fix.commit);
+    const lead =
+      (decision.confirmed && report.candidates.find((c) => c.commit === decision.confirmed!.commit)) ||
+      report.candidates.find((c) => !decision.rejected.includes(c.commit));
+    if (!lead) continue;
+    const exposure = exposureOf(report, lead.commit);
+    if (!exposure || exposure.missingFixBranches.length === 0) continue;
+    const issue = await getIssue('user', issueKey);
+    if (!issue) continue;
+    exposed.push({
+      issueKey,
+      summary: issue.fields.summary,
+      causeStatus: decision.confirmed ? 'confirmed' : 'suggested',
+      cause: { commit: lead.commit, title: lead.title },
+      affectedReleases: exposure.affectsVersions.length,
+      branchesMissingTheFix: exposure.missingFixBranches,
+    });
+  }
+  exposed.sort(
+    (a, b) => b.branchesMissingTheFix.length - a.branchesMissingTheFix.length || b.affectedReleases - a.affectedReleases,
+  );
+  return JSON.stringify({
+    projectKey,
+    note: 'Bugs whose suspected cause is still on a maintained branch without the fix (or a backport of it). Suggestions from repository history, for a person to review. Whether to backport is the team\'s decision.',
+    tracedBugsChecked: found.length,
+    bugsWithOpenExposure: exposed.length,
+    bugs: exposed.slice(0, MAX_RESULTS),
   });
 }

@@ -16,6 +16,7 @@ import ForgeReconciler, {
   Tag,
   TagGroup,
   Text,
+  xcss,
 } from '@forge/react';
 import { invoke } from '@forge/bridge';
 import { exposureOf, normaliseVersion } from '../lib/logic';
@@ -74,6 +75,108 @@ function CommitRef({ c }: { c: { commit: string; url?: string } }) {
     </Link>
   ) : (
     <Strong>{short(c.commit)}</Strong>
+  );
+}
+
+
+const tileStyle = xcss({
+  backgroundColor: 'color.background.neutral',
+  borderRadius: 'border.radius',
+  padding: 'space.150',
+});
+
+const stepStyle = xcss({
+  backgroundColor: 'elevation.surface.sunken',
+  borderRadius: 'border.radius',
+  paddingBlock: 'space.100',
+  paddingInline: 'space.150',
+});
+
+function Tile({ value, label }: { value: string; label: string }) {
+  return (
+    <Box xcss={tileStyle}>
+      <Stack space="space.025">
+        <Heading size="medium">{value}</Heading>
+        <Text size="small">{label}</Text>
+      </Stack>
+    </Box>
+  );
+}
+
+function Step({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <Box xcss={stepStyle}>
+      <Stack space="space.025">
+        <Text size="small">
+          <Strong>{label}</Strong>
+        </Text>
+        {children}
+      </Stack>
+    </Box>
+  );
+}
+
+const Arrow = () => <Text size="small">{'\u2193'}</Text>;
+
+/** At-a-glance summary and the bug's lineage, built only from the stored report. */
+function Lineage({
+  report,
+  lead,
+  confirmed,
+  exposure,
+}: {
+  report: OriginReport;
+  lead: ReportCandidate;
+  confirmed: boolean;
+  exposure: { affectsVersions: string[]; missingFixBranches: string[] } | null;
+}) {
+  const releases = exposure ? byVersion(exposure.affectsVersions) : null;
+  const branches = exposure ? exposure.missingFixBranches : null;
+  const originTicket = lead.issueKeys[0];
+  const fixKey = report.fix.issueKey;
+  return (
+    <Stack space="space.100">
+      <Inline space="space.100" shouldWrap>
+        <Tile value={releases ? String(releases.length) : '-'} label={releases?.length === 1 ? 'affected release' : 'affected releases'} />
+        <Tile value={branches ? String(branches.length) : '-'} label={branches?.length === 1 ? 'branch missing the fix' : 'branches missing the fix'} />
+        <Tile value={confirmed ? 'Confirmed' : 'Unconfirmed'} label="cause" />
+      </Inline>
+      <Stack space="space.050">
+        <Step label={confirmed ? 'CONFIRMED ORIGIN' : 'LIKELY ORIGIN'}>
+          <Text>{[short(lead.commit), originTicket, lead.date.slice(0, 4)].filter(Boolean).join(' \u00b7 ')}</Text>
+        </Step>
+        <Arrow />
+        <Step label="SHIPPED IN">
+          <Text>
+            {releases === null
+              ? 'Worked out for the top three candidates only'
+              : releases.length === 0
+                ? 'No release without the fix'
+                : releases.length === 1
+                  ? releases[0]
+                  : `${releases.length} releases, ${releases[0]} to ${releases[releases.length - 1]}`}
+          </Text>
+        </Step>
+        <Arrow />
+        <Step label="FIX">
+          <Text>{[short(report.fix.commit), fixKey, report.fix.date.slice(0, 4)].filter(Boolean).join(' \u00b7 ')}</Text>
+        </Step>
+        <Arrow />
+        <Step label="STILL MISSING THE FIX">
+          {branches === null ? (
+            <Text>Worked out for the top three candidates only</Text>
+          ) : branches.length === 0 ? (
+            <Lozenge appearance="success">No maintained branch</Lozenge>
+          ) : (
+            <Inline space="space.050" shouldWrap>
+              {branches.map((b) => (
+                <Lozenge key={b} appearance="removed">{`${b}: fix not detected`}</Lozenge>
+              ))}
+            </Inline>
+          )}
+        </Step>
+      </Stack>
+    </Stack>
   );
 }
 
@@ -165,6 +268,8 @@ const App = () => {
           )}
         </SectionMessage>
       )}
+
+      {lead && <Lineage report={report} lead={lead} confirmed={Boolean(confirmed)} exposure={exposure} />}
 
       {lead && (
         <SectionMessage

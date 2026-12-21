@@ -35,7 +35,8 @@ Built for Codegeist 2026 (Apps for Software Teams). Bonus category: Atlassian MC
 - **Confirm or reject.** *Confirm cause* links the bug to the origin ticket as "is caused by" (it falls back to "relates to" when the site has no causal link type) and adds an audit comment. *Not this one* moves to the next candidate.
 - **Shipped in.** These are the release tags that contain the selected candidate and not the fix. They are worked out separately for each of the top three candidates, so they follow whichever candidate is selected. *Set Affects versions* matches them to the project's versions and creates up to 10 missing ones. It reports how many were applied and how many are left for review.
 - **Branches still missing the fix.** These are maintained branches (`release/*`, `support/*`, `*.x`, …) that contain the selected candidate and neither the fix nor a backport of it.
-- **Rovo and MCP tool.** `origin-lookup` answers "what introduced BUG-123?" for any Rovo agent or MCP client, and only about issues the asking user can see.
+- **Summary and lineage.** The top of the panel shows the number of affected releases, the branches still missing the fix and whether the cause is confirmed, then the chain from origin to shipped releases to fix to open branches.
+- **Rovo agent and MCP tools.** The *Origin Bug Lineage* Rovo agent answers "where did PAY-38 come from?" in chat. `origin-lookup` answers the same for any MCP client, and `origin-open-exposure` lists the bugs in a project that still need a backport. All of them answer only about issues the asking user can see.
 
 ## How it works
 
@@ -132,7 +133,12 @@ node packages/runner/dist/cli.js --repo /path/to/repo --fix <fix-commit> --prett
 
 ## Use the MCP tool
 
-Origin exposes one read-only tool, `origin-lookup`, through Atlassian's `rovo:mcp` module, with the `app.rovo` discovery metadata Atlassian requires from January 5, 2027. It answers only about issues the calling user can see. Custom agents in Rovo Studio can use it. External MCP clients (Preview) need one admin step per site:
+Origin exposes two read-only tools through Atlassian's `rovo:mcp` module, with the `app.rovo` discovery metadata Atlassian requires from January 5, 2027:
+
+- `origin-lookup` (issue key): the likely cause with evidence, the releases that shipped it and the branches still missing the fix.
+- `origin-open-exposure` (project key): the traced bugs in a project whose suspected cause is still on a maintained branch without the fix, for backport planning.
+
+Both answer only about issues the calling user can see. Custom agents in Rovo Studio can use it. External MCP clients (Preview) need one admin step per site:
 
 1. In **Atlassian Administration**, go to **Apps → Sites → your site → Connected apps → Origin → Details**.
 2. Under **Tools**, turn on **Expose tools to MCP-compatible apps**.
