@@ -1,0 +1,712 @@
+{
+  "schema": "origin.exposure-results/1",
+  "sampleSha256": "e7eda6122ea31c016fc1b9169661ec53d94e6c8e12d5ed6e21cb4494ba9be47a",
+  "fixes": 55,
+  "noCandidate": 19,
+  "noJiraFixRecord": 3,
+  "fixesWithEmptyAffectsVersions": 39,
+  "branches": {
+    "pairs": 52,
+    "agreeMissing": 24,
+    "agreeBackported": 28,
+    "flaggedButJiraRecordsFix": 0,
+    "notFlaggedButJiraRecordsNone": 0,
+    "agreement": 100
+  },
+  "releases": {
+    "fixesWithRecordedAffects": 15,
+    "recordedMappable": 24,
+    "recordedFound": 9,
+    "coverage": 37.5
+  },
+  "branchRows": [
+    {
+      "issueKey": "ZOOKEEPER-5009",
+      "branch": "branch-3.8",
+      "originSaysMissing": true,
+      "jiraFixVersions": [
+        "3.10.0",
+        "3.9.6"
+      ],
+      "verdict": "agreeMissing"
+    },
+    {
+      "issueKey": "ZOOKEEPER-5009",
+      "branch": "branch-3.9",
+      "originSaysMissing": false,
+      "jiraFixVersions": [
+        "3.10.0",
+        "3.9.6"
+      ],
+      "verdict": "agreeBackported"
+    },
+    {
+      "issueKey": "ZOOKEEPER-4958",
+      "branch": "branch-3.9",
+      "originSaysMissing": false,
+      "jiraFixVersions": [
+        "3.10.0",
+        "3.9.5"
+      ],
+      "verdict": "agreeBackported"
+    },
+    {
+      "issueKey": "KAFKA-19857",
+      "branch": "4.0",
+      "originSaysMissing": false,
+      "jiraFixVersions": [
+        "4.2.0",
+        "4.0.2",
+        "4.1.2"
+      ],
+      "verdict": "agreeBackported"
+    },
+    {
+      "issueKey": "KAFKA-19857",
+      "branch": "4.1",
+      "originSaysMissing": false,
+      "jiraFixVersions": [
+        "4.2.0",
+        "4.0.2",
+        "4.1.2"
+      ],
+      "verdict": "agreeBackported"
+    },
+    {
+      "issueKey": "KAFKA-19012",
+      "branch": "4.0",
+      "originSaysMissing": false,
+      "jiraFixVersions": [
+        "3.9.2",
+        "4.2.0",
+        "4.0.2",
+        "4.1.2"
+      ],
+      "verdict": "agreeBackported"
+    },
+    {
+      "issueKey": "KAFKA-19012",
+      "branch": "4.1",
+      "originSaysMissing": false,
+      "jiraFixVersions": [
+        "3.9.2",
+        "4.2.0",
+        "4.0.2",
+        "4.1.2"
+      ],
+      "verdict": "agreeBackported"
+    },
+    {
+      "issueKey": "KAFKA-19012",
+      "branch": "4.2",
+      "originSaysMissing": false,
+      "jiraFixVersions": [
+        "3.9.2",
+        "4.2.0",
+        "4.0.2",
+        "4.1.2"
+      ],
+      "verdict": "agreeBackported"
+    },
+    {
+      "issueKey": "KAFKA-20542",
+      "branch": "4.0",
+      "originSaysMissing": true,
+      "jiraFixVersions": [
+        "4.3.0"
+      ],
+      "verdict": "agreeMissing"
+    },
+    {
+      "issueKey": "KAFKA-20542",
+      "branch": "4.1",
+      "originSaysMissing": true,
+      "jiraFixVersions": [
+        "4.3.0"
+      ],
+      "verdict": "agreeMissing"
+    },
+    {
+      "issueKey": "KAFKA-20542",
+      "branch": "4.2",
+      "originSaysMissing": true,
+      "jiraFixVersions": [
+        "4.3.0"
+      ],
+      "verdict": "agreeMissing"
+    },
+    {
+      "issueKey": "KAFKA-20542",
+      "branch": "4.3",
+      "originSaysMissing": false,
+      "jiraFixVersions": [
+        "4.3.0"
+      ],
+      "verdict": "agreeBackported"
+    },
+    {
+      "issueKey": "KAFKA-19614",
+      "branch": "4.0",
+      "originSaysMissing": true,
+      "jiraFixVersions": [
+        "4.2.0"
+      ],
+      "verdict": "agreeMissing"
+    },
+    {
+      "issueKey": "KAFKA-19614",
+      "branch": "4.1",
+      "originSaysMissing": true,
+      "jiraFixVersions": [
+        "4.2.0"
+      ],
+      "verdict": "agreeMissing"
+    },
+    {
+      "issueKey": "KAFKA-20264",
+      "branch": "4.0",
+      "originSaysMissing": true,
+      "jiraFixVersions": [
+        "4.3.0"
+      ],
+      "verdict": "agreeMissing"
+    },
+    {
+      "issueKey": "KAFKA-20264",
+      "branch": "4.1",
+      "originSaysMissing": true,
+      "jiraFixVersions": [
+        "4.3.0"
+      ],
+      "verdict": "agreeMissing"
+    },
+    {
+      "issueKey": "KAFKA-20264",
+      "branch": "4.2",
+      "originSaysMissing": true,
+      "jiraFixVersions": [
+        "4.3.0"
+      ],
+      "verdict": "agreeMissing"
+    },
+    {
+      "issueKey": "KAFKA-20264",
+      "branch": "4.3",
+      "originSaysMissing": false,
+      "jiraFixVersions": [
+        "4.3.0"
+      ],
+      "verdict": "agreeBackported"
+    },
+    {
+      "issueKey": "KAFKA-20289",
+      "branch": "4.0",
+      "originSaysMissing": true,
+      "jiraFixVersions": [
+        "4.3.0"
+      ],
+      "verdict": "agreeMissing"
+    },
+    {
+      "issueKey": "KAFKA-20289",
+      "branch": "4.1",
+      "originSaysMissing": true,
+      "jiraFixVersions": [
+        "4.3.0"
+      ],
+      "verdict": "agreeMissing"
+    },
+    {
+      "issueKey": "KAFKA-20289",
+      "branch": "4.2",
+      "originSaysMissing": true,
+      "jiraFixVersions": [
+        "4.3.0"
+      ],
+      "verdict": "agreeMissing"
+    },
+    {
+      "issueKey": "KAFKA-20289",
+      "branch": "4.3",
+      "originSaysMissing": false,
+      "jiraFixVersions": [
+        "4.3.0"
+      ],
+      "verdict": "agreeBackported"
+    },
+    {
+      "issueKey": "KAFKA-20572",
+      "branch": "4.2",
+      "originSaysMissing": false,
+      "jiraFixVersions": [
+        "4.3.0",
+        "4.2.1"
+      ],
+      "verdict": "agreeBackported"
+    },
+    {
+      "issueKey": "KAFKA-20572",
+      "branch": "4.3",
+      "originSaysMissing": false,
+      "jiraFixVersions": [
+        "4.3.0",
+        "4.2.1"
+      ],
+      "verdict": "agreeBackported"
+    },
+    {
+      "issueKey": "KAFKA-20519",
+      "branch": "4.2",
+      "originSaysMissing": true,
+      "jiraFixVersions": [
+        "4.4.0"
+      ],
+      "verdict": "agreeMissing"
+    },
+    {
+      "issueKey": "KAFKA-20519",
+      "branch": "4.3",
+      "originSaysMissing": true,
+      "jiraFixVersions": [
+        "4.4.0"
+      ],
+      "verdict": "agreeMissing"
+    },
+    {
+      "issueKey": "KAFKA-17853",
+      "branch": "4.0",
+      "originSaysMissing": true,
+      "jiraFixVersions": [
+        "4.2.0"
+      ],
+      "verdict": "agreeMissing"
+    },
+    {
+      "issueKey": "KAFKA-17853",
+      "branch": "4.1",
+      "originSaysMissing": true,
+      "jiraFixVersions": [
+        "4.2.0"
+      ],
+      "verdict": "agreeMissing"
+    },
+    {
+      "issueKey": "KAFKA-18369",
+      "branch": "4.0",
+      "originSaysMissing": true,
+      "jiraFixVersions": [
+        "4.3.0"
+      ],
+      "verdict": "agreeMissing"
+    },
+    {
+      "issueKey": "KAFKA-18369",
+      "branch": "4.1",
+      "originSaysMissing": true,
+      "jiraFixVersions": [
+        "4.3.0"
+      ],
+      "verdict": "agreeMissing"
+    },
+    {
+      "issueKey": "KAFKA-18369",
+      "branch": "4.2",
+      "originSaysMissing": true,
+      "jiraFixVersions": [
+        "4.3.0"
+      ],
+      "verdict": "agreeMissing"
+    },
+    {
+      "issueKey": "KAFKA-19571",
+      "branch": "4.0",
+      "originSaysMissing": false,
+      "jiraFixVersions": [
+        "4.2.0",
+        "4.3.0",
+        "4.0.2",
+        "4.1.2"
+      ],
+      "verdict": "agreeBackported"
+    },
+    {
+      "issueKey": "KAFKA-19571",
+      "branch": "4.1",
+      "originSaysMissing": false,
+      "jiraFixVersions": [
+        "4.2.0",
+        "4.3.0",
+        "4.0.2",
+        "4.1.2"
+      ],
+      "verdict": "agreeBackported"
+    },
+    {
+      "issueKey": "KAFKA-19571",
+      "branch": "4.2",
+      "originSaysMissing": false,
+      "jiraFixVersions": [
+        "4.2.0",
+        "4.3.0",
+        "4.0.2",
+        "4.1.2"
+      ],
+      "verdict": "agreeBackported"
+    },
+    {
+      "issueKey": "KAFKA-20017",
+      "branch": "4.0",
+      "originSaysMissing": true,
+      "jiraFixVersions": [
+        "4.3.0"
+      ],
+      "verdict": "agreeMissing"
+    },
+    {
+      "issueKey": "KAFKA-20017",
+      "branch": "4.1",
+      "originSaysMissing": true,
+      "jiraFixVersions": [
+        "4.3.0"
+      ],
+      "verdict": "agreeMissing"
+    },
+    {
+      "issueKey": "KAFKA-20017",
+      "branch": "4.2",
+      "originSaysMissing": true,
+      "jiraFixVersions": [
+        "4.3.0"
+      ],
+      "verdict": "agreeMissing"
+    },
+    {
+      "issueKey": "KAFKA-20446",
+      "branch": "4.0",
+      "originSaysMissing": true,
+      "jiraFixVersions": [
+        "4.3.0",
+        "4.2.1"
+      ],
+      "verdict": "agreeMissing"
+    },
+    {
+      "issueKey": "KAFKA-20446",
+      "branch": "4.1",
+      "originSaysMissing": true,
+      "jiraFixVersions": [
+        "4.3.0",
+        "4.2.1"
+      ],
+      "verdict": "agreeMissing"
+    },
+    {
+      "issueKey": "KAFKA-20446",
+      "branch": "4.2",
+      "originSaysMissing": false,
+      "jiraFixVersions": [
+        "4.3.0",
+        "4.2.1"
+      ],
+      "verdict": "agreeBackported"
+    },
+    {
+      "issueKey": "KAFKA-20446",
+      "branch": "4.3",
+      "originSaysMissing": false,
+      "jiraFixVersions": [
+        "4.3.0",
+        "4.2.1"
+      ],
+      "verdict": "agreeBackported"
+    },
+    {
+      "issueKey": "HBASE-30126",
+      "branch": "branch-3",
+      "originSaysMissing": false,
+      "jiraFixVersions": [
+        "3.0.0",
+        "2.7.0",
+        "3.0.0-beta-2",
+        "2.5.15",
+        "2.6.6"
+      ],
+      "verdict": "agreeBackported"
+    },
+    {
+      "issueKey": "HBASE-29767",
+      "branch": "branch-2.5",
+      "originSaysMissing": false,
+      "jiraFixVersions": [
+        "3.0.0",
+        "2.7.0",
+        "3.0.0-beta-2",
+        "2.6.5",
+        "2.5.14"
+      ],
+      "verdict": "agreeBackported"
+    },
+    {
+      "issueKey": "HBASE-29767",
+      "branch": "branch-2.6",
+      "originSaysMissing": false,
+      "jiraFixVersions": [
+        "3.0.0",
+        "2.7.0",
+        "3.0.0-beta-2",
+        "2.6.5",
+        "2.5.14"
+      ],
+      "verdict": "agreeBackported"
+    },
+    {
+      "issueKey": "HBASE-29767",
+      "branch": "branch-3",
+      "originSaysMissing": false,
+      "jiraFixVersions": [
+        "3.0.0",
+        "2.7.0",
+        "3.0.0-beta-2",
+        "2.6.5",
+        "2.5.14"
+      ],
+      "verdict": "agreeBackported"
+    },
+    {
+      "issueKey": "HBASE-29987",
+      "branch": "branch-3",
+      "originSaysMissing": false,
+      "jiraFixVersions": [
+        "3.0.0",
+        "2.7.0",
+        "3.0.0-beta-2",
+        "2.6.5"
+      ],
+      "verdict": "agreeBackported"
+    },
+    {
+      "issueKey": "HBASE-30038",
+      "branch": "branch-3",
+      "originSaysMissing": false,
+      "jiraFixVersions": [
+        "3.0.0",
+        "2.7.0",
+        "3.0.0-beta-2",
+        "2.6.6"
+      ],
+      "verdict": "agreeBackported"
+    },
+    {
+      "issueKey": "HBASE-29709",
+      "branch": "branch-2.5",
+      "originSaysMissing": false,
+      "jiraFixVersions": [
+        "3.0.0",
+        "2.7.0",
+        "3.0.0-beta-2",
+        "2.6.5",
+        "2.5.14"
+      ],
+      "verdict": "agreeBackported"
+    },
+    {
+      "issueKey": "HBASE-29709",
+      "branch": "branch-2.6",
+      "originSaysMissing": false,
+      "jiraFixVersions": [
+        "3.0.0",
+        "2.7.0",
+        "3.0.0-beta-2",
+        "2.6.5",
+        "2.5.14"
+      ],
+      "verdict": "agreeBackported"
+    },
+    {
+      "issueKey": "HBASE-29709",
+      "branch": "branch-3",
+      "originSaysMissing": false,
+      "jiraFixVersions": [
+        "3.0.0",
+        "2.7.0",
+        "3.0.0-beta-2",
+        "2.6.5",
+        "2.5.14"
+      ],
+      "verdict": "agreeBackported"
+    },
+    {
+      "issueKey": "HBASE-30103",
+      "branch": "branch-3",
+      "originSaysMissing": false,
+      "jiraFixVersions": [
+        "3.0.0",
+        "2.7.0",
+        "3.0.0-beta-2",
+        "2.5.15",
+        "2.6.6"
+      ],
+      "verdict": "agreeBackported"
+    },
+    {
+      "issueKey": "HBASE-29857",
+      "branch": "branch-3",
+      "originSaysMissing": false,
+      "jiraFixVersions": [
+        "3.0.0",
+        "2.7.0",
+        "3.0.0-beta-2",
+        "2.6.5"
+      ],
+      "verdict": "agreeBackported"
+    }
+  ],
+  "releaseRows": [
+    {
+      "issueKey": "ZOOKEEPER-4985",
+      "recorded": [
+        "release-3.9.4"
+      ],
+      "foundByOrigin": [],
+      "originReleases": 0
+    },
+    {
+      "issueKey": "ZOOKEEPER-4989",
+      "recorded": [
+        "release-3.9.4"
+      ],
+      "foundByOrigin": [],
+      "originReleases": 0
+    },
+    {
+      "issueKey": "ZOOKEEPER-5018",
+      "recorded": [
+        "release-3.10.0",
+        "release-3.8.5",
+        "release-3.9.4"
+      ],
+      "foundByOrigin": [],
+      "originReleases": 0
+    },
+    {
+      "issueKey": "ZOOKEEPER-5009",
+      "recorded": [
+        "release-3.9.4"
+      ],
+      "foundByOrigin": [
+        "release-3.9.4"
+      ],
+      "originReleases": 48
+    },
+    {
+      "issueKey": "ZOOKEEPER-4958",
+      "recorded": [
+        "release-3.8.4",
+        "release-3.9.3"
+      ],
+      "foundByOrigin": [
+        "release-3.9.3"
+      ],
+      "originReleases": 15
+    },
+    {
+      "issueKey": "KAFKA-19012",
+      "recorded": [
+        "3.2.3",
+        "3.8.1"
+      ],
+      "foundByOrigin": [
+        "3.2.3",
+        "3.8.1"
+      ],
+      "originReleases": 32
+    },
+    {
+      "issueKey": "KAFKA-20542",
+      "recorded": [
+        "4.3.0"
+      ],
+      "foundByOrigin": [],
+      "originReleases": 75
+    },
+    {
+      "issueKey": "KAFKA-20289",
+      "recorded": [
+        "4.2.0"
+      ],
+      "foundByOrigin": [
+        "4.2.0"
+      ],
+      "originReleases": 9
+    },
+    {
+      "issueKey": "KAFKA-20572",
+      "recorded": [
+        "4.2.0"
+      ],
+      "foundByOrigin": [
+        "4.2.0"
+      ],
+      "originReleases": 1
+    },
+    {
+      "issueKey": "KAFKA-18369",
+      "recorded": [
+        "3.8.1"
+      ],
+      "foundByOrigin": [
+        "3.8.1"
+      ],
+      "originReleases": 23
+    },
+    {
+      "issueKey": "KAFKA-19571",
+      "recorded": [
+        "3.7.1"
+      ],
+      "foundByOrigin": [],
+      "originReleases": 9
+    },
+    {
+      "issueKey": "HBASE-29859",
+      "recorded": [
+        "rel/3.0.0-beta-1",
+        "rel/2.6.4",
+        "rel/2.5.13"
+      ],
+      "foundByOrigin": [],
+      "originReleases": 0
+    },
+    {
+      "issueKey": "HBASE-30038",
+      "recorded": [
+        "rel/3.0.0-beta-1",
+        "rel/2.6.5"
+      ],
+      "foundByOrigin": [
+        "rel/3.0.0-beta-1"
+      ],
+      "originReleases": 5
+    },
+    {
+      "issueKey": "HBASE-29783",
+      "recorded": [
+        "rel/3.0.0-beta-1",
+        "rel/2.6.4"
+      ],
+      "foundByOrigin": [],
+      "originReleases": 0
+    },
+    {
+      "issueKey": "HBASE-29857",
+      "recorded": [
+        "rel/3.0.0-beta-1",
+        "rel/2.6.3"
+      ],
+      "foundByOrigin": [
+        "rel/3.0.0-beta-1"
+      ],
+      "originReleases": 5
+    }
+  ]
+}

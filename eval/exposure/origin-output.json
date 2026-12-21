@@ -1,0 +1,2387 @@
+[
+  {
+    "project": "ZOOKEEPER",
+    "fix": "f94cdd572eb3f04f6ba87df843b90999e896eaba",
+    "issueKey": "ZOOKEEPER-4985",
+    "subject": "ZOOKEEPER-4985: Fix zkCleanup.sh script to not fail on non-standard config directories (#2324)",
+    "mode": "removed-lines",
+    "cause": {
+      "commit": "69d95a256dd93a94fa211aeaa08b9e4f8d59beaf",
+      "title": "ZOOKEEPER-3766: Clean up bash scripts",
+      "confidence": "medium"
+    },
+    "affectsTags": [],
+    "branches": [
+      {
+        "branch": "branch-3.8",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "branch-3.9",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      }
+    ]
+  },
+  {
+    "project": "ZOOKEEPER",
+    "fix": "fb43500ea53fa5b57b6dc549c6582ae0ac60d7bc",
+    "issueKey": "ZOOKEEPER-4989",
+    "subject": "ZOOKEEPER-4989: Fix c client compilation on Windows with MSVC",
+    "mode": "adjacent-lines",
+    "cause": {
+      "commit": "f6766eca95b318e6e675a97be029b2eb2397dd0d",
+      "title": "ZOOKEEPER-4810: Fix buf data race at format_endpoint_info",
+      "confidence": "low"
+    },
+    "affectsTags": [],
+    "branches": [
+      {
+        "branch": "branch-3.8",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "branch-3.9",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      }
+    ]
+  },
+  {
+    "project": "ZOOKEEPER",
+    "fix": "d20061b321171231acffea4a2bc446c3f90b96f3",
+    "issueKey": "ZOOKEEPER-5018",
+    "subject": "ZOOKEEPER-5018: Upgrade Jetty to 9.4.58.v20250814 in order to fix CVE-2025-5115 (ADDENDUM)",
+    "mode": "removed-lines",
+    "cause": {
+      "commit": "3fc7ccc053b1fb21aa553d9f41f263310a86d550",
+      "title": "ZOOKEEPER-4741: Modernize PrometheusMetricsProvider with Jetty and ne…",
+      "confidence": "high"
+    },
+    "affectsTags": [],
+    "branches": [
+      {
+        "branch": "branch-3.8",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "branch-3.9",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      }
+    ]
+  },
+  {
+    "project": "ZOOKEEPER",
+    "fix": "8184fd1c6f9ca1cdad949ac2b6bb9249c17eb55f",
+    "issueKey": "ZOOKEEPER-5009",
+    "subject": "ZOOKEEPER-5009: Memory Leak in zoo_sasl_client_create",
+    "mode": "adjacent-lines",
+    "cause": {
+      "commit": "c234848caef0cc920f19befd1b0b14251b17da92",
+      "title": "ZOOKEEPER-1112: Add (Cyrus) SASL authentication support to C client library",
+      "confidence": "low"
+    },
+    "affectsTags": [
+      "release-3.7.0-0",
+      "release-3.7.0-1",
+      "release-3.7.0-2",
+      "release-3.7.0",
+      "release-3.8.0-0",
+      "release-3.8.0-1",
+      "release-3.7.1-0",
+      "release-3.7.1-1",
+      "release-3.7.1",
+      "release-3.8.1-0",
+      "release-3.8.1-1",
+      "release-3.8.1",
+      "release-3.8.2-0",
+      "release-3.9.0-0",
+      "release-3.8.2",
+      "release-3.9.0-1",
+      "release-3.9.0",
+      "release-3.9.1-0",
+      "release-3.8.3-0",
+      "release-3.7.2-0",
+      "release-3.9.1",
+      "release-3.8.3",
+      "release-3.7.2",
+      "release-3.9.2-0",
+      "release-3.8.4-0",
+      "release-3.7.3-0",
+      "release-3.8.4",
+      "release-3.9.2",
+      "release-3.9.3-0",
+      "release-3.9.3-1",
+      "release-3.9.3-2",
+      "release-3.9.3",
+      "release-3.9.4-0",
+      "release-3.9.4-1",
+      "release-3.9.4-2",
+      "release-3.9.4",
+      "release-3.8.5-0",
+      "release-3.8.5",
+      "release-3.8.6-0",
+      "release-3.8.6-1",
+      "release-3.8.6",
+      "release-3.9.5-0",
+      "release-3.9.5",
+      "release-3.8.7-0",
+      "release-3.8.7",
+      "release-3.8.8-0",
+      "release-3.8.8-1",
+      "release-3.8.8"
+    ],
+    "branches": [
+      {
+        "branch": "branch-3.8",
+        "containsCause": true,
+        "containsFixCommit": false,
+        "originSaysMissing": true
+      },
+      {
+        "branch": "branch-3.9",
+        "containsCause": true,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      }
+    ]
+  },
+  {
+    "project": "ZOOKEEPER",
+    "fix": "a7fe813aa3fee50c1a653b92e7f91e4c67f977ba",
+    "issueKey": "ZOOKEEPER-4958",
+    "subject": "ZOOKEEPER-4958: Fix client hostname verification ignored in server if ssl.authProvider configured",
+    "mode": "removed-lines",
+    "cause": {
+      "commit": "b3487c525542c44de1c65f2207cb5563afbf644d",
+      "title": "ZOOKEEPER-4393 Problem to connect to zookeeper in FIPS mode (#2008)",
+      "confidence": "high"
+    },
+    "affectsTags": [
+      "release-3.9.0-0",
+      "release-3.9.0-1",
+      "release-3.9.0",
+      "release-3.9.1-0",
+      "release-3.9.1",
+      "release-3.9.2-0",
+      "release-3.9.2",
+      "release-3.9.3-0",
+      "release-3.9.3-1",
+      "release-3.9.3-2",
+      "release-3.9.3",
+      "release-3.9.4-0",
+      "release-3.9.4-1",
+      "release-3.9.4-2",
+      "release-3.9.4"
+    ],
+    "branches": [
+      {
+        "branch": "branch-3.8",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "branch-3.9",
+        "containsCause": true,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      }
+    ]
+  },
+  {
+    "project": "KAFKA",
+    "fix": "d9462c277b885e54b9ff7d8ef31aff09ff270c5e",
+    "issueKey": "KAFKA-19857",
+    "subject": "KAFKA-19857: Fix CoordinatorExecutorImpl.cancelAll implementation (#20808)",
+    "mode": "removed-lines",
+    "cause": {
+      "commit": "a211ee99b57daba3ca3e2c0989e241c990aa6f6c",
+      "title": "KAFKA-17593; [7/N] Introduce CoordinatorExecutor (#17823)",
+      "confidence": "high"
+    },
+    "affectsTags": [
+      "4.0.0",
+      "4.1.0",
+      "4.0.1",
+      "4.1.1"
+    ],
+    "branches": [
+      {
+        "branch": "4.0",
+        "containsCause": true,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "4.1",
+        "containsCause": true,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "4.2",
+        "containsCause": true,
+        "containsFixCommit": true,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "4.3",
+        "containsCause": true,
+        "containsFixCommit": true,
+        "originSaysMissing": false
+      }
+    ]
+  },
+  {
+    "project": "KAFKA",
+    "fix": "51fa1601c173c956eb6f3cc001288af540298fdf",
+    "issueKey": "KAFKA-20333",
+    "subject": "KAFKA-20333: Fix flaky consumer test (#21815)",
+    "mode": "none",
+    "cause": null,
+    "affectsTags": [],
+    "branches": [
+      {
+        "branch": "4.0",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "4.1",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "4.2",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "4.3",
+        "containsCause": false,
+        "containsFixCommit": true,
+        "originSaysMissing": false
+      }
+    ]
+  },
+  {
+    "project": "KAFKA",
+    "fix": "fffb84345db23e50f43d62504b30c2759a605dfa",
+    "issueKey": "KAFKA-19578",
+    "subject": "KAFKA-19578 Fix flaky test for RemoteLogManagerTest.testCopyQuota (#20845)",
+    "mode": "none",
+    "cause": null,
+    "affectsTags": [],
+    "branches": [
+      {
+        "branch": "4.0",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "4.1",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "4.2",
+        "containsCause": false,
+        "containsFixCommit": true,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "4.3",
+        "containsCause": false,
+        "containsFixCommit": true,
+        "originSaysMissing": false
+      }
+    ]
+  },
+  {
+    "project": "KAFKA",
+    "fix": "1df2ac5b2ba4d1b5ed54b895ff6fb9539303ccb5",
+    "issueKey": "KAFKA-19012",
+    "subject": "KAFKA-19012 Fix rare producer message corruption, don't reuse buffers on the client in certain error cases (#21065)",
+    "mode": "removed-lines",
+    "cause": {
+      "commit": "66ba91733c58ddc3e9465a5b1b234be0b2b06be4",
+      "title": "KAFKA-12548; Propagate record error messages to application (#10445)",
+      "confidence": "medium"
+    },
+    "affectsTags": [
+      "3.0.0",
+      "3.1.0",
+      "3.0.1",
+      "3.2.0",
+      "3.1.1",
+      "3.2.1",
+      "3.2.2",
+      "3.1.2",
+      "3.0.2",
+      "3.2.3",
+      "3.3.0",
+      "3.3.1",
+      "3.3.2",
+      "3.4.0",
+      "3.4.1",
+      "3.5.0",
+      "3.5.1",
+      "3.6.0",
+      "3.6.1",
+      "3.5.2",
+      "3.7.0",
+      "3.6.2",
+      "3.7.1",
+      "3.8.0",
+      "3.8.1",
+      "3.9.0",
+      "3.7.2",
+      "4.0.0",
+      "3.9.1",
+      "4.1.0",
+      "4.0.1",
+      "4.1.1"
+    ],
+    "branches": [
+      {
+        "branch": "4.0",
+        "containsCause": true,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "4.1",
+        "containsCause": true,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "4.2",
+        "containsCause": true,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "4.3",
+        "containsCause": true,
+        "containsFixCommit": true,
+        "originSaysMissing": false
+      }
+    ]
+  },
+  {
+    "project": "KAFKA",
+    "fix": "c47d68ae4b5eee38082a97d85cdc0a20c771c89f",
+    "issueKey": "KAFKA-20296",
+    "subject": "KAFKA-20296: Fix flaky consumer metrics test (#21713)",
+    "mode": "none",
+    "cause": null,
+    "affectsTags": [],
+    "branches": [
+      {
+        "branch": "4.0",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "4.1",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "4.2",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "4.3",
+        "containsCause": false,
+        "containsFixCommit": true,
+        "originSaysMissing": false
+      }
+    ]
+  },
+  {
+    "project": "KAFKA",
+    "fix": "24ce8c285208c4b9e4bc9b43437e1f3fb2e8bba6",
+    "issueKey": "KAFKA-20291",
+    "subject": "KAFKA-20291 [4/N]: Fix consumer system tests (#21811)",
+    "mode": "none",
+    "cause": null,
+    "affectsTags": [],
+    "branches": [
+      {
+        "branch": "4.0",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "4.1",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "4.2",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "4.3",
+        "containsCause": false,
+        "containsFixCommit": true,
+        "originSaysMissing": false
+      }
+    ]
+  },
+  {
+    "project": "KAFKA",
+    "fix": "56455183deefcd50f6b76f5dea5e84dd884274cb",
+    "issueKey": "KAFKA-20542",
+    "subject": "KAFKA-20542 : Fix aggregatedJavadocs build failure (#22172)",
+    "mode": "removed-lines",
+    "cause": {
+      "commit": "9791401a778fee5a165373b923bbe0ece70defbe",
+      "title": "KAFKA-3717; Support building aggregate javadoc for all project modules",
+      "confidence": "high"
+    },
+    "affectsTags": [
+      "0.10.1.0",
+      "0.10.1.1",
+      "0.10.2.0",
+      "0.10.2.1",
+      "0.11.0.0",
+      "0.10.2.0-KAFKA-5526",
+      "0.11.0.1",
+      "1.0.0",
+      "0.11.0.2",
+      "1.0.1",
+      "1.1.0",
+      "0.10.2.2",
+      "1.0.2",
+      "1.1.1",
+      "2.0.0",
+      "2.0.1",
+      "2.1.0",
+      "2.1.1",
+      "2.2.0",
+      "2.2.1",
+      "2.3.0",
+      "2.3.1",
+      "2.2.2",
+      "2.4.0",
+      "2.4.1",
+      "2.5.0",
+      "2.6.0",
+      "2.5.1",
+      "2.7.0",
+      "2.6.1",
+      "2.8.0",
+      "2.6.2",
+      "2.7.1",
+      "2.8.1",
+      "3.0.0",
+      "2.7.2",
+      "2.6.3",
+      "3.1.0",
+      "3.0.1",
+      "3.2.0",
+      "3.1.1",
+      "3.2.1",
+      "2.8.2",
+      "3.2.2",
+      "3.1.2",
+      "3.0.2",
+      "3.2.3",
+      "3.3.0",
+      "3.3.1",
+      "3.3.2",
+      "3.4.0",
+      "3.4.1",
+      "3.5.0",
+      "3.5.1",
+      "3.6.0",
+      "3.6.1",
+      "3.5.2",
+      "3.7.0",
+      "3.6.2",
+      "3.7.1",
+      "3.8.0",
+      "3.8.1",
+      "3.9.0",
+      "3.7.2",
+      "4.0.0",
+      "3.9.1",
+      "4.1.0",
+      "4.0.1",
+      "4.1.1",
+      "4.2.0",
+      "3.9.2",
+      "4.1.2",
+      "4.0.2",
+      "4.2.1",
+      "4.2.2"
+    ],
+    "branches": [
+      {
+        "branch": "4.0",
+        "containsCause": true,
+        "containsFixCommit": false,
+        "originSaysMissing": true
+      },
+      {
+        "branch": "4.1",
+        "containsCause": true,
+        "containsFixCommit": false,
+        "originSaysMissing": true
+      },
+      {
+        "branch": "4.2",
+        "containsCause": true,
+        "containsFixCommit": false,
+        "originSaysMissing": true
+      },
+      {
+        "branch": "4.3",
+        "containsCause": true,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      }
+    ]
+  },
+  {
+    "project": "KAFKA",
+    "fix": "d5efe5583a2c984f5b0938caf75c43237ec55d22",
+    "issueKey": "KAFKA-20558",
+    "subject": "KAFKA-20558 NPE ClusterInstance.waitUntilLeaderIsElectedOrChanged (#22234)",
+    "mode": "adjacent-lines",
+    "cause": null,
+    "affectsTags": [],
+    "branches": [
+      {
+        "branch": "4.0",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "4.1",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "4.2",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "4.3",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      }
+    ]
+  },
+  {
+    "project": "KAFKA",
+    "fix": "c293afc95822cc94f4492ce5811040d512d630c8",
+    "issueKey": "KAFKA-19614",
+    "subject": "KAFKA-19614 The records appended to the log are illegal because of an incorrect base offset during TestLinearWriteSpeed (#20617)",
+    "mode": "removed-lines",
+    "cause": {
+      "commit": "0e4d8b3e8688d8c4babcf5f5718d946c636a5390",
+      "title": "KAFKA-17569 Rewrite TestLinearWriteSpeed by Java (#17736)",
+      "confidence": "high"
+    },
+    "affectsTags": [
+      "4.0.0",
+      "4.1.0",
+      "4.0.1",
+      "4.1.1",
+      "4.1.2",
+      "4.0.2"
+    ],
+    "branches": [
+      {
+        "branch": "4.0",
+        "containsCause": true,
+        "containsFixCommit": false,
+        "originSaysMissing": true
+      },
+      {
+        "branch": "4.1",
+        "containsCause": true,
+        "containsFixCommit": false,
+        "originSaysMissing": true
+      },
+      {
+        "branch": "4.2",
+        "containsCause": true,
+        "containsFixCommit": true,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "4.3",
+        "containsCause": true,
+        "containsFixCommit": true,
+        "originSaysMissing": false
+      }
+    ]
+  },
+  {
+    "project": "KAFKA",
+    "fix": "57456b3c6c83db6bd2bd39b780d2ef7bb3fc924d",
+    "issueKey": "KAFKA-19479",
+    "subject": "KAFKA-19479: Add test to verify data-loss bug was fixed inside the producer (#20254)",
+    "mode": "none",
+    "cause": null,
+    "affectsTags": [],
+    "branches": [
+      {
+        "branch": "4.0",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "4.1",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "4.2",
+        "containsCause": false,
+        "containsFixCommit": true,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "4.3",
+        "containsCause": false,
+        "containsFixCommit": true,
+        "originSaysMissing": false
+      }
+    ]
+  },
+  {
+    "project": "KAFKA",
+    "fix": "db3ece1042cd6d66af7a251f0caf502d4f9438f3",
+    "issueKey": "KAFKA-20264",
+    "subject": "KAFKA-20264: fix overwrite in recursive parent-node matching (#21540)",
+    "mode": "removed-lines",
+    "cause": {
+      "commit": "dc55be2d92922dbee28d010bec464fcf0e90a350",
+      "title": "KAFKA-6687: restrict DSL to allow only Streams from the same source topics (#9609)",
+      "confidence": "high"
+    },
+    "affectsTags": [
+      "2.8.0",
+      "2.8.1",
+      "3.0.0",
+      "3.1.0",
+      "3.0.1",
+      "3.2.0",
+      "3.1.1",
+      "3.2.1",
+      "2.8.2",
+      "3.2.2",
+      "3.1.2",
+      "3.0.2",
+      "3.2.3",
+      "3.3.0",
+      "3.3.1",
+      "3.3.2",
+      "3.4.0",
+      "3.4.1",
+      "3.5.0",
+      "3.5.1",
+      "3.6.0",
+      "3.6.1",
+      "3.5.2",
+      "3.7.0",
+      "3.6.2",
+      "3.7.1",
+      "3.8.0",
+      "3.8.1",
+      "3.9.0",
+      "3.7.2",
+      "4.0.0",
+      "3.9.1",
+      "4.1.0",
+      "4.0.1",
+      "4.1.1",
+      "4.2.0",
+      "3.9.2",
+      "4.1.2",
+      "4.0.2",
+      "4.2.1",
+      "4.2.2"
+    ],
+    "branches": [
+      {
+        "branch": "4.0",
+        "containsCause": true,
+        "containsFixCommit": false,
+        "originSaysMissing": true
+      },
+      {
+        "branch": "4.1",
+        "containsCause": true,
+        "containsFixCommit": false,
+        "originSaysMissing": true
+      },
+      {
+        "branch": "4.2",
+        "containsCause": true,
+        "containsFixCommit": false,
+        "originSaysMissing": true
+      },
+      {
+        "branch": "4.3",
+        "containsCause": true,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      }
+    ]
+  },
+  {
+    "project": "KAFKA",
+    "fix": "3f75f450ad86267771f1444e9579de77ae948ccc",
+    "issueKey": "KAFKA-19481",
+    "subject": "KAFKA-19481: Fix flaky test testConsumerGroupHeartbeatWithRegex (#20298)",
+    "mode": "none",
+    "cause": null,
+    "affectsTags": [],
+    "branches": [
+      {
+        "branch": "4.0",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "4.1",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "4.2",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "4.3",
+        "containsCause": false,
+        "containsFixCommit": true,
+        "originSaysMissing": false
+      }
+    ]
+  },
+  {
+    "project": "KAFKA",
+    "fix": "c04b2d99202dbc3fb9847d6b3b8cbd62ae1c2141",
+    "issueKey": "KAFKA-20289",
+    "subject": "KAFKA-20289: Fix DescribeConfigs to correctly resolve broker synonyms for group configs (#21855)",
+    "mode": "removed-lines",
+    "cause": {
+      "commit": "bbdf79e1b4ffd4960f42ec128edbced11349c538",
+      "title": "KAFKA-14511; Extend AlterIncrementalConfigs API to support group config (#15067)",
+      "confidence": "low"
+    },
+    "affectsTags": [
+      "4.0.0",
+      "4.1.0",
+      "4.0.1",
+      "4.1.1",
+      "4.2.0",
+      "4.1.2",
+      "4.0.2",
+      "4.2.1",
+      "4.2.2"
+    ],
+    "branches": [
+      {
+        "branch": "4.0",
+        "containsCause": true,
+        "containsFixCommit": false,
+        "originSaysMissing": true
+      },
+      {
+        "branch": "4.1",
+        "containsCause": true,
+        "containsFixCommit": false,
+        "originSaysMissing": true
+      },
+      {
+        "branch": "4.2",
+        "containsCause": true,
+        "containsFixCommit": false,
+        "originSaysMissing": true
+      },
+      {
+        "branch": "4.3",
+        "containsCause": true,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      }
+    ]
+  },
+  {
+    "project": "KAFKA",
+    "fix": "a48ef259be428c387e3092862725788622a05d7e",
+    "issueKey": "KAFKA-20572",
+    "subject": "KAFKA-20572 Fix NPE when using listener-prefixed SSL configs (#22269)",
+    "mode": "removed-lines",
+    "cause": {
+      "commit": "0a12eaa80e9f3ff763172f7026b0785fb31c3dbd",
+      "title": "KAFKA-19112 Unifying LIST-Type Configuration Validation and Default Values (#20334)",
+      "confidence": "high"
+    },
+    "affectsTags": [
+      "4.2.0"
+    ],
+    "branches": [
+      {
+        "branch": "4.0",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "4.1",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "4.2",
+        "containsCause": true,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "4.3",
+        "containsCause": true,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      }
+    ]
+  },
+  {
+    "project": "KAFKA",
+    "fix": "150f09f784ec11e97c9de1114b330e55eb9d240d",
+    "issueKey": "KAFKA-20519",
+    "subject": "KAFKA-20519 Fix broken links in configuration option docs (#22127)",
+    "mode": "removed-lines",
+    "cause": {
+      "commit": "657b496f3c6f94ba463abc4a8eb1421050c8c642",
+      "title": "MINOR: improve the min.insync.replicas doc (#20237)",
+      "confidence": "low"
+    },
+    "affectsTags": [
+      "4.2.0",
+      "4.3.0",
+      "4.2.1",
+      "4.3.1",
+      "4.2.2",
+      "4.3.2"
+    ],
+    "branches": [
+      {
+        "branch": "4.0",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "4.1",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "4.2",
+        "containsCause": true,
+        "containsFixCommit": false,
+        "originSaysMissing": true
+      },
+      {
+        "branch": "4.3",
+        "containsCause": true,
+        "containsFixCommit": false,
+        "originSaysMissing": true
+      }
+    ]
+  },
+  {
+    "project": "KAFKA",
+    "fix": "64cb839041facd4beddbb95656d0185807de8f3d",
+    "issueKey": "KAFKA-17853",
+    "subject": "KAFKA-17853: Fix termination issue in ConsoleConsumer and ConsoleShareConsumer (#19886)",
+    "mode": "removed-lines",
+    "cause": {
+      "commit": "2b233bfa5f35bf237effe8c5202fd2b80c601943",
+      "title": "KAFKA-14274 [6, 7]: Introduction of fetch request manager (#14406)",
+      "confidence": "high"
+    },
+    "affectsTags": [
+      "3.7.0",
+      "3.7.1",
+      "3.8.0",
+      "3.8.1",
+      "3.9.0",
+      "3.7.2",
+      "4.0.0",
+      "3.9.1",
+      "4.1.0",
+      "4.0.1",
+      "4.1.1",
+      "3.9.2",
+      "4.1.2",
+      "4.0.2"
+    ],
+    "branches": [
+      {
+        "branch": "4.0",
+        "containsCause": true,
+        "containsFixCommit": false,
+        "originSaysMissing": true
+      },
+      {
+        "branch": "4.1",
+        "containsCause": true,
+        "containsFixCommit": false,
+        "originSaysMissing": true
+      },
+      {
+        "branch": "4.2",
+        "containsCause": true,
+        "containsFixCommit": true,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "4.3",
+        "containsCause": true,
+        "containsFixCommit": true,
+        "originSaysMissing": false
+      }
+    ]
+  },
+  {
+    "project": "KAFKA",
+    "fix": "3f5b877b83618252360f39e7880b190f055abc0f",
+    "issueKey": "KAFKA-18369",
+    "subject": "KAFKA-18369: State updater's *-ratio metrics are incorrect (#21201)",
+    "mode": "removed-lines",
+    "cause": {
+      "commit": "2fad1652942226454a44038f2350642817f9f74b",
+      "title": "KAFKA-10199: Add task updater metrics, part 1 (#13228)",
+      "confidence": "high"
+    },
+    "affectsTags": [
+      "3.5.0",
+      "3.5.1",
+      "3.6.0",
+      "3.6.1",
+      "3.5.2",
+      "3.7.0",
+      "3.6.2",
+      "3.7.1",
+      "3.8.0",
+      "3.8.1",
+      "3.9.0",
+      "3.7.2",
+      "4.0.0",
+      "3.9.1",
+      "4.1.0",
+      "4.0.1",
+      "4.1.1",
+      "4.2.0",
+      "3.9.2",
+      "4.1.2",
+      "4.0.2",
+      "4.2.1",
+      "4.2.2"
+    ],
+    "branches": [
+      {
+        "branch": "4.0",
+        "containsCause": true,
+        "containsFixCommit": false,
+        "originSaysMissing": true
+      },
+      {
+        "branch": "4.1",
+        "containsCause": true,
+        "containsFixCommit": false,
+        "originSaysMissing": true
+      },
+      {
+        "branch": "4.2",
+        "containsCause": true,
+        "containsFixCommit": false,
+        "originSaysMissing": true
+      },
+      {
+        "branch": "4.3",
+        "containsCause": true,
+        "containsFixCommit": true,
+        "originSaysMissing": false
+      }
+    ]
+  },
+  {
+    "project": "KAFKA",
+    "fix": "051fb66fe6f3990293c51e996179511b4b152502",
+    "issueKey": "KAFKA-19938",
+    "subject": "KAFKA-19938: Fix combined node log dir format in KafkaClusterTestKit (#21017)",
+    "mode": "none",
+    "cause": null,
+    "affectsTags": [],
+    "branches": [
+      {
+        "branch": "4.0",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "4.1",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "4.2",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "4.3",
+        "containsCause": false,
+        "containsFixCommit": true,
+        "originSaysMissing": false
+      }
+    ]
+  },
+  {
+    "project": "KAFKA",
+    "fix": "c7bdabf9200c688e17a563a217d59b5927111090",
+    "issueKey": "KAFKA-19286",
+    "subject": "KAFKA-19286: Fix flaky testConcurrentRemoveReadForCache1 (#20893)",
+    "mode": "none",
+    "cause": null,
+    "affectsTags": [],
+    "branches": [
+      {
+        "branch": "4.0",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "4.1",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "4.2",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "4.3",
+        "containsCause": false,
+        "containsFixCommit": true,
+        "originSaysMissing": false
+      }
+    ]
+  },
+  {
+    "project": "KAFKA",
+    "fix": "ee2673c48483846fe228a383091ee61e7f44e501",
+    "issueKey": "KAFKA-18810",
+    "subject": "KAFKA-18810 fix flaky ClientIdQuotaTest.testQuotaOverrideDelete (#22329)",
+    "mode": "none",
+    "cause": null,
+    "affectsTags": [],
+    "branches": [
+      {
+        "branch": "4.0",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "4.1",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "4.2",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "4.3",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      }
+    ]
+  },
+  {
+    "project": "KAFKA",
+    "fix": "eaad6ed14a458a6b19ea5d430b6369d10fc44c3e",
+    "issueKey": "KAFKA-19571",
+    "subject": "KAFKA-19571: Race condition between log segment flush and file deletion causing log dir to go offline (#20289)",
+    "mode": "removed-lines",
+    "cause": {
+      "commit": "0308543d596d564b68dcac371a8e3af69e06caea",
+      "title": "KAFKA-16082 Avoid resuming future replica if current replica is in the same directory (#15136)",
+      "confidence": "high"
+    },
+    "affectsTags": [
+      "3.8.0",
+      "3.8.1",
+      "3.9.0",
+      "4.0.0",
+      "3.9.1",
+      "4.1.0",
+      "4.0.1",
+      "4.1.1",
+      "3.9.2"
+    ],
+    "branches": [
+      {
+        "branch": "4.0",
+        "containsCause": true,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "4.1",
+        "containsCause": true,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "4.2",
+        "containsCause": true,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "4.3",
+        "containsCause": true,
+        "containsFixCommit": true,
+        "originSaysMissing": false
+      }
+    ]
+  },
+  {
+    "project": "KAFKA",
+    "fix": "edd35a693c77c53f4d423d18f9648f131649cde7",
+    "issueKey": "KAFKA-20017",
+    "subject": "KAFKA-20017 incorrect warn log when alterConfig suceeds (#21208)",
+    "mode": "removed-lines",
+    "cause": {
+      "commit": "751a8af1f0f01b199d4d8e23f0c90edb7b38bd8c",
+      "title": "KAFKA-14420: Use incrementalAlterConfigs API for syncing topic configurations in MirrorMaker 2 (KIP-894) (#13373)",
+      "confidence": "high"
+    },
+    "affectsTags": [
+      "3.5.0",
+      "3.5.1",
+      "3.6.0",
+      "3.6.1",
+      "3.5.2",
+      "3.7.0",
+      "3.6.2",
+      "3.7.1",
+      "3.8.0",
+      "3.8.1",
+      "3.9.0",
+      "3.7.2",
+      "4.0.0",
+      "3.9.1",
+      "4.1.0",
+      "4.0.1",
+      "4.1.1",
+      "4.2.0",
+      "3.9.2",
+      "4.1.2",
+      "4.0.2",
+      "4.2.1",
+      "4.2.2"
+    ],
+    "branches": [
+      {
+        "branch": "4.0",
+        "containsCause": true,
+        "containsFixCommit": false,
+        "originSaysMissing": true
+      },
+      {
+        "branch": "4.1",
+        "containsCause": true,
+        "containsFixCommit": false,
+        "originSaysMissing": true
+      },
+      {
+        "branch": "4.2",
+        "containsCause": true,
+        "containsFixCommit": false,
+        "originSaysMissing": true
+      },
+      {
+        "branch": "4.3",
+        "containsCause": true,
+        "containsFixCommit": true,
+        "originSaysMissing": false
+      }
+    ]
+  },
+  {
+    "project": "KAFKA",
+    "fix": "23bce3d4cab96306d107f41647f5d494bacf6862",
+    "issueKey": "KAFKA-20446",
+    "subject": "KAFKA-20446 KAFKA-20447: Fix CVE-2026-28390 and CVE-2026-22184 (#22053)",
+    "mode": "adjacent-lines",
+    "cause": {
+      "commit": "271c04bd17677faf99cb0ec5586f7ef97e007418",
+      "title": "KAFKA-15444: Native docker image for Apache Kafka (KIP-974)  (#15927)",
+      "confidence": "low"
+    },
+    "affectsTags": [
+      "3.8.0",
+      "3.8.1",
+      "3.9.0",
+      "4.0.0",
+      "3.9.1",
+      "4.1.0",
+      "4.0.1",
+      "4.1.1",
+      "4.2.0",
+      "3.9.2",
+      "4.1.2",
+      "4.0.2"
+    ],
+    "branches": [
+      {
+        "branch": "4.0",
+        "containsCause": true,
+        "containsFixCommit": false,
+        "originSaysMissing": true
+      },
+      {
+        "branch": "4.1",
+        "containsCause": true,
+        "containsFixCommit": false,
+        "originSaysMissing": true
+      },
+      {
+        "branch": "4.2",
+        "containsCause": true,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "4.3",
+        "containsCause": true,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      }
+    ]
+  },
+  {
+    "project": "KAFKA",
+    "fix": "2bae9c36f29b5c4c4033f2d0fe8697e7fa69d162",
+    "issueKey": "KAFKA-18952",
+    "subject": "KAFKA-18952 Fix flaky test in MonitorableSinkIntegrationTest (#21057)",
+    "mode": "none",
+    "cause": null,
+    "affectsTags": [],
+    "branches": [
+      {
+        "branch": "4.0",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "4.1",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "4.2",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "4.3",
+        "containsCause": false,
+        "containsFixCommit": true,
+        "originSaysMissing": false
+      }
+    ]
+  },
+  {
+    "project": "KAFKA",
+    "fix": "be36babf5567d34de5ec8aaf67de16c5fbc8932d",
+    "issueKey": "KAFKA-20536",
+    "subject": "KAFKA-20536 Fix empty heading - Adding upgrade instructions for 4.1 - in trunk (#22153)",
+    "mode": "none",
+    "cause": null,
+    "affectsTags": [],
+    "branches": [
+      {
+        "branch": "4.0",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "4.1",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "4.2",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "4.3",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      }
+    ]
+  },
+  {
+    "project": "HBASE",
+    "fix": "71e8c536a0644cb2bfa2245182e663f21fd297c5",
+    "issueKey": "HBASE-29955",
+    "subject": "HBASE-29955 HMaster getting aborted due to NPE while creating snapshot for invalid table name (#7848)",
+    "mode": "removed-lines",
+    "cause": {
+      "commit": "d93102ccf631f11028d466acaa1ea3862c185b44",
+      "title": "HBASE-29361 Snapshot coprocessor hooks called inside SnapshotProcedure (#7059)",
+      "confidence": "high"
+    },
+    "affectsTags": [],
+    "branches": [
+      {
+        "branch": "branch-2.5",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "branch-2.6",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "branch-3",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      }
+    ]
+  },
+  {
+    "project": "HBASE",
+    "fix": "5c12752138f9ba4be938515e2e086e0693c4811c",
+    "issueKey": "HBASE-29859",
+    "subject": "HBASE-29859 Initialization log for DataTieringManager is incorrect (#7688)",
+    "mode": "removed-lines",
+    "cause": {
+      "commit": "025661f4eaa09746644032ee15a0ce326a8fd679",
+      "title": "HBASE-28535: Add a region-server wide key to enable data-tiering. (#5856)",
+      "confidence": "medium"
+    },
+    "affectsTags": [],
+    "branches": [
+      {
+        "branch": "branch-2.5",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "branch-2.6",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "branch-3",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      }
+    ]
+  },
+  {
+    "project": "HBASE",
+    "fix": "2873eb820f8a501e35f67e2ae0a93d1ec19946a6",
+    "issueKey": "HBASE-30126",
+    "subject": "HBASE-30126 Fix mismatched LoggerFactory class references (#8152)",
+    "mode": "removed-lines",
+    "cause": {
+      "commit": "f572c4b80e2bef91f582ed5b535c4ba695d63a2d",
+      "title": "HBASE-10092 Move up on to log4j2",
+      "confidence": "high"
+    },
+    "affectsTags": [
+      "rel/3.0.0-alpha-1",
+      "rel/3.0.0-alpha-2",
+      "rel/3.0.0-alpha-3",
+      "rel/3.0.0-alpha-4",
+      "rel/3.0.0-beta-1"
+    ],
+    "branches": [
+      {
+        "branch": "branch-2.5",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "branch-2.6",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "branch-3",
+        "containsCause": true,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      }
+    ]
+  },
+  {
+    "project": "HBASE",
+    "fix": "168bd520926ebaf28f1f3e49ccb2df2355ae284f",
+    "issueKey": "HBASE-29767",
+    "subject": "HBASE-29767 Fix IOTimePerHit NaN issue in BucketCacheStats (#7535)",
+    "mode": "removed-lines",
+    "cause": {
+      "commit": "90ed67dc9a4db8d207c7f8decea36fdaffae2213",
+      "title": "HBASE-7404 Bucket Cache:A solution about CMS,Heap Fragment and Big Cache on HBASE (Chunhui)",
+      "confidence": "high"
+    },
+    "affectsTags": [
+      "rel/2.0.0-alpha-1",
+      "rel/2.0.0-alpha-2",
+      "rel/2.0.0-alpha-3",
+      "rel/2.0.0-beta-1",
+      "rel/2.0.0-beta-2",
+      "rel/2.0.0",
+      "rel/2.0.1",
+      "rel/2.1.0",
+      "rel/2.0.2",
+      "rel/2.1.1",
+      "rel/2.0.3",
+      "rel/2.0.4",
+      "rel/2.1.2",
+      "rel/2.1.3",
+      "rel/2.0.5",
+      "rel/2.1.4",
+      "rel/2.1.5",
+      "rel/2.2.0",
+      "rel/2.0.6",
+      "rel/2.1.6",
+      "rel/2.2.1",
+      "rel/2.1.7",
+      "rel/2.2.2",
+      "rel/2.2.3",
+      "rel/2.1.8",
+      "rel/2.1.9",
+      "rel/2.2.4",
+      "rel/2.2.5",
+      "rel/2.3.0",
+      "rel/2.3.1",
+      "rel/2.2.6",
+      "rel/2.3.2",
+      "rel/2.3.3",
+      "rel/2.4.0",
+      "rel/2.3.4",
+      "rel/2.4.1",
+      "rel/2.4.2",
+      "rel/2.3.5",
+      "rel/2.2.7",
+      "rel/2.4.3",
+      "rel/2.4.4",
+      "rel/3.0.0-alpha-1",
+      "rel/2.3.6",
+      "rel/2.4.5",
+      "rel/2.4.6",
+      "rel/2.4.7",
+      "rel/2.3.7",
+      "rel/2.4.8",
+      "rel/3.0.0-alpha-2",
+      "rel/2.4.9",
+      "rel/2.4.10",
+      "rel/2.4.11",
+      "rel/2.4.12",
+      "rel/3.0.0-alpha-3",
+      "rel/2.4.13",
+      "rel/2.4.14",
+      "rel/2.5.0",
+      "rel/2.4.15",
+      "rel/2.5.1",
+      "rel/2.5.2",
+      "rel/2.5.3",
+      "rel/2.4.16",
+      "rel/2.4.17",
+      "rel/2.5.4",
+      "rel/3.0.0-alpha-4",
+      "rel/2.5.5",
+      "rel/2.5.6",
+      "rel/2.5.7",
+      "rel/3.0.0-beta-1",
+      "rel/2.5.8",
+      "rel/2.6.0",
+      "rel/2.4.18",
+      "rel/2.5.9",
+      "rel/2.5.10",
+      "rel/2.6.1",
+      "rel/2.6.2",
+      "rel/2.5.11",
+      "rel/2.6.3",
+      "rel/2.5.12",
+      "rel/2.6.4",
+      "rel/2.5.13"
+    ],
+    "branches": [
+      {
+        "branch": "branch-2.5",
+        "containsCause": true,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "branch-2.6",
+        "containsCause": true,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "branch-3",
+        "containsCause": true,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      }
+    ]
+  },
+  {
+    "project": "HBASE",
+    "fix": "1a3e371ca0a9c5cc3a884cb6121a4c8769f25a70",
+    "issueKey": "HBASE-29795",
+    "subject": "HBASE-29795 RegionServer abort because of NPE when closing compacted store file (#7576)",
+    "mode": "removed-lines",
+    "cause": {
+      "commit": "db25deefcfa8e515ea25ebbca14d092659d52d99",
+      "title": "HBASE-29727 Introduce a String pool for repeating filename, region and cf string fields in BlockCacheKey (#7477)",
+      "confidence": "high"
+    },
+    "affectsTags": [],
+    "branches": [
+      {
+        "branch": "branch-2.5",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "branch-2.6",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "branch-3",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      }
+    ]
+  },
+  {
+    "project": "HBASE",
+    "fix": "15da56373d743ce7a966edaadbc9dddb24164e11",
+    "issueKey": "HBASE-30002",
+    "subject": "HBASE-30002 Addendum fix some style issues",
+    "mode": "none",
+    "cause": null,
+    "affectsTags": [],
+    "branches": [
+      {
+        "branch": "branch-2.5",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "branch-2.6",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "branch-3",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      }
+    ]
+  },
+  {
+    "project": "HBASE",
+    "fix": "e4f9c65e80dd7d5ffb103f782f054e0cc18f5878",
+    "issueKey": "HBASE-29987",
+    "subject": "HBASE-29987 Replication position corruption when WAL file switch detected in ReplicationSourceWALReader run loop (#7909)",
+    "mode": "adjacent-lines",
+    "cause": {
+      "commit": "67f013430c9ba051385c45d72ee680c44eb88470",
+      "title": "HBASE-20206 WALEntryStream should not switch WAL file silently",
+      "confidence": "low"
+    },
+    "affectsTags": [
+      "rel/3.0.0-alpha-1",
+      "rel/3.0.0-alpha-2",
+      "rel/3.0.0-alpha-3",
+      "rel/3.0.0-alpha-4",
+      "rel/3.0.0-beta-1"
+    ],
+    "branches": [
+      {
+        "branch": "branch-2.5",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "branch-2.6",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "branch-3",
+        "containsCause": true,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      }
+    ]
+  },
+  {
+    "project": "HBASE",
+    "fix": "0f6bbde6a8b8086b5140d2b5a55101121139c926",
+    "issueKey": "HBASE-29771",
+    "subject": "HBASE-29771 TestThreadHandlerUsageQuota fails on flaky dashboard (#7541)",
+    "mode": "removed-lines",
+    "cause": {
+      "commit": "d82a5913955dd3856892b164b40a59c851238641",
+      "title": "HBASE-29231 Throttles should support limits based on handler thread usage time (#7000)",
+      "confidence": "high"
+    },
+    "affectsTags": [],
+    "branches": [
+      {
+        "branch": "branch-2.5",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "branch-2.6",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "branch-3",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      }
+    ]
+  },
+  {
+    "project": "HBASE",
+    "fix": "7b081327dc822a664613fce88a4506abdd364308",
+    "issueKey": "HBASE-30005",
+    "subject": "HBASE-30005 Fix 1 high (flatted), 1 moderate (ajv) CVE in website dependencies (#7954)",
+    "mode": "none",
+    "cause": null,
+    "affectsTags": [],
+    "branches": [
+      {
+        "branch": "branch-2.5",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "branch-2.6",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "branch-3",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      }
+    ]
+  },
+  {
+    "project": "HBASE",
+    "fix": "29d5b616ffd97ac0b76221214dd8b799349aca62",
+    "issueKey": "HBASE-30038",
+    "subject": "HBASE-30038: RefCnt Leak error when caching (#7995)",
+    "mode": "removed-lines",
+    "cause": {
+      "commit": "0043dfebc5e43705818071c3de062211943829f1",
+      "title": "HBASE-23107 Avoid temp byte array creation when doing cacheDataOnWrite (#678)",
+      "confidence": "high"
+    },
+    "affectsTags": [
+      "rel/3.0.0-alpha-1",
+      "rel/3.0.0-alpha-2",
+      "rel/3.0.0-alpha-3",
+      "rel/3.0.0-alpha-4",
+      "rel/3.0.0-beta-1"
+    ],
+    "branches": [
+      {
+        "branch": "branch-2.5",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "branch-2.6",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "branch-3",
+        "containsCause": true,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      }
+    ]
+  },
+  {
+    "project": "HBASE",
+    "fix": "bd930ce31c8035a2fab8495f663c86a79e63d882",
+    "issueKey": "HBASE-29783",
+    "subject": "HBASE-29783 Fix flaky TestVerifyBucketCacheFile.testRetrieveFromFile … (#7613)",
+    "mode": "removed-lines",
+    "cause": {
+      "commit": "3e7230a24b63681ded7d9f45b065921965d52b9f",
+      "title": "HBASE-28176 PrefetchExecutor should stop once cache reaches capacity (#5474)",
+      "confidence": "medium"
+    },
+    "affectsTags": [],
+    "branches": [
+      {
+        "branch": "branch-2.5",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "branch-2.6",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "branch-3",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      }
+    ]
+  },
+  {
+    "project": "HBASE",
+    "fix": "079b942face188df63056db2da7556b17b806e2a",
+    "issueKey": "HBASE-29760",
+    "subject": "HBASE-29760 TestIncrementalBackup fails 100% on flaky dashboard (#7546)",
+    "mode": "none",
+    "cause": null,
+    "affectsTags": [],
+    "branches": [
+      {
+        "branch": "branch-2.5",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "branch-2.6",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "branch-3",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      }
+    ]
+  },
+  {
+    "project": "HBASE",
+    "fix": "ac88f8ac08a54e03eb3f293f3edbf67cd1ae75d7",
+    "issueKey": "HBASE-29953",
+    "subject": "HBASE-29953 Link is broken after upgrading the Documentation UI (#7837)",
+    "mode": "none",
+    "cause": null,
+    "affectsTags": [],
+    "branches": [
+      {
+        "branch": "branch-2.5",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "branch-2.6",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "branch-3",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      }
+    ]
+  },
+  {
+    "project": "HBASE",
+    "fix": "215d1019608b7f86d680d4339c2223a6936b8765",
+    "issueKey": "HBASE-28913",
+    "subject": "HBASE-28913 LoadBalancerPerformanceEvaluation fails with NPE (addendum) (#7790)",
+    "mode": "removed-lines",
+    "cause": {
+      "commit": "a444fc509c3dfcbfddabba4236e82815512ecfab",
+      "title": "HBASE-28913 LoadBalancerPerformanceEvaluation fails with NPE (#7745)",
+      "confidence": "high"
+    },
+    "affectsTags": [],
+    "branches": [
+      {
+        "branch": "branch-2.5",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "branch-2.6",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "branch-3",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      }
+    ]
+  },
+  {
+    "project": "HBASE",
+    "fix": "5b3025d783f5572e78d176ba5b5d5e4bcc9f2d24",
+    "issueKey": "HBASE-30156",
+    "subject": "HBASE-30156 TestSecureWAL is broken (#8225)",
+    "mode": "none",
+    "cause": null,
+    "affectsTags": [],
+    "branches": [
+      {
+        "branch": "branch-2.5",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "branch-2.6",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "branch-3",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      }
+    ]
+  },
+  {
+    "project": "HBASE",
+    "fix": "7f1ea6aae4baff26ffbeb1397d0b40b64d31f71f",
+    "issueKey": "HBASE-29966",
+    "subject": "HBASE-29966 Fix race in FlushRegionProcedure and rewrite TestAcidGuarantees (#7886)",
+    "mode": "removed-lines",
+    "cause": {
+      "commit": "20c9e4ba5f66dd959e7c62a1a8090164a329f571",
+      "title": "HBASE-26867 Introduce a FlushProcedure (#5256)",
+      "confidence": "high"
+    },
+    "affectsTags": [],
+    "branches": [
+      {
+        "branch": "branch-2.5",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "branch-2.6",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "branch-3",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      }
+    ]
+  },
+  {
+    "project": "HBASE",
+    "fix": "9c6654846a15c0b407814c03312a20493b4cb271",
+    "issueKey": "HBASE-30073",
+    "subject": "Revert \"HBASE-30073 Test fixes for some flappers and a reproducible error (#8057)\"",
+    "mode": "removed-lines",
+    "cause": {
+      "commit": "da9c2535b48bac063253f6ce28c01bd5d3d1e802",
+      "title": "HBASE-30073 Test fixes for some flappers and a reproducible error (#8057)",
+      "confidence": "high"
+    },
+    "affectsTags": [],
+    "branches": [
+      {
+        "branch": "branch-2.5",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "branch-2.6",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "branch-3",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      }
+    ]
+  },
+  {
+    "project": "HBASE",
+    "fix": "aa02da894f77779854a70792b7dfebc6106be85f",
+    "issueKey": "HBASE-29977",
+    "subject": "HBASE-29977 TestFSUtils fails with class not found (#7879)",
+    "mode": "none",
+    "cause": null,
+    "affectsTags": [],
+    "branches": [
+      {
+        "branch": "branch-2.5",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "branch-2.6",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "branch-3",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      }
+    ]
+  },
+  {
+    "project": "HBASE",
+    "fix": "a5485191e6403cf247113b78a725159032f4f515",
+    "issueKey": "HBASE-29794",
+    "subject": "HBASE-29794 Addendum fix exclude logic (#7586)",
+    "mode": "removed-lines",
+    "cause": {
+      "commit": "1c2025cf073f3818a933c66ee2ced735eb53f43d",
+      "title": "HBASE-29794 Only exclude tests when its failure rate above a threshold (#7574)",
+      "confidence": "high"
+    },
+    "affectsTags": [],
+    "branches": [
+      {
+        "branch": "branch-2.5",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "branch-2.6",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "branch-3",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      }
+    ]
+  },
+  {
+    "project": "HBASE",
+    "fix": "0d031a0a299eaeeabf7fa391b6a767979f9bf3fe",
+    "issueKey": "HBASE-29709",
+    "subject": "HBASE-29709 NPE may occur when compacting table via RawAsyncHBaseAdmin (#7461)",
+    "mode": "adjacent-lines",
+    "cause": {
+      "commit": "faf81d5133393656a21ce8614447e4bb2b0d04e3",
+      "title": "HBASE-17669: Implement async mergeRegion/splitRegion methods",
+      "confidence": "low"
+    },
+    "affectsTags": [
+      "rel/2.0.0-alpha-1",
+      "rel/2.0.0-alpha-2",
+      "rel/2.0.0-alpha-3",
+      "rel/2.0.0-beta-1",
+      "rel/2.0.0-beta-2",
+      "rel/2.0.0",
+      "rel/2.0.1",
+      "rel/2.1.0",
+      "rel/2.0.2",
+      "rel/2.1.1",
+      "rel/2.0.3",
+      "rel/2.0.4",
+      "rel/2.1.2",
+      "rel/2.1.3",
+      "rel/2.0.5",
+      "rel/2.1.4",
+      "rel/2.1.5",
+      "rel/2.2.0",
+      "rel/2.0.6",
+      "rel/2.1.6",
+      "rel/2.2.1",
+      "rel/2.1.7",
+      "rel/2.2.2",
+      "rel/2.2.3",
+      "rel/2.1.8",
+      "rel/2.1.9",
+      "rel/2.2.4",
+      "rel/2.2.5",
+      "rel/2.3.0",
+      "rel/2.3.1",
+      "rel/2.2.6",
+      "rel/2.3.2",
+      "rel/2.3.3",
+      "rel/2.4.0",
+      "rel/2.3.4",
+      "rel/2.4.1",
+      "rel/2.4.2",
+      "rel/2.3.5",
+      "rel/2.2.7",
+      "rel/2.4.3",
+      "rel/2.4.4",
+      "rel/3.0.0-alpha-1",
+      "rel/2.3.6",
+      "rel/2.4.5",
+      "rel/2.4.6",
+      "rel/2.4.7",
+      "rel/2.3.7",
+      "rel/2.4.8",
+      "rel/3.0.0-alpha-2",
+      "rel/2.4.9",
+      "rel/2.4.10",
+      "rel/2.4.11",
+      "rel/2.4.12",
+      "rel/3.0.0-alpha-3",
+      "rel/2.4.13",
+      "rel/2.4.14",
+      "rel/2.5.0",
+      "rel/2.4.15",
+      "rel/2.5.1",
+      "rel/2.5.2",
+      "rel/2.5.3",
+      "rel/2.4.16",
+      "rel/2.4.17",
+      "rel/2.5.4",
+      "rel/3.0.0-alpha-4",
+      "rel/2.5.5",
+      "rel/2.5.6",
+      "rel/2.5.7",
+      "rel/3.0.0-beta-1",
+      "rel/2.5.8",
+      "rel/2.6.0",
+      "rel/2.4.18",
+      "rel/2.5.9",
+      "rel/2.5.10",
+      "rel/2.6.1",
+      "rel/2.6.2",
+      "rel/2.5.11",
+      "rel/2.6.3",
+      "rel/2.5.12",
+      "rel/2.6.4",
+      "rel/2.5.13"
+    ],
+    "branches": [
+      {
+        "branch": "branch-2.5",
+        "containsCause": true,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "branch-2.6",
+        "containsCause": true,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "branch-3",
+        "containsCause": true,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      }
+    ]
+  },
+  {
+    "project": "HBASE",
+    "fix": "f3a30012d9d9d6bf28f6f756dacc3b2ad1b74b38",
+    "issueKey": "HBASE-29759",
+    "subject": "HBASE-29759 TestAsyncTableScan fails with tracing assert error (#7538)",
+    "mode": "none",
+    "cause": null,
+    "affectsTags": [],
+    "branches": [
+      {
+        "branch": "branch-2.5",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "branch-2.6",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "branch-3",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      }
+    ]
+  },
+  {
+    "project": "HBASE",
+    "fix": "8600fd69cb89eca6c33b74044f59612de6de4384",
+    "issueKey": "HBASE-30103",
+    "subject": "HBASE-30103 Fix error running TestZstdDictionarySplitMerge test (#8114)",
+    "mode": "adjacent-lines",
+    "cause": {
+      "commit": "42fe5e5baa605f12546dc3b234a876ce03b6e799",
+      "title": "HBASE-26259 Fallback support to pure Java compression (#3691)",
+      "confidence": "low"
+    },
+    "affectsTags": [
+      "rel/3.0.0-alpha-2",
+      "rel/3.0.0-alpha-3",
+      "rel/3.0.0-alpha-4",
+      "rel/3.0.0-beta-1"
+    ],
+    "branches": [
+      {
+        "branch": "branch-2.5",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "branch-2.6",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "branch-3",
+        "containsCause": true,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      }
+    ]
+  },
+  {
+    "project": "HBASE",
+    "fix": "d452abe0949fc935f67027feff868680d60f2651",
+    "issueKey": "HBASE-29878",
+    "subject": "HBASE-29878 Improve the Documentation UI (addendum) - Fix 504 (Outdated Optimize Dep) error (#7896)",
+    "mode": "removed-lines",
+    "cause": {
+      "commit": "8021eedabba65e23b3fe2f39a3520bac4429892e",
+      "title": "HBASE-29878 Improve the Documentation UI (#7722)",
+      "confidence": "high"
+    },
+    "affectsTags": [],
+    "branches": [
+      {
+        "branch": "branch-2.5",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "branch-2.6",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "branch-3",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      }
+    ]
+  },
+  {
+    "project": "HBASE",
+    "fix": "9e8bdf49888fb19e06be44ceca52b7f240bab0c1",
+    "issueKey": "HBASE-29857",
+    "subject": "HBASE-29857 better handling NPE in BucketCache  (#7685)",
+    "mode": "removed-lines",
+    "cause": {
+      "commit": "4bcaf495c2aa10bb11fe9bb670d5015b039eac39",
+      "title": "HBASE-20894 Use proto for BucketCache persistence",
+      "confidence": "high"
+    },
+    "affectsTags": [
+      "rel/3.0.0-alpha-1",
+      "rel/3.0.0-alpha-2",
+      "rel/3.0.0-alpha-3",
+      "rel/3.0.0-alpha-4",
+      "rel/3.0.0-beta-1"
+    ],
+    "branches": [
+      {
+        "branch": "branch-2.5",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "branch-2.6",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "branch-3",
+        "containsCause": true,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      }
+    ]
+  },
+  {
+    "project": "HBASE",
+    "fix": "6cc94b66afdca6c49c16bf9d33b2a2c7a8d885fc",
+    "issueKey": "HBASE-29712",
+    "subject": "Amend HBASE-29712 Update downloads.xml for release 2.6.4; fix month",
+    "mode": "removed-lines",
+    "cause": {
+      "commit": "3472b8f462b9dbca30c7ba3ac4ee2e38df68cadc",
+      "title": "HBASE-29712 Update downloads.xml for release 2.6.4",
+      "confidence": "high"
+    },
+    "affectsTags": [],
+    "branches": [
+      {
+        "branch": "branch-2.5",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "branch-2.6",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      },
+      {
+        "branch": "branch-3",
+        "containsCause": false,
+        "containsFixCommit": false,
+        "originSaysMissing": false
+      }
+    ]
+  }
+]

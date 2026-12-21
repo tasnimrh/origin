@@ -6,9 +6,9 @@
 
 ![The Origin panel on a ZooKeeper bug: the confirmed cause with its evidence, the releases that shipped it with Affects Versions applied, and the 3.8 maintenance branch still missing the fix.](docs/images/origin-panel.jpg)
 
-| 59.6% | 52 | 3 | 3 min | 0 |
+| 59.6% | 52 of 52 | 3 | 3 min | 0 |
 |---|---|---|---|---|
-| first-pick accuracy on developer-confirmed bug origins ([evidence](#accuracy-measured-honestly)) | real bugs in a frozen, hashed test set ([manifest](eval/MANIFEST.json)) | live Apache projects field-tested ([details](#field-scan-apache-zookeeper-kafka-and-hbase)) | from install to a traced demo bug ([judge guide](#for-judges-try-it-in-3-minutes)) | repositories uploaded to Atlassian; only a signed report with a few evidence lines ([privacy](docs/privacy.md)) |
+| first-pick accuracy on developer-confirmed bug origins ([evidence](#accuracy-measured-honestly)) | branch verdicts matching Apache's recorded fix versions ([check](#releases-and-branches-checked-against-apaches-records)) | live Apache projects field-tested ([details](#field-scan-apache-zookeeper-kafka-and-hbase)) | from install to a traced demo bug ([judge guide](#for-judges-try-it-in-3-minutes)) | repositories uploaded to Atlassian; only a signed report with a few evidence lines ([privacy](docs/privacy.md)) |
 
 Teams fix a bug and close the ticket. Three questions usually stay open:
 
@@ -96,6 +96,29 @@ npm ci && npm run build
 node eval/run.mjs --concurrency 3
 ```
 
+## Releases and branches, checked against Apache's records
+
+The table above measures the cause. This check measures what Origin adds on top of it: the releases and the branches. Before running anything, we froze a second sample (`eval/exposure/sample.json`, hash in `SAMPLE.sha256`): 55 bug fixes merged between November 2025 and May 2026 on the main branches of Apache ZooKeeper, Kafka and HBase, chosen by a salted hash. Their *Fix Versions* and *Affects Versions* were read from the public Apache Jira on 21 December 2026 (`jira-records.txt`).
+
+<!-- exposure:start -->
+| Check | Result |
+|---|---|
+| Fixes in the sample | 55 |
+| Fixes with an empty *Affects Versions* field in Apache Jira | 39 of 55 (71%) |
+| Fixes Origin could trace (the fix changed existing lines) | 36 of 55 |
+| **Branch verdicts that match Apache's recorded *Fix Versions*** | **52 of 52 (100%)**: 24 branches still missing the fix, 28 backports recognised |
+| **Recorded *Affects Versions* that appear in Origin's release list** | **9 of 24 (37.5%)**, across 15 fixes |
+<!-- exposure:end -->
+
+What the numbers say:
+
+- **Branches.** For every maintained branch that carried the suspected cause but not the original fix commit, Origin's verdict ("still missing" or "backported") matched whether Apache recorded a fix version on that line. 52 checks is a small sample, and both Origin and Apache's records partly rely on issue keys, so treat this as strong agreement, not proof.
+- **Releases.** Origin's release list is only as good as the suggested cause. Where the cause was right, the recorded versions appeared; where the cause was wrong or the fix only added code, they did not. 9 of 24 is a real weakness, and it is why *Set Affects versions* never runs without a person's click.
+- **The gap is real.** 71% of these fixed bugs have no *Affects Versions* at all in Apache Jira, which is the field Origin fills in.
+- 19 fixes only added code or changed tests and documentation, so there was nothing to blame; Origin says so instead of guessing.
+
+To reproduce: `node eval/exposure/run.mjs <clones>` then `node eval/exposure/score.mjs <clones>`, with full clones of the three repositories.
+
 ## Field scan: Apache ZooKeeper, Kafka and HBase
 
 We ran Origin over recent fixes in three Apache projects. For each fix, it lists the maintained release branches that still contain the exact lines the fix replaced, with no cherry-pick or keyed backport of it.
@@ -180,7 +203,7 @@ forge install --site <your-site>.atlassian.net --product jira
 
 | Criterion | Evidence |
 |---|---|
-| Technological implementation | Runner with `git blame -w -M -C`, test/doc/comment filters, `git cherry` and issue-key backport detection ([packages/](packages/)); Forge issue panel, admin page, HMAC-signed web trigger, encrypted secret storage, permission-checked writes, Rovo action exposed through `rovo:mcp` ([apps/forge/manifest.yml](apps/forge/manifest.yml)); CI with unit tests |
+| Technological implementation | [Frozen cause benchmark](#accuracy-measured-honestly) and [release and branch check](#releases-and-branches-checked-against-apaches-records); runner with `git blame -w -M -C`, test/doc/comment filters, `git cherry` and issue-key backport detection ([packages/](packages/)); Forge issue panel, admin page, HMAC-signed web trigger, encrypted secret storage, permission-checked writes, Rovo action exposed through `rovo:mcp` ([apps/forge/manifest.yml](apps/forge/manifest.yml)); CI with unit tests |
 | Design | One panel per bug: cause with evidence, one-click confirm, releases, branches, "Not this one" ([screenshot](docs/images/origin-panel.jpg)) |
 | Potential impact | Correct *Affects versions* and backport decisions for teams that maintain release lines; [field scan](#field-scan-apache-zookeeper-kafka-and-hbase) on ZooKeeper, Kafka and HBase |
 | Quality of the idea | Bug lineage inside Jira: cause, shipped releases and branches still missing the fix, with a frozen benchmark ([accuracy](#accuracy-measured-honestly)) |
