@@ -37,6 +37,8 @@ export interface OriginReport {
     date: string;
     issueKey: string | null;
     url?: string;
+    /** True when the fix is a merge commit, so a backport needs `git cherry-pick -m 1`. */
+    merge?: boolean;
   };
   mode: 'removed-lines' | 'adjacent-lines' | 'none';
   candidates: ReportCandidate[];
@@ -100,6 +102,7 @@ export function validateReport(value: unknown): Result {
   for (const f of ['title', 'author', 'date'] as const) if (!isString(fix[f])) return { ok: false, error: `bad fix.${f}` };
   if (fix.issueKey !== null && !isString(fix.issueKey)) return { ok: false, error: 'bad fix.issueKey' };
   if (!isOptionalString(fix.url)) return { ok: false, error: 'bad fix.url' };
+  if (fix.merge !== undefined && typeof fix.merge !== 'boolean') return { ok: false, error: 'bad fix.merge' };
   if (r.mode !== 'removed-lines' && r.mode !== 'adjacent-lines' && r.mode !== 'none') return { ok: false, error: 'bad mode' };
   if (!Array.isArray(r.candidates) || r.candidates.length > 1000) return { ok: false, error: 'candidates must be an array' };
   for (let i = 0; i < r.candidates.length; i += 1) {

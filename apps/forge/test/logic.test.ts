@@ -155,6 +155,7 @@ describe('backport helpers', () => {
       'git switch -c backport/PAY-38-release/2.x origin/release/2.x',
       'git cherry-pick -x abc123',
     ]);
+    expect(backportCommands('PAY-38', 'abc123', 'release/2.x', true)[2]).toBe('git cherry-pick -x -m 1 abc123');
     expect(backportCommands('PAY-38', 'abc', 'hot;rm -rf ~')[1]).toBe("git switch -c backport/PAY-38-hot-rm--rf-- 'origin/hot;rm -rf ~'");
     expect(backportCommands('PAY-38', 'abc', "it's")[1]).toBe("git switch -c backport/PAY-38-it-s 'origin/it'\\''s'");
   });

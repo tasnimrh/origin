@@ -119,6 +119,7 @@ export async function analyze(options: AnalyzeOptions): Promise<OriginReport> {
       date: new Date(meta.authorTime * 1000).toISOString(),
       issueKey: fixIssue,
       url: options.commitUrl?.replace('{commit}', fix),
+      ...(fixParents.length > 1 ? { merge: true } : {}),
     },
   };
 

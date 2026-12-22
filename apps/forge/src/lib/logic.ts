@@ -135,10 +135,10 @@ export function backportSummary(bugKey: string, branch: string): string {
   return `Backport ${bugKey} fix to ${branch}`;
 }
 
-/** Commands for a person or a coding agent to try the backport on a local branch. Nothing is pushed. */
-export function backportCommands(bugKey: string, fixCommit: string, branch: string): string[] {
+/** Commands for a person or a coding agent to try the backport on a local branch. Nothing is pushed. A merge-commit fix is picked against its first parent. */
+export function backportCommands(bugKey: string, fixCommit: string, branch: string, merge = false): string[] {
   const local = `backport/${bugKey}-${branch}`.replace(/[^A-Za-z0-9._/-]/g, '-');
-  return ['git fetch origin', `git switch -c ${local} ${shellWord(`origin/${branch}`)}`, `git cherry-pick -x ${shellWord(fixCommit)}`];
+  return ['git fetch origin', `git switch -c ${local} ${shellWord(`origin/${branch}`)}`, `git cherry-pick -x ${merge ? '-m 1 ' : ''}${shellWord(fixCommit)}`];
 }
 
 /** Git allows characters such as ; $ and | in branch names, so anything unusual is quoted before an agent runs it. */
@@ -161,7 +161,7 @@ export function backportDescription(args: {
   bugKey: string;
   view: BackportView;
   repository: string;
-  fix: { commit: string; title: string; url?: string };
+  fix: { commit: string; title: string; url?: string; merge?: boolean };
 }) {
   const { bugKey, view, repository, fix } = args;
   return adf([
@@ -169,7 +169,7 @@ export function backportDescription(args: {
     [{ text: 'Fix: ' }, { text: shortSha(fix.commit), href: fix.url, code: true }, { text: ` "${fix.title}" in ${repository}.` }],
     backportStatusText(view),
     'To try it on a local branch:',
-    ...backportCommands(bugKey, fix.commit, view.branch).map((c) => [{ text: c, code: true }]),
+    ...backportCommands(bugKey, fix.commit, view.branch, fix.merge === true).map((c) => [{ text: c, code: true }]),
     `Created by Origin from ${bugKey}. A person reviews, tests and merges the backport.`,
   ]);
 }

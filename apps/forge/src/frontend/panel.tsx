@@ -452,7 +452,7 @@ const App = () => {
                   <Stack space="space.100">
                     <Text>A task in this project, linked to this bug, with the fix commit and these details:</Text>
                     <Text>{backportStatusText(backportFor(report, preview))}</Text>
-                    <CodeBlock text={backportCommands(data.issueKey, report.fix.commit, preview).join('\n')} language="bash" showLineNumbers={false} />
+                    <CodeBlock text={backportCommands(data.issueKey, report.fix.commit, preview, report.fix.merge === true).join('\n')} language="bash" showLineNumbers={false} />
                     <Inline space="space.100">
                       <LoadingButton
                         appearance="primary"

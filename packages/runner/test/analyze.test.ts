@@ -222,6 +222,30 @@ describe('analyze', () => {
     }
   });
 
+  it('marks a merge-commit fix, so the backport command picks it against its first parent', async () => {
+    const before = g('rev-parse', `${ids.fix!}^`);
+    g('checkout', '-q', '-b', 'topic-fix', before);
+    g('cherry-pick', ids.fix!);
+    g('checkout', '-q', '-b', 'merged-main', before);
+    g('merge', '-q', '--no-ff', '-m', 'Merge PROJ-9 fix', 'topic-fix');
+    const merge = g('rev-parse', 'HEAD');
+    g('checkout', '-q', 'main');
+    try {
+      const report = await analyze({ repo, fix: merge, branchPatterns: ['release/*'] });
+      expect(report.fix.merge).toBe(true);
+      expect(report.backports).toEqual([{ branch: 'release/1.2', applies: 'clean', conflictedFiles: [] }]);
+      g('checkout', '-q', '-b', 'backport-try', 'release/1.2');
+      // Without -m 1 git refuses a merge commit; with it the pick succeeds, as the check said.
+      expect(() => execFileSync('git', ['-C', repo, 'cherry-pick', '-x', merge], { stdio: 'pipe' })).toThrow();
+      g('cherry-pick', '-x', '-m', '1', merge);
+      expect(g('log', '-1', '--format=%s')).toBe('Merge PROJ-9 fix');
+      expect((await analyze({ repo, fix: ids.fix! })).fix.merge).toBeUndefined();
+    } finally {
+      g('checkout', '-q', 'main');
+      for (const b of ['backport-try', 'merged-main', 'topic-fix']) g('branch', '-q', '-D', b);
+    }
+  });
+
   it('leaves the backport check out when asked to skip it, or when no branch is missing the fix', async () => {
     expect((await analyze({ repo, fix: ids.fix!, skipBackportCheck: true })).backports).toBeUndefined();
     expect((await analyze({ repo, fix: ids.fix!, branchPatterns: ['nothing/*'] })).backports).toBeUndefined();

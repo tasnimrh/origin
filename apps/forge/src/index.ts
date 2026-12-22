@@ -664,7 +664,7 @@ export async function backportPlan(payload: { issueKey?: string; branch?: string
         applies: view.applies,
         conflictedFiles: view.conflictedFiles,
         summary: backportStatusText(view),
-        commands: backportCommands(issueKey, report.fix.commit, b),
+        commands: backportCommands(issueKey, report.fix.commit, b, report.fix.merge === true),
         backportTask: tasks[b] ?? null,
       };
     }),
