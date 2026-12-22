@@ -192,7 +192,7 @@ Clients on Atlassian's supported list (for example ChatGPT and Claude) work by d
 - **Before tagging a patch release:** call `origin-open-exposure` for the bugs that still need a backport to that branch, then `origin-backport-plan` for each. Apply the clean ones on a local branch and hand the conflicts to a person.
 - **Before calling a release safe:** check that its branch is not in any open bug's list of branches missing the fix.
 
-The demo video shows a coding agent doing this on a real ZooKeeper clone before tagging 3.8.9. It asks Origin which bugs are still missing from `branch-3.8`, gets a plan for each, applies the one clean fix on a local branch, shows the diff and leaves the two conflicts to a person. Nothing is pushed.
+An open-source skill file, [skills/origin-backport/SKILL.md](skills/origin-backport/SKILL.md), teaches any coding agent this routine and its rules: apply only clean fixes, run the tests, leave conflicts to a person, never push. The demo video shows a coding agent doing this on a real ZooKeeper clone before tagging 3.8.9. It asks Origin which bugs are still missing from `branch-3.8`, gets a plan for each, applies the one clean fix on a local branch, shows the diff and leaves the two conflicts to a person. Nothing is pushed.
 
 **Try it from a terminal (no AI client needed).** After `npm install @modelcontextprotocol/sdk`, run `node scripts/ask-origin.mjs PLAT-38`, `--project PLAT` or `--plan PLAT-38` (use your own keys; `--json` for raw output). It signs in through your browser once. If the sign-in page refuses the `localhost` redirect, an org admin allows `localhost` under **Atlassian MCP server → Domains**.
 
