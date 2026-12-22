@@ -6,6 +6,8 @@ Built for Codegeist 2026 (Apps for Software Teams, bonus: Atlassian MCP), whose 
 
 **Demo video (3:51):** [youtu.be/iX6mPUb9zM4](https://youtu.be/iX6mPUb9zM4) · **Devpost:** [devpost.com/software/origin-bug-lineage-for-jira](https://devpost.com/software/origin-bug-lineage-for-jira)
 
+[![Watch the 3:51 demo video on YouTube](docs/images/demo-video.jpg)](https://youtu.be/iX6mPUb9zM4)
+
 ![The Origin panel on a ZooKeeper bug: 22 affected releases, 1 branch missing the fix and a confirmed cause, then the lineage from the confirmed origin (2019) through the releases that shipped it and the fix (2026) to the 3.8 branch that still lacks it.](docs/images/origin-panel.jpg)
 
 ![For the 3.8 branch still missing the fix, the panel shows that the fix applies cleanly and previews a backport task linked to the bug, with the fix commit and the git commands to apply it.](docs/images/backport-task.jpg)
@@ -23,6 +25,8 @@ Teams fix a bug and close the ticket. Three questions usually stay open:
 3. Which release branches still ship it? (So the fix gets backported before the next patch release.)
 
 Origin answers all three inside the bug, turns each missing backport into a task, and leaves every decision to a person.
+
+**Who it is for:** release engineers and maintainers who support more than one release line.
 
 ## For judges: try it in 3 minutes
 
