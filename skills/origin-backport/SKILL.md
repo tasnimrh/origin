@@ -25,7 +25,7 @@ Connect once: a site admin turns on **Expose tools to MCP-compatible apps** for 
 4. For each plan:
    - **`clean`:** run the plan's commands. They create a local branch `backport/<KEY>-<branch>` from `origin/<branch>` and cherry-pick the fix with `-x`. Build and run the tests on that branch. Show the person the diff and the test result.
    - **`conflict`:** do not resolve it on your own. Report the bug, the branch and the conflicting files to the person.
-   - **`unknown`:** try the commands on a local branch and stop at the first conflict.
+   - **`unknown`:** the clean-apply check did not run (for example, Git older than 2.40 in CI). Do not apply it. Report the bug and branch to the person with the plan's commands.
 5. If the plan lists a backport task, mention its key. If there is none, suggest that the person creates one from the Origin panel in Jira.
 6. Summarise: which fixes were applied locally and passed, which conflicted, and which still need a person.
 
