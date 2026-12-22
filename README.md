@@ -1,6 +1,6 @@
 # Origin: Bug Lineage for Jira
 
-**When a bug fix merges, Origin shows the team which change introduced the bug, which releases shipped it, and which maintained branches still lack the fix, inside the Jira issue.**
+**When a bug fix merges, Origin shows the team which change introduced the bug, which releases shipped it, and which maintained branches still lack the fix, inside the Jira issue. For each of those branches, it checks whether the fix applies cleanly and turns it into a linked backport task in one click.**
 
 Built for Codegeist 2026 (Apps for Software Teams, bonus: Atlassian MCP), whose theme is *build with context, ship with confidence*. The context a team needs after a fix merges is already in Git. Origin brings it into Jira before the next patch release.
 
@@ -8,9 +8,11 @@ Built for Codegeist 2026 (Apps for Software Teams, bonus: Atlassian MCP), whose 
 
 ![The Origin panel on a ZooKeeper bug: 22 affected releases, 1 branch missing the fix and a confirmed cause, then the lineage from the confirmed origin (2019) through the releases that shipped it and the fix (2026) to the 3.8 branch that still lacks it.](docs/images/origin-panel.jpg)
 
-| 59.6% | 52 of 52 | 3 | 3 min | 0 |
-|---|---|---|---|---|
-| first-pick accuracy on developer-confirmed bug origins ([evidence](#accuracy-measured-honestly)) | branch verdicts matching Apache's recorded fix versions ([check](#releases-and-branches-checked-against-apaches-records)) | live Apache projects field-tested ([details](#field-scan-apache-zookeeper-kafka-and-hbase)) | from install to a traced demo bug ([judge guide](#for-judges-try-it-in-3-minutes)) | repositories uploaded to Atlassian; only a signed report with a few evidence lines ([privacy](docs/privacy.md)) |
+![For the 3.8 branch still missing the fix, the panel shows that the fix applies cleanly and previews a backport task linked to the bug, with the fix commit and the git commands to apply it.](docs/images/backport-task.jpg)
+
+| 59.6% | 52 of 52 | 13 of 24 | 3 | 3 min | 0 |
+|---|---|---|---|---|---|
+| first-pick accuracy on developer-confirmed bug origins ([evidence](#accuracy-measured-honestly)) | branch verdicts matching Apache's recorded fix versions ([check](#releases-and-branches-checked-against-apaches-records)) | missing backports on real Apache branches that apply cleanly ([check](#backports-checked-on-real-branches)) | live Apache projects field-tested ([details](#field-scan-apache-zookeeper-kafka-and-hbase)) | from install to a traced demo bug ([judge guide](#for-judges-try-it-in-3-minutes)) | repositories uploaded to Atlassian; only a signed report with a few evidence lines ([privacy](docs/privacy.md)) |
 
 Every accuracy number here comes from real Apache bugs, frozen and hashed before the first run.
 
