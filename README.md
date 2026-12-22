@@ -26,18 +26,19 @@ Existing integrations show engineering teams *what changed*. Origin suggests *wh
 
 1. **Install** Origin on any Jira Cloud site you administer with the [installation link](https://developer.atlassian.com/console/install/27e718ad-8f4f-4aa1-8ffa-bd7a147764a9?signature=AYABeOY5L%2BGufukVOOqdemGpHg0AAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBCiuu2cuIG2HMpoReO6JPhAAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDMcpW8WvHJcvLxwtCAIBEIA7%2FUsFZ272hgwAkk%2BUQNyyFsupBtyorPB9MYmd0hyg7cEJfwCyZ36khYhq3n5jTGavb8XDtuG44H4JjZ0AB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgHaUcQs%2FaBN790WxkSSnqsGAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMW3mh5ggA51dA0dyCAgEQgDv2u%2F7R4te0C%2FmtoH4THp7vwLk372Hk5csYO%2BG%2BysKZBJiK4H7ZJBJM3KhD%2BFsqnbgHu0OlsdgPaeotyQAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEASzT9OE4sETC5EYzz%2FEcw38AAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAyxBYUSoQLy6BvLHewCARCAO%2BSXtpRx%2BkcCgzwNYHcVC2UFsmlrBmtp%2Brd8uDCcmG%2Bupcf31vMtpJwpj3NunuxNmiJ83l%2BH3q5Qq4G2AgAAAAAMAAAQAAAAAAAAAAAAAAAAAGwVefLQZcvIwwi0M8AYEmD%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADLM5traTlvMzba0QzBKTZ%2FUXhdHrki8YlRqdQnPnDk4Vk33Ax2zBpe2MsxjRelfH2N3Mm5QkI0%2BS9D9GgRoiQw6Nsw%3D&product=jira). A free site works.
 2. **Load the demo.** Create a company-managed Scrum space, then open **Settings (gear) → Apps → Origin** and click **Load demo data** with that space's key. No CI setup is needed.
-3. **Open a demo bug.** The admin page then links two bugs to start with: **ZOOKEEPER-5052** (a fix still missing from the 3.8 branch) and **LANG-1286** (try *Not this one*). Open the **Origin** panel from the app icon under the issue title.
-4. **Ask the Rovo agent** (sites with Rovo). Open **Ask Rovo**, choose the **Origin Bug Lineage** agent and ask "Where did PAY-38 come from?" with the key of the ZOOKEEPER-5052 bug on your site, or "Which bugs in project PAY still need a backport?" with your space's key.
-5. **Optional, MCP.** To call `origin-lookup` and `origin-open-exposure` from an external MCP client, a site admin must first allow it. See [Use the MCP tool](#use-the-mcp-tool) and a [recorded session](docs/mcp-session.md).
+3. **Open a demo bug.** The admin page then links two bugs to start with: **ZOOKEEPER-5052** (a fix still missing from the 3.8 branch) and **LANG-1286** (try *Not this one*). Open the **Origin** panel from the app icon under the issue title. On ZOOKEEPER-5052, *Create backport task* turns the missing 3.8 branch into a linked task.
+4. **Ask the Rovo agent** (sites with Rovo). Open **Ask Rovo**, choose the **Origin Bug Lineage** agent and ask "Where did PAY-38 come from?" with the key of the ZOOKEEPER-5052 bug on your site, or "Which bugs in project PAY still need a backport?" with your space's key, or "How do we backport the fix for PAY-38?".
+5. **Optional, MCP.** To call `origin-lookup`, `origin-open-exposure` and `origin-backport-plan` from an external MCP client, a site admin must first allow it. See [Use the MCP tool](#use-the-mcp-tool) and a [recorded session](docs/mcp-session.md).
 
 ## What it does
 
 - **Issue panel on the bug.** It lists the likely origin commit, its Jira ticket, author and date, an evidence-strength label (the share of the fix's changed lines that commit last wrote; a lead, not a probability), and the exact lines from the fix that this commit last wrote. Other candidates are listed below it.
 - **Confirm or reject.** *Confirm cause* links the bug to the origin ticket as "is caused by" (it falls back to "relates to" when the site has no causal link type) and adds an audit comment. *Not this one* moves to the next candidate.
 - **Shipped in.** These are the release tags that contain the selected candidate and not the fix. They are worked out separately for each of the top three candidates, so they follow whichever candidate is selected. *Set Affects versions* matches them to the project's versions and creates up to 10 missing ones. It reports how many were applied and how many are left for review.
-- **Branches still missing the fix.** These are maintained branches (`release/*`, `support/*`, `*.x`, …) that contain the selected candidate and neither the fix nor a backport of it.
+- **Branches still missing the fix.** These are maintained branches (`release/*`, `support/*`, `*.x`, …) that contain the selected candidate and neither the fix nor a backport of it. For each one, the runner checks whether the fix applies cleanly, with the same three-way merge `git cherry-pick` performs, and names the conflicting files when it does not.
+- **Backport task.** *Create backport task* previews, then creates a Jira task linked to the bug, with the fix commit, the result of that check and the commands to try it locally. A second click finds the existing task instead of creating another.
 - **Summary and lineage.** The top of the panel shows the number of affected releases, the branches still missing the fix and whether the cause is confirmed, then the chain from origin to shipped releases to fix to open branches.
-- **Rovo agent and MCP tools.** The *Origin Bug Lineage* Rovo agent answers "where did PAY-38 come from?" in chat. `origin-lookup` answers the same for any MCP client, and `origin-open-exposure` lists the bugs in a project that still need a backport. All of them answer only about issues the asking user can see.
+- **Rovo agent and MCP tools.** The *Origin Bug Lineage* Rovo agent answers "where did PAY-38 come from?" in chat. `origin-lookup` answers the same for any MCP client, `origin-open-exposure` lists the bugs in a project that still need a backport, and `origin-backport-plan` gives a coding agent the plan for each branch. All of them only read, and only about issues the asking user can see.
 
 ## How it works
 
@@ -120,6 +121,20 @@ What the numbers say:
 
 To reproduce: `node eval/exposure/run.mjs <clones>` then `node eval/exposure/score.mjs <clones>`, with full clones of the three repositories.
 
+## Backports, checked on real branches
+
+For each of the 24 real branches above that still lacked a fix, does the original fix commit apply as it is? The method (`eval/backport/run.mjs`) was committed before its first run. It uses the same three-way merge `git cherry-pick` performs, computed with `git merge-tree`, so no branch is touched.
+
+<!-- backport:start -->
+| Check | Result |
+|---|---|
+| Real branches still missing a fix | 24 |
+| **The fix applies cleanly** | **13 of 24 (54.2%)** |
+| The fix conflicts, in 1 to 8 files | 11 of 24 |
+<!-- backport:end -->
+
+About half of the missing backports are quick, and the panel and the backport-plan tool say which half, so a person or a coding agent knows where to start. A clean apply means no textual conflict. It does not mean the backport compiles or its tests pass, so a person still reviews and tests it. To reproduce: `node eval/backport/run.mjs <clones>`.
+
 ## Field scan: Apache ZooKeeper, Kafka and HBase
 
 We ran Origin over recent fixes in three Apache projects. For each fix, it lists the maintained release branches that still contain the exact lines the fix replaced, with no cherry-pick or keyed backport of it.
@@ -157,12 +172,13 @@ node packages/runner/dist/cli.js --repo /path/to/repo --fix <fix-commit> --prett
 
 ## Use the MCP tool
 
-Origin exposes two read-only tools through Atlassian's `rovo:mcp` module, with the `app.rovo` discovery metadata Atlassian requires from January 5, 2027:
+Origin exposes three read-only tools through Atlassian's `rovo:mcp` module, with the `app.rovo` discovery metadata Atlassian requires from January 5, 2027:
 
 - `origin-lookup` (issue key): the likely cause with evidence, the releases that shipped it and the branches still missing the fix.
 - `origin-open-exposure` (project key): the traced bugs in a project whose suspected cause is still on a maintained branch without the fix, for backport planning.
+- `origin-backport-plan` (issue key, optional branch): for each branch still missing the fix, whether the fix commit applies cleanly or which files conflict, the commands to try it on a local branch, and any backport task already created.
 
-Both answer only about issues the calling user can see. The built-in **Origin Bug Lineage** Rovo agent uses both, and custom agents in Rovo Studio can use them too. A [recorded session](docs/mcp-session.md) shows both tools answering on a real site. External MCP clients (Preview) need one admin step per site:
+All three answer only about issues the calling user can see, and none of them writes anything. The built-in **Origin Bug Lineage** Rovo agent uses all three, and custom agents in Rovo Studio can use them too. A [recorded session](docs/mcp-session.md) shows the lookup and exposure tools answering on a real site. External MCP clients (Preview) need one admin step per site:
 
 1. In **Atlassian Administration**, go to **Apps → Sites → your site → Connected apps → Origin → Details**.
 2. Under **Tools**, turn on **Expose tools to MCP-compatible apps**.
@@ -173,8 +189,10 @@ Clients on Atlassian's supported list (for example ChatGPT and Claude) work by d
 **When an agent should ask Origin.** The tools fit three moments in a release cycle:
 
 - **When a bug is closed:** call `origin-lookup` to see the likely cause and the releases to list under *Affects versions*.
-- **Before tagging a patch release:** call `origin-open-exposure` for the bugs that still need a backport to that branch.
+- **Before tagging a patch release:** call `origin-open-exposure` for the bugs that still need a backport to that branch, then `origin-backport-plan` for each. Apply the clean ones on a local branch and hand the conflicts to a person.
 - **Before calling a release safe:** check that its branch is not in any open bug's list of branches missing the fix.
+
+The demo video shows a coding agent doing this on a real ZooKeeper clone before tagging 3.8.9. It asks Origin which bugs are still missing from `branch-3.8`, gets a plan for each, applies the one clean fix on a local branch, shows the diff and leaves the two conflicts to a person. Nothing is pushed.
 
 **Try it from a terminal (no AI client needed).** `scripts/ask-origin.mjs` is a minimal MCP client. Run `npm install @modelcontextprotocol/sdk`, then `node scripts/ask-origin.mjs PLAT-38` (use your own issue key), or `node scripts/ask-origin.mjs --project PLAT` for the bugs in a project that still need a backport. It opens Atlassian's sign-in in your browser once, then calls the tool and prints the likely cause, the releases that shipped it and the branches still missing the fix. Add `--json` for the raw tool output. It uses a `localhost` redirect, so an org admin may need to allow `localhost` under **Atlassian MCP server → Domains** if the sign-in page refuses it.
 
@@ -205,15 +223,16 @@ forge install --site <your-site>.atlassian.net --product jira
 - Rejecting a candidate after applying its Affects versions does not remove those versions from the issue. Review the field yourself if you change the cause.
 - Backports are recognised when they are patch-equivalent (`git cherry`) or name the fix's issue key. A heavily rewritten backport without the key is still reported as missing.
 - A commit that names the fix's issue key but does not contain the fix (for example a test-only follow-up) counts as a backport, so that branch can be wrongly shown as fixed. Check branches that only match by key.
+- The backport check needs git 2.40 or newer in CI. With older git the report leaves it out, and the panel shows no clean-or-conflict label.
 - Accuracy was measured on 52 cases. That is enough to show the panel is useful as a lead, and not enough for fine comparisons.
 
 ## Where each judging criterion is evidenced
 
 | Criterion | Evidence |
 |---|---|
-| Technological implementation | [Frozen cause benchmark](#accuracy-measured-honestly) and [release and branch check](#releases-and-branches-checked-against-apaches-records); runner with `git blame -w -M -C`, test/doc/comment filters, `git cherry` and issue-key backport detection ([packages/](packages/)); Forge issue panel, admin page, HMAC-signed web trigger, encrypted secret storage, permission-checked writes, a Rovo agent (`rovo:agent`) and two read-only actions exposed through `rovo:mcp` ([apps/forge/manifest.yml](apps/forge/manifest.yml), [recorded MCP session](docs/mcp-session.md)); CI with unit tests |
-| Design | One panel per bug: cause with evidence, one-click confirm, releases, branches, "Not this one" ([screenshot](docs/images/origin-panel.jpg)) |
-| Potential impact | Correct *Affects versions* and backport decisions for teams that maintain release lines; [field scan](#field-scan-apache-zookeeper-kafka-and-hbase) on ZooKeeper, Kafka and HBase |
+| Technological implementation | [Frozen cause benchmark](#accuracy-measured-honestly) and [release and branch check](#releases-and-branches-checked-against-apaches-records) and [backport check](#backports-checked-on-real-branches); runner with `git blame -w -M -C`, test/doc/comment filters, `git cherry` and issue-key backport detection, a cherry-pick check per branch with `git merge-tree` ([packages/](packages/)); Forge issue panel, admin page, HMAC-signed web trigger, encrypted secret storage, permission-checked writes, a Rovo agent (`rovo:agent`) and three read-only actions exposed through `rovo:mcp` ([apps/forge/manifest.yml](apps/forge/manifest.yml), [recorded MCP session](docs/mcp-session.md)); CI with unit tests |
+| Design | One panel per bug: cause with evidence, one-click confirm, releases, branches with a clean-or-conflict label, a previewed backport task, "Not this one" ([screenshot](docs/images/origin-panel.jpg)) |
+| Potential impact | Correct *Affects versions* and backport decisions for teams that maintain release lines, with a task or an agent ready to act; [field scan](#field-scan-apache-zookeeper-kafka-and-hbase) on ZooKeeper, Kafka and HBase |
 | Quality of the idea | Bug lineage inside Jira: cause, shipped releases and branches still missing the fix, with a frozen benchmark ([accuracy](#accuracy-measured-honestly)) |
 | Presentation | [Demo video](https://youtu.be/RxLrbXQs2hs), [judge guide](#for-judges-try-it-in-3-minutes), [limitations](#limitations) |
 
