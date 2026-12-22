@@ -180,7 +180,7 @@ Origin exposes three read-only tools through Atlassian's `rovo:mcp` module, with
 - `origin-open-exposure` (project key): the traced bugs in a project whose suspected cause is still on a maintained branch without the fix, for backport planning.
 - `origin-backport-plan` (issue key, optional branch): for each branch still missing the fix, whether the fix commit applies cleanly or which files conflict, the commands to try it on a local branch, and any backport task already created.
 
-All three answer only about issues the calling user can see, and none of them writes anything. The built-in **Origin Bug Lineage** Rovo agent uses all three, and custom agents in Rovo Studio can use them too. A [recorded session](docs/mcp-session.md) shows the lookup and exposure tools answering on a real site. External MCP clients (Preview) need one admin step per site:
+All three answer only about issues the calling user can see, and none of them writes anything. The built-in **Origin Bug Lineage** Rovo agent uses all three, and custom agents in Rovo Studio can use them too. A [recorded session](docs/mcp-session.md) shows all three tools answering on a real site, including a clean and a conflicting backport plan. External MCP clients (Preview) need one admin step per site:
 
 1. In **Atlassian Administration**, go to **Apps → Sites → your site → Connected apps → Origin → Details**.
 2. Under **Tools**, turn on **Expose tools to MCP-compatible apps**.
