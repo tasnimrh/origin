@@ -2,7 +2,7 @@
 
 Recorded on 21 December 2026 at 16:13 Toronto time, against the Jira Cloud site used for the demo (project `CORE`, loaded with **Load demo data**). The client is [`scripts/ask-origin.mjs`](../scripts/ask-origin.mjs), a minimal MCP client that connects to Atlassian's MCP server, signs in with OAuth and calls Origin's tools. Nothing below is edited except for line wrapping.
 
-Origin exposes two read-only tools through the `rovo:mcp` module. The *Origin Bug Lineage* Rovo agent uses the same two actions in Rovo chat. Both answer only about issues the signed-in user can open in Jira.
+Origin exposes three read-only tools through the `rovo:mcp` module, and the *Origin Bug Lineage* Rovo agent uses the same three actions in Rovo chat. All three answer only about issues the signed-in user can open in Jira. This session was recorded before the third tool, `origin-backport-plan`, was added, so it shows the first two. The demo video shows a coding agent using all three.
 
 ## 1. `origin-lookup`: where did one bug come from?
 
