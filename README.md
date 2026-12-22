@@ -139,7 +139,7 @@ For each of the 24 real branches above that still lacked a fix, does the origina
 | The fix conflicts, in 1 to 8 files | 11 of 24 |
 <!-- backport:end -->
 
-About half of the missing backports are quick, and the panel and the backport-plan tool say which half, so a person or a coding agent knows where to start. A clean apply means no textual conflict. It does not mean the backport compiles or its tests pass, so a person still reviews and tests it. To reproduce: `node eval/backport/run.mjs <clones>`.
+About half of the missing backports apply without a conflict, and the panel and the backport-plan tool say which half, so a person or a coding agent knows where to start. A clean apply means no textual conflict. It does not mean the backport compiles or its tests pass, so a person still reviews and tests it. To reproduce: `node eval/backport/run.mjs <clones>`.
 
 ## Field scan: Apache ZooKeeper, Kafka and HBase
 
