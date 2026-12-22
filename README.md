@@ -26,7 +26,7 @@ Teams fix a bug and close the ticket. Three questions usually stay open:
 
 Origin answers all three inside the bug, turns each missing backport into a task, and leaves every decision to a person.
 
-**Who it is for:** release engineers and maintainers who support more than one release line.
+**Who it is for:** any team that fixes bugs in Jira. Teams that maintain more than one release line get the most from it.
 
 ## For judges: try it in 3 minutes
 
