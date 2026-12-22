@@ -22,7 +22,7 @@ Teams fix a bug and close the ticket. Three questions usually stay open:
 2. Which released versions contain it? (So *Affects versions* is right, and support knows which customers may be exposed.)
 3. Which release branches still ship it? (So the fix gets backported before the next patch release.)
 
-Existing integrations show engineering teams *what changed*. Origin suggests *which change may have introduced a bug*, *where that bug may still ship*, and *what to do next*, and a person confirms every suggestion.
+Origin answers all three inside the bug, turns each missing backport into a task, and leaves every decision to a person.
 
 ## For judges: try it in 3 minutes
 
@@ -34,13 +34,13 @@ Existing integrations show engineering teams *what changed*. Origin suggests *wh
 
 ## What it does
 
-- **Issue panel on the bug.** It lists the likely origin commit, its Jira ticket, author and date, an evidence-strength label (the share of the fix's changed lines that commit last wrote; a lead, not a probability), and the exact lines from the fix that this commit last wrote. Other candidates are listed below it.
+- **Issue panel on the bug.** The likely origin commit, its Jira ticket, author and date, an evidence-strength label (the share of the fix's changed lines that commit last wrote; a lead, not a probability) and those lines. Other candidates are listed below it.
 - **Confirm or reject.** *Confirm cause* links the bug to the origin ticket as "is caused by" (it falls back to "relates to" when the site has no causal link type) and adds an audit comment. *Not this one* moves to the next candidate.
-- **Shipped in.** These are the release tags that contain the selected candidate and not the fix. They are worked out separately for each of the top three candidates, so they follow whichever candidate is selected. *Set Affects versions* matches them to the project's versions and creates up to 10 missing ones. It reports how many were applied and how many are left for review.
-- **Branches still missing the fix.** These are maintained branches (`release/*`, `support/*`, `*.x`, …) that contain the selected candidate and neither the fix nor a backport of it. For each one, the runner checks whether the fix applies cleanly, with the same three-way merge `git cherry-pick` performs, and names the conflicting files when it does not.
+- **Shipped in.** The release tags that contain the selected candidate and not the fix, worked out for each of the top three candidates. *Set Affects versions* matches them to the project's versions, creates up to 10 missing ones and reports how many are left for review.
+- **Branches still missing the fix.** Maintained branches (`release/*`, `support/*`, `*.x`, …) that contain the selected candidate and neither the fix nor a backport of it. For each one, Origin checks whether the fix applies cleanly, with the same three-way merge `git cherry-pick` performs, and names the conflicting files when it does not.
 - **Backport task.** *Create backport task* previews, then creates a Jira task linked to the bug, with the fix commit, the result of that check and the commands to try it locally. A second click finds the existing task instead of creating another.
-- **Summary and lineage.** The top of the panel shows the number of affected releases, the branches still missing the fix and whether the cause is confirmed, then the chain from origin to shipped releases to fix to open branches.
-- **Rovo agent and MCP tools.** The *Origin Bug Lineage* Rovo agent answers "where did PAY-38 come from?" in chat. `origin-lookup` answers the same for any MCP client, `origin-open-exposure` lists the bugs in a project that still need a backport, and `origin-backport-plan` gives a coding agent the plan for each branch. All of them only read, and only about issues the asking user can see.
+- **Summary and lineage.** Affected releases, branches still missing the fix and whether the cause is confirmed, then the chain from origin to releases to fix to open branches.
+- **Rovo agent and MCP tools.** The *Origin Bug Lineage* Rovo agent answers in chat. Over MCP, `origin-lookup` explains one bug, `origin-open-exposure` lists the bugs in a project that still need a backport, and `origin-backport-plan` gives a coding agent the plan for each branch. All of them only read, and only about issues the asking user can see.
 
 ## How it works
 
@@ -58,7 +58,7 @@ merge to main ──► CI step: origin-runner (git blame on a full clone)
   - commits authored after the bug was reported (when `--reported` is given)
 
   It then ranks commits by the share of lines they wrote. When a fix only adds code, it looks at the lines around the additions and marks the result low confidence. Release tags and branches come from `git for-each-ref --contains`. A branch counts as fixed if it has a cherry-pick of the fix (`git cherry`) or any later commit naming the fix's Jira key, because hand-adapted backports change the patch.
-- **`apps/forge`.** A Jira-only Forge app (UI Kit). A Forge app cannot hold both Jira site scopes and Bitbucket workspace scopes, so the trace runs in your CI, where it gets real `git blame` and is not limited by Forge's time limits. Origin analyses history inside your CI pipeline and never uploads the repository. Only a signed report is sent to Forge storage. It holds commit metadata, short evidence excerpts (at most 12 lines per candidate) and release information.
+- **`apps/forge`.** A Jira-only Forge app (UI Kit). The trace runs in your CI, where it gets real `git blame` and no Forge time limits, and the repository is never uploaded. Only a signed report reaches Forge storage: commit metadata, short evidence excerpts (at most 12 lines per candidate) and release information.
 
 Security:
 - Reports are accepted only when signed with the per-site secret, which is stored with Forge `setSecret`.
@@ -83,9 +83,9 @@ Security:
 What the numbers say:
 
 - **Origin's first pick was right 31 times out of 52** (95% interval roughly 46% to 72%).
-- **Against the naive "last commit to touch the file" approach:** Origin was right where it was wrong 15 times, and the reverse happened 7 times. That favours Origin, but with 52 cases the gap is not statistically significant (sign test, p ≈ 0.13).
-- **Against plain B-SZZ:** the two were the same in all but 5 cases (3 to 2). Origin's filters do not make it measurably more accurate. What they do is cut false candidates: set precision is 45% against 40%.
-- **What this means:** treat the panel as a strong lead with evidence, not a verdict. That is why every link needs a person to click *Confirm*.
+- **Against "last commit to touch the file":** Origin was right where it was wrong 15 times, and the reverse happened 7 times (not statistically significant at 52 cases, sign test p ≈ 0.13).
+- **Against plain B-SZZ:** the same in all but 5 cases (3 to 2). Origin's filters cut false candidates: set precision 45% against 40%.
+- **What this means:** a strong lead with evidence, not a verdict, so every link waits for a person to click *Confirm*.
 
 The dataset is the developer-informed SZZ oracle (Rosa et al., ICSE 2021; MIT licence; see `eval/data/README.md`). Here, developers themselves confirmed which commit introduced each bug.
 - The 60 cases were drawn with a fixed salted hash.
@@ -116,10 +116,10 @@ The table above measures the cause. This check measures what Origin adds on top 
 
 What the numbers say:
 
-- **Branches.** For every maintained branch that carried the suspected cause but not the original fix commit, Origin's verdict ("still missing" or "backported") matched whether Apache recorded a fix version on that line. 52 checks is a small sample, and both Origin and Apache's records partly rely on issue keys, so treat this as strong agreement, not proof.
-- **Releases.** Origin's release list is only as good as the suggested cause. Where the cause was right, the recorded versions appeared; where the cause was wrong or the fix only added code, they did not. 9 of 24 is a real weakness, and it is why *Set Affects versions* never runs without a person's click.
-- **The gap is real.** 71% of these fixed bugs have no *Affects Versions* at all in Apache Jira, which is the field Origin fills in.
-- 19 fixes only added code or changed tests and documentation, so there was nothing to blame; Origin says so instead of guessing.
+- **Branches.** Every "still missing" or "backported" verdict matched whether Apache recorded a fix version on that line. 52 checks is a small sample, and both sides partly rely on issue keys, so this is strong agreement, not proof.
+- **Releases.** The release list is only as good as the suggested cause, so 9 of 24 is a real weakness, and *Set Affects versions* never runs without a person's click.
+- **The gap is real.** 71% of these fixed bugs have no *Affects Versions* at all in Apache Jira, the field Origin fills in.
+- 19 fixes only added code or changed tests and documentation, so there was nothing to blame, and Origin says so.
 
 To reproduce: `node eval/exposure/run.mjs <clones>` then `node eval/exposure/score.mjs <clones>`, with full clones of the three repositories.
 
@@ -151,13 +151,7 @@ Details, caveats and raw output are in [docs/field-scan.md](docs/field-scan.md).
 
 ### 1. Install the app and load demo data
 
-1. Install Origin on a Jira Cloud site using the installation link on the project page. A free Jira site works.
-2. Go to **Settings (gear) → Apps → Origin** (the admin page). Enter the key of a company-managed test space and click **Load demo data**.
-3. Open any of the 18 bugs it creates and look at the **Origin** panel. Demo bugs keep their original key in the title, so search for **ZOOKEEPER-5052** or **LANG-1840**.
-
-The demo data are real traces from [apache/commons-lang](https://github.com/apache/commons-lang) and [apache/zookeeper](https://github.com/apache/zookeeper) (both Apache-2.0), produced by `scripts/make-demo.mjs`. The three ZooKeeper bugs come from the field scan, and their panels show the 3.8 maintenance branch still missing the fix.
-- The script picks, newest first, fixes whose top candidate has its own ticket. That makes a clear demo; it is not a sample of accuracy.
-- The original LANG keys are recreated as demo issues in your project.
+Follow the [judge guide](#for-judges-try-it-in-3-minutes). **Load demo data** creates 18 bugs from real traces of [apache/commons-lang](https://github.com/apache/commons-lang) and [apache/zookeeper](https://github.com/apache/zookeeper) (both Apache-2.0), made by `scripts/make-demo.mjs`. Demo bugs keep their original key in the title, so search for **ZOOKEEPER-5052** or **LANG-1840**. The three ZooKeeper bugs come from the field scan. The script picks fixes whose top candidate has its own ticket, which makes a clear demo, not a sample of accuracy.
 
 ### 2. Connect your own repository
 
@@ -196,7 +190,7 @@ Clients on Atlassian's supported list (for example ChatGPT and Claude) work by d
 
 The demo video shows a coding agent doing this on a real ZooKeeper clone before tagging 3.8.9. It asks Origin which bugs are still missing from `branch-3.8`, gets a plan for each, applies the one clean fix on a local branch, shows the diff and leaves the two conflicts to a person. Nothing is pushed.
 
-**Try it from a terminal (no AI client needed).** `scripts/ask-origin.mjs` is a minimal MCP client. Run `npm install @modelcontextprotocol/sdk`, then `node scripts/ask-origin.mjs PLAT-38` (use your own issue key), `node scripts/ask-origin.mjs --project PLAT` for the bugs in a project that still need a backport, or `node scripts/ask-origin.mjs --plan PLAT-38` for the backport plan of one bug. It opens Atlassian's sign-in in your browser once, then calls the tool and prints the likely cause, the releases that shipped it and the branches still missing the fix. Add `--json` for the raw tool output. It uses a `localhost` redirect, so an org admin may need to allow `localhost` under **Atlassian MCP server → Domains** if the sign-in page refuses it.
+**Try it from a terminal (no AI client needed).** After `npm install @modelcontextprotocol/sdk`, run `node scripts/ask-origin.mjs PLAT-38`, `--project PLAT` or `--plan PLAT-38` (use your own keys; `--json` for raw output). It signs in through your browser once. If the sign-in page refuses the `localhost` redirect, an org admin allows `localhost` under **Atlassian MCP server → Domains**.
 
 ## Develop
 
