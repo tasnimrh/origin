@@ -4,7 +4,7 @@
 
 Built for Codegeist 2026 (Apps for Software Teams, bonus: Atlassian MCP), whose theme is *build with context, ship with confidence*. The context a team needs after a fix merges is already in Git. Origin brings it into Jira before the next patch release.
 
-**Demo video (3:13):** [youtu.be/RxLrbXQs2hs](https://youtu.be/RxLrbXQs2hs) · **Devpost:** [devpost.com/software/origin-bug-lineage-for-jira](https://devpost.com/software/origin-bug-lineage-for-jira)
+**Demo video (3:50):** [youtu.be/iX6mPUb9zM4](https://youtu.be/iX6mPUb9zM4) · **Devpost:** [devpost.com/software/origin-bug-lineage-for-jira](https://devpost.com/software/origin-bug-lineage-for-jira)
 
 ![The Origin panel on a ZooKeeper bug: 22 affected releases, 1 branch missing the fix and a confirmed cause, then the lineage from the confirmed origin (2019) through the releases that shipped it and the fix (2026) to the 3.8 branch that still lacks it.](docs/images/origin-panel.jpg)
 
@@ -234,7 +234,7 @@ forge install --site <your-site>.atlassian.net --product jira
 | Design | One panel per bug: cause with evidence, one-click confirm, releases, branches with a clean-or-conflict label, a previewed backport task, "Not this one" ([screenshot](docs/images/origin-panel.jpg)) |
 | Potential impact | Correct *Affects versions* and backport decisions for teams that maintain release lines, with a task or an agent ready to act; [field scan](#field-scan-apache-zookeeper-kafka-and-hbase) on ZooKeeper, Kafka and HBase |
 | Quality of the idea | Bug lineage inside Jira: cause, shipped releases and branches still missing the fix, with a frozen benchmark ([accuracy](#accuracy-measured-honestly)) |
-| Presentation | [Demo video](https://youtu.be/RxLrbXQs2hs), [judge guide](#for-judges-try-it-in-3-minutes), [limitations](#limitations) |
+| Presentation | [Demo video](https://youtu.be/iX6mPUb9zM4), [judge guide](#for-judges-try-it-in-3-minutes), [limitations](#limitations) |
 
 ## Licence
 
