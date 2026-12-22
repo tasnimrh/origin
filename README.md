@@ -18,7 +18,7 @@ Built for Codegeist 2026 (Apps for Software Teams, bonus: Atlassian MCP), whose 
 
 Every accuracy figure comes from real open-source bugs, using evaluation samples frozen and hashed before the first run.
 
-Most tools stop at the cause. Origin follows the bug forward: which releases shipped it, which maintained branches still lack the fix, and whether the fix applies cleanly. It is measured on a frozen, published benchmark and on real Apache history, and its agent tools only read, so nothing changes in Jira without a person's click.
+Most tools stop at the cause. Origin follows the bug forward: which releases shipped it, which maintained branches still lack the fix, and whether the fix applies cleanly. It is measured on a frozen, published benchmark and on real Apache history, and its agent tools only read, so nothing changes in Jira without a person's click. It needs no reproduction and runs none of your code: it reads the fix and the Git history, so it can trace bugs nobody can reproduce.
 
 Teams fix a bug and close the ticket. Three questions usually stay open:
 
