@@ -4,7 +4,7 @@
 
 Built for Codegeist 2026 (Apps for Software Teams, bonus: Atlassian MCP), whose theme is *build with context, ship with confidence*. The context a team needs after a fix merges is already in Git. Origin brings it into Jira before the next patch release.
 
-**Demo video (3:50):** [youtu.be/iX6mPUb9zM4](https://youtu.be/iX6mPUb9zM4) · **Devpost:** [devpost.com/software/origin-bug-lineage-for-jira](https://devpost.com/software/origin-bug-lineage-for-jira)
+**Demo video (3:51):** [youtu.be/iX6mPUb9zM4](https://youtu.be/iX6mPUb9zM4) · **Devpost:** [devpost.com/software/origin-bug-lineage-for-jira](https://devpost.com/software/origin-bug-lineage-for-jira)
 
 ![The Origin panel on a ZooKeeper bug: 22 affected releases, 1 branch missing the fix and a confirmed cause, then the lineage from the confirmed origin (2019) through the releases that shipped it and the fix (2026) to the 3.8 branch that still lacks it.](docs/images/origin-panel.jpg)
 
