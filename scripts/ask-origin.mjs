@@ -2,6 +2,7 @@
 // Ask Origin's MCP tool about a Jira bug from the terminal.
 // Usage: node scripts/ask-origin.mjs PLAT-38          (origin-lookup for one bug)
 //        node scripts/ask-origin.mjs --project PLAT     (origin-open-exposure for a project)
+//        node scripts/ask-origin.mjs --plan PLAT-38     (origin-backport-plan for one bug)
 // Needs: npm install @modelcontextprotocol/sdk (in this folder or a parent).
 // Signs in through the browser the first time (OAuth), then calls the tool.
 
@@ -19,6 +20,7 @@ const PORT = 33418;
 const REDIRECT = `http://localhost:${PORT}/callback`;
 const args = process.argv.slice(2);
 const projectKey = args.includes('--project') ? args[args.indexOf('--project') + 1] : null;
+const plan = args.includes('--plan');
 const issueKey = projectKey ? null : (args.find((a) => !a.startsWith('--')) || 'PLAT-38');
 
 // Sign-in is cached next to this script so the browser step happens only once.
@@ -80,7 +82,7 @@ async function connect() {
 
 const client = await connect();
 const { tools } = await client.listTools();
-const wanted = projectKey ? 'origin-open-exposure' : 'origin-lookup';
+const wanted = projectKey ? 'origin-open-exposure' : plan ? 'origin-backport-plan' : 'origin-lookup';
 const tool = tools.find((t) => t.name.includes(wanted));
 if (!tool) {
   console.error(`Origin's ${wanted} tool was not found. Tools offered: ${tools.map((t) => t.name).join(', ') || 'none'}.`);
@@ -96,7 +98,18 @@ const text = (result.content || []).filter((p) => p.type === 'text').map((p) => 
 let data;
 try { data = JSON.parse(text); } catch { console.log(text); await client.close(); process.exit(0); }
 if (process.argv.includes('--json')) console.log(JSON.stringify(data, null, 2));
-else if (projectKey) {
+else if (plan) {
+  if (!data.branches) { console.log(data.note || text); await client.close(); process.exit(0); }
+  console.log(`Bug ${data.issueKey} in ${data.repository}: fix ${data.fix.commit.slice(0, 8)} "${data.fix.title}"`);
+  console.log(`Cause (${data.cause.status}): ${data.cause.commit.slice(0, 8)} "${data.cause.title}"`);
+  for (const b of data.branches) {
+    console.log(`\n  ${b.branch}: ${b.summary}`);
+    if (b.conflictedFiles.length) console.log(`    Conflicted files: ${b.conflictedFiles.join(', ')}`);
+    console.log(`    Backport task: ${b.backportTask || 'none yet'}`);
+    for (const c of b.commands) console.log(`    $ ${c}`);
+  }
+  console.log(`\n${data.note}`);
+} else if (projectKey) {
   console.log(`Project ${projectKey}: ${data.bugsWithOpenExposure} of ${data.tracedBugsChecked} traced bugs still need a backport`);
   for (const b of data.bugs || []) {
     console.log(`  ${b.issueKey}  ${b.summary}`);
